@@ -176,6 +176,7 @@ const menuItems: MenuItem[] = [
   { key: 'likes', label: '我的点赞', icon: '❤️', color: 'pink' },
   { key: 'notes', label: '笔记本', icon: '📖', color: 'purple' },
   { key: 'articles', label: '我的发布', icon: '📝', color: 'blue' },
+  { key: 'orders', label: '我的订单', icon: '🧾', color: 'orange' },
   { key: 'settings', label: '设置', icon: '⚙️', color: 'gray' },
   { key: 'logout', label: '退出登录', icon: '🚪', color: 'gray' }
 ]
@@ -204,6 +205,10 @@ function handleMenuTap(item: MenuItem) {
   }
   if (item.key === 'articles') {
     uni.navigateTo({ url: '/pages-sub/article/my' })
+    return
+  }
+  if (item.key === 'orders') {
+    uni.navigateTo({ url: '/pages-sub/mine/my-orders' })
     return
   }
   if (item.key === 'downloads') {

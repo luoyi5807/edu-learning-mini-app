@@ -11,18 +11,33 @@ type Handler = (data: any) => void
 const listeners: Record<string, Set<Handler>> = {}
 let task: any = null
 let open = false
+let wantOpen = false
+let retryTimer: any = null
+let retryDelay = 2000
 
+/** 由 BASE_URL 推导 WebSocket 地址：http→ws、https→wss，并带上 token。
+ *  后端 WS 端点为 /ws/forum?token=。 */
 function buildUrl(): string {
-  const proto = /^https/i.test(BASE_URL) ? 'wss' : 'ws'
-  const host = BASE_URL.replace(/^https?:\/\//i, '')
-  return `${proto}://${host}/ws/forum?token=${getToken()}`
+  const base = (BASE_URL || '').replace(/\/+$/, '')
+  const wsBase = base.replace(/^http/, 'ws')
+  const token = getToken() || ''
+  return `${wsBase}/ws/forum?token=${encodeURIComponent(token)}`
+}
+
+function scheduleReconnect() {
+  if (!wantOpen || !getToken()) return
+  if (retryTimer) return
+  retryTimer = setTimeout(() => { retryTimer = null; connectAgentSocket() }, retryDelay)
+  retryDelay = Math.min(retryDelay * 2, 30000)
 }
 
 export function connectAgentSocket(): void {
+  wantOpen = true
   if (open || !getToken()) return
   task = uni.connectSocket({ url: buildUrl(), complete: () => {} })
   task.onOpen(() => {
     open = true
+    retryDelay = 2000
     const uid = useAuthStore().state.user?.userId
     if (uid) task.send({ data: JSON.stringify({ action: 'subscribe', topics: ['user:' + uid] }) })
   })
@@ -33,8 +48,8 @@ export function connectAgentSocket(): void {
     const set = listeners[msg.type]
     if (set) set.forEach((h) => { try { h(msg.data) } catch (e) {} })
   })
-  task.onClose(() => { open = false })
-  task.onError(() => { open = false })
+  task.onClose(() => { open = false; scheduleReconnect() })
+  task.onError(() => { open = false; scheduleReconnect() })
 }
 
 /** 订阅某类事件，返回取消函数。type 例：'agent.delta' */
@@ -48,6 +63,9 @@ export function onAgentEvent(type: string, h: Handler): () => void {
 export function isAgentSocketOpen(): boolean { return open }
 
 export function closeAgentSocket(): void {
-  if (task) { try { task.close({}) } catch (e) {} task = null }
+  wantOpen = false
+  if (retryTimer) { clearTimeout(retryTimer); retryTimer = null }
+  if (task) { try { task.close({}) } catch (e) {} }
+  task = null
   open = false
 }

@@ -52,6 +52,7 @@ export interface CourseListParams {
     categoryId?: number
     courseName?: string
     sortBy?: 'createTime' | 'likeCount' | 'avgScore'
+    authorId?: number
 }
 
 /** 后端 learning_course 返回的行结构（列名已 as 驼峰） */
@@ -62,6 +63,12 @@ export interface BackendCourse {
     categoryName?: string
     coverUrl?: string
     intro?: string
+    price?: number | string
+    authorId?: number
+    authorName?: string
+    isFree?: number
+    isJoined?: boolean
+    videoLocked?: boolean
     likeCount?: number
     favoriteCount?: number
     commentCount?: number
@@ -157,16 +164,20 @@ function normalizeShortVideo(v: BackendShortVideo): Course {
 /** 后端字段 → 前端 Course 视图模型：courseName→title、avgScore→averageScore；
  *  后端无讲师/在学人数，用 categoryName 占位、ratingCount 近似热度 */
 function normalizeCourse(c: BackendCourse): Course {
+    const price = Number(c.price || 0)
     return {
         courseId: c.courseId,
         title: c.courseName || '',
         coverUrl: absUrl(c.coverUrl),
-        instructorName: c.categoryName || '',
+        instructorName: c.authorName || c.categoryName || '',
+        authorId: c.authorId,
+        authorName: c.authorName || '',
+        price,
         studentCount: c.ratingCount || 0,
         categoryId: c.categoryId || 0,
         categoryName: c.categoryName || '',
         videoType: 2,
-        isFree: 1,
+        isFree: (typeof c.isFree === 'number' ? c.isFree : (price > 0 ? 0 : 1)),
         likeCount: c.likeCount || 0,
         favoriteCount: c.favoriteCount || 0,
         commentCount: c.commentCount || 0,
@@ -217,7 +228,9 @@ function normalizeDetail(d: BackendCourseDetail): CourseDetailDto {
     return {
         ...base,
         chapters,
-        totalLessons: chapters.reduce((s, c) => s + c.lessons.length, 0)
+        totalLessons: chapters.reduce((s, c) => s + c.lessons.length, 0),
+        isJoined: !!d.course.isJoined,
+        videoLocked: !!d.course.videoLocked
     }
 }
 
@@ -239,6 +252,7 @@ export async function getCourseListApi(params: CourseListParams = {}): Promise<C
     }
     if (params.categoryId && params.categoryId > 0) query.categoryId = params.categoryId
     if (params.courseName) query.courseName = params.courseName
+    if (params.authorId && params.authorId > 0) query.authorId = params.authorId
 
     const body: any = await get(v1('/course/list'), query)
     const rows: BackendCourse[] = (body && Array.isArray(body.rows)) ? body.rows : []
@@ -368,14 +382,29 @@ export function getRatingInfoApi(courseId: number): Promise<{ myScore: number | 
     return get(v1('/rating/info'), { courseId })
 }
 
-/** 评分（后端 score 为 1-5 整数）：未评过走 /rating/add，已评过走 /rating/update */
-export async function rateCourseApi(courseId: number, score: number): Promise<{ averageScore: number; ratingCount: number }> {
+/** 评分（后端 score 为 1-5 整数，content 为可选文字评价 ≤500 字）：未评过走 /rating/add，已评过走 /rating/update */
+export async function rateCourseApi(courseId: number, score: number, content?: string): Promise<{ averageScore: number; ratingCount: number }> {
     const intScore = Math.min(5, Math.max(1, Math.round(score)))
     if (!API_READY.courseRating) return { averageScore: intScore, ratingCount: 129 }
     const info: any = await get(v1('/rating/info'), { courseId })
     const path = (info && info.myScore != null) ? '/rating/update' : '/rating/add'
-    const res: any = await post(v1(path), { courseId: String(courseId), score: String(intScore) })
+    const res: any = await post(v1(path), { courseId: String(courseId), score: String(intScore), content: content || '' })
     return { averageScore: Number(res && res.avgScore != null ? res.avgScore : intScore), ratingCount: Number((res && res.ratingCount) || 0) }
+}
+
+/** 删除自己的课程评价（POST /api/v1/rating/remove，星级与文字一并清除） */
+export function removeCourseRatingApi(courseId: number): Promise<any> {
+    if (!API_READY.courseRating) return Promise.resolve({})
+    return post(v1('/rating/remove'), { courseId: String(courseId) })
+}
+
+/** 课程购买（模拟支付）：POST /mall/course/order/create 下单 → POST /mall/course/order/mock-pay 支付。
+ *  仅在 mall.pay.mode=mock 环境下可用；成功后课程即视为已拥有 */
+export async function purchaseCourseApi(courseId: number): Promise<void> {
+    const order: any = await post(v1('/mall/course/order/create'), { courseId })
+    const orderId = order && order.orderId
+    if (!orderId) throw new Error('下单失败')
+    await post(v1('/mall/course/order/mock-pay'), { orderId })
 }
 
 const mockRatings: CourseRatingDto[] = [
@@ -384,9 +413,21 @@ const mockRatings: CourseRatingDto[] = [
     { ratingId: 3, userId: 3, nickName: '王五', score: 4.5, createTime: '2026-09-12 13:05:00' }
 ]
 
-/** 评分列表：后端无 C 端「评分明细」接口，仅有聚合 /rating/info → 故始终返回 mock（不调不存在的路径） */
-export function getCourseRatingsApi(courseId: number): Promise<CourseRatingDto[]> {
-    return Promise.resolve(mockRatings.slice())
+/** 课程评价列表：GET /api/v1/rating/list?courseId= → {rows:[{ratingId,userId,userName,avatar,score,content,createTime}]}
+ *  avatar 为裸相对路径，此处拼 absUrl；开关关时回落 mock */
+export async function getCourseRatingsApi(courseId: number): Promise<CourseRatingDto[]> {
+    if (!API_READY.courseRating) return mockRatings.slice()
+    const body: any = await get(v1('/rating/list'), { courseId, pageNum: 1, pageSize: 50 })
+    const rows: any[] = (body && Array.isArray(body.rows)) ? body.rows : []
+    return rows.map<CourseRatingDto>((r) => ({
+        ratingId: r.ratingId,
+        userId: r.userId,
+        nickName: r.userName || ('用户' + r.userId),
+        avatar: r.avatar ? absUrl(r.avatar) : '',
+        score: Number(r.score) || 0,
+        content: r.content || '',
+        createTime: r.createTime || ''
+    }))
 }
 
 /** 秒 → mm:ss / h:mm:ss */

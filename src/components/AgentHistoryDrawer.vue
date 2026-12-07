@@ -24,9 +24,18 @@
           class="history-item"
           :class="{ 'history-item-active': s.sessionId === currentId }"
           @tap="emit('select', s.sessionId)"
+          @longpress="emit('item-action', s)"
         >
-          <text class="history-title" :class="{ 'history-title-active': s.sessionId === currentId }">{{ s.title }}</text>
-          <text class="history-meta">{{ s.rounds }} 轮 · {{ s.timeText }}</text>
+          <view class="history-main">
+            <view class="history-title-row">
+              <text class="history-scene">{{ sceneIcon(s.scene) }}</text>
+              <text class="history-title" :class="{ 'history-title-active': s.sessionId === currentId }">{{ s.title }}</text>
+            </view>
+            <text class="history-meta">{{ s.rounds }} 轮 · {{ s.timeText }}</text>
+          </view>
+          <view class="history-more" @tap.stop="emit('item-action', s)">
+            <text class="history-more-icon">⋯</text>
+          </view>
         </view>
       </scroll-view>
 
@@ -49,7 +58,12 @@ withDefaults(defineProps<{
   currentId: number
   statusBarHeight?: number
 }>(), { statusBarHeight: 0 })
-const emit = defineEmits(['close', 'new-chat', 'select', 'open-memory'])
+const emit = defineEmits(['close', 'new-chat', 'select', 'open-memory', 'item-action'])
+
+/** 会话来源小图标：与能力标签图标一致，未知场景兜底 💬 */
+function sceneIcon(scene?: string): string {
+  return scene === 'sql' ? '📊' : scene === 'ppt' ? '🗂' : scene === 'video' ? '🎬' : scene === 'act' ? '⚡' : '💬'
+}
 </script>
 
 <style lang="scss" scoped>
@@ -92,14 +106,20 @@ const emit = defineEmits(['close', 'new-chat', 'select', 'open-memory'])
 /* 历史列表 */
 .history-scroll { flex: 1; min-height: 0; padding: 0 32rpx; box-sizing: border-box; }
 .history-label { display: block; font-size: 26rpx; color: $edu-text-hint; margin: 20rpx 0 8rpx; }
-.history-item { padding: 22rpx 24rpx; border-radius: 20rpx; margin-bottom: 8rpx; }
+.history-item { padding: 22rpx 12rpx 22rpx 24rpx; border-radius: 20rpx; margin-bottom: 8rpx; display: flex; align-items: center; }
 .history-item-active { background-color: rgba(54, 119, 239, 0.10); }
+.history-main { flex: 1; min-width: 0; }
+.history-title-row { display: flex; align-items: center; margin-bottom: 8rpx; }
+.history-scene { font-size: 26rpx; margin-right: 10rpx; flex-shrink: 0; }
 .history-title {
-  display: block; font-size: 32rpx; color: $edu-text-primary; line-height: 1.4; margin-bottom: 8rpx;
+  flex: 1; min-width: 0;
+  font-size: 32rpx; color: $edu-text-primary;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .history-title-active { color: $edu-primary; font-weight: 600; }
 .history-meta { display: block; font-size: 24rpx; color: $edu-text-hint; }
+.history-more { width: 64rpx; height: 64rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.history-more-icon { font-size: 34rpx; color: $edu-text-hint; }
 
 /* 底部记忆管理 */
 .drawer-footer {

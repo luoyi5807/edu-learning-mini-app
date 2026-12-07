@@ -40,8 +40,7 @@ export const NOTICE_TABS: { label: string; value: number }[] = [
     { label: '点赞', value: 1 },
     { label: '收藏', value: 2 },
     { label: '评论', value: 3 },
-    { label: '关注', value: 4 },
-    { label: '回复', value: 5 }
+    { label: '关注', value: 4 }
 ]
 
 const TYPE_ACTION: Record<number, string> = {

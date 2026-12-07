@@ -10,16 +10,23 @@
 
     <LoadingState v-if="loading" text="加载中…" />
     <ErrorState v-else-if="error" :message="error" @retry="load" />
-    <EmptyState v-else-if="categories.length === 0" text="暂无分类" />
-    <view v-else class="cat-grid">
-      <view
-          v-for="item in categories"
-          :key="item.categoryId"
-          class="cat-card"
-          @tap="openCategory(item)"
-      >
-        <text class="cat-name">{{ item.categoryName }}</text>
-        <text class="cat-enter">查看课程 ›</text>
+    <EmptyState v-else-if="tree.length === 0" text="暂无分类" />
+    <view v-else class="cat-tree">
+      <view v-for="l1 in tree" :key="l1.categoryId" class="cat-group">
+        <view class="cat-group-head" @tap="openCategory(l1)">
+          <text class="cat-group-name">{{ l1.categoryName }}</text>
+          <text class="cat-group-all">全部 ›</text>
+        </view>
+        <view class="cat-leaf-grid">
+          <view
+              v-for="leaf in collectLeafCategories(l1)"
+              :key="leaf.categoryId"
+              class="cat-leaf"
+              @tap="openCategory(leaf)"
+          >
+            <text class="cat-leaf-name">{{ leaf.categoryName }}</text>
+          </view>
+        </view>
       </view>
     </view>
   </view>
@@ -31,7 +38,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import LoadingState from '@/components/LoadingState.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import { getCourseCategoryListApi, type CategoryNode } from '@/api/category'
+import { getCourseCategoryListApi, buildCategoryTree, collectLeafCategories, type CategoryNode } from '@/api/category'
 import { useTheme } from '@/composables/useTheme'
 
 const { themeClass } = useTheme()
@@ -46,7 +53,7 @@ if (menuButton) { navContentHeight.value = (menuButton.top - statusBarHeight.val
 // #endif
 const navTotalHeight = computed<number>(() => statusBarHeight.value + navContentHeight.value)
 
-const categories = ref<CategoryNode[]>([])
+const tree = ref<CategoryNode[]>([])
 const loading = ref<boolean>(true)
 const error = ref<string>('')
 
@@ -54,7 +61,8 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    categories.value = await getCourseCategoryListApi()
+    const flat = await getCourseCategoryListApi()
+    tree.value = buildCategoryTree(flat)
   } catch (e: any) {
     error.value = (e && (e.msg || e.message)) || '分类加载失败'
   } finally {
@@ -81,9 +89,14 @@ onLoad(load)
 .nav-back { width: 72rpx; height: 72rpx; display: flex; align-items: center; justify-content: center; }
 .back-icon { font-size: 44rpx; color: $edu-text-primary; }
 .nav-title { font-size: 34rpx; font-weight: 700; color: $edu-text-primary; margin-left: 8rpx; }
-.cat-grid { display: flex; flex-wrap: wrap; margin-top: 24rpx; }
-.cat-card { width: calc(50% - 12rpx); box-sizing: border-box; margin-bottom: 24rpx; border-radius: 24rpx; padding: 36rpx 28rpx; display: flex; flex-direction: column; justify-content: center; @include eduSurfaceWash; }
-.cat-card:nth-child(odd) { margin-right: 24rpx; }
-.cat-name { font-size: 32rpx; font-weight: 700; color: $edu-text-primary; }
+.cat-tree { margin-top: 24rpx; }
+.cat-group { margin-bottom: 40rpx; }
+.cat-group-head { display: flex; align-items: center; justify-content: space-between; padding: 8rpx 4rpx 20rpx; }
+.cat-group-name { font-size: 34rpx; font-weight: 800; color: $edu-text-primary; }
+.cat-group-all { font-size: 26rpx; color: $edu-primary; }
+.cat-leaf-grid { display: flex; flex-wrap: wrap; }
+.cat-leaf { width: calc(33.333% - 16rpx); box-sizing: border-box; margin: 0 24rpx 24rpx 0; border-radius: 20rpx; padding: 28rpx 16rpx; display: flex; align-items: center; justify-content: center; @include eduSurfaceWash; }
+.cat-leaf:nth-child(3n) { margin-right: 0; }
+.cat-leaf-name { font-size: 28rpx; font-weight: 600; color: $edu-text-primary; }
 .cat-enter { font-size: 24rpx; color: $edu-primary; margin-top: 12rpx; }
 </style>

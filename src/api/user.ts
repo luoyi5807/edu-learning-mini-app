@@ -255,7 +255,13 @@ export interface PublicUserProfileDto {
     nickName: string
     avatar?: string
     sex?: string        // RuoYi 编码：0男 1女 2未知
+    sexLabel?: string
     remark?: string     // 个人简介
+    fansCount?: number
+    followCount?: number
+    likeReceivedCount?: number
+    isSelf?: boolean
+    isFollowing?: boolean
 }
 
 /** mock 数据源：覆盖 mockFeed 作者（1-6）与评论 SAMPLE_POOL（11-16） */
@@ -295,7 +301,13 @@ export async function getUserPublicProfileApi(userId: number): Promise<PublicUse
         nickName: r?.userName || ('用户' + userId),
         avatar: r?.avatar || '',
         sex: r?.sex || '2',
-        remark: r?.bio || ''
+        sexLabel: r?.sexLabel || '',
+        remark: r?.bio || '',
+        fansCount: r?.fansCount || 0,
+        followCount: r?.followCount || 0,
+        likeReceivedCount: r?.likeReceivedCount || 0,
+        isSelf: !!r?.isSelf,
+        isFollowing: !!r?.isFollowing
     }
 }
 

@@ -222,24 +222,42 @@ export function getMyArticlesApi(status?: number): Promise<MyArticleDto[]> {
 }
 
 /**
- * 他人主页文章：契约 GET user/blog-home/{userId}/articles
- * 后端暂无「他人主页/他人文章」客户端接口，恒走本地（按 authorId 过滤 mockFeed），不发无效请求
+ * 他人主页文章：GET /api/v1/post/list?userId=
+ * 后端 /list 支持按作者 userId 过滤，且 selectPublishedList 只返回「已发布」文章，
+ * 因此这里拿到的就是该用户对外可见的文章列表（status 恒为 2）。
  */
 export function getUserPublishedArticlesApi(userId: number): Promise<MyArticleDto[]> {
-    const list = mockFeed
-        .filter((a) => a.authorId === userId)
-        .map<MyArticleDto>((a) => ({
-            articleId: a.articleId,
-            title: a.title,
-            summary: a.summary,
-            categoryName: a.categoryName,
+    if (!API_READY.articles) {
+        const list = mockFeed
+            .filter((a) => a.authorId === userId)
+            .map<MyArticleDto>((a) => ({
+                articleId: a.articleId,
+                title: a.title,
+                summary: a.summary,
+                categoryName: a.categoryName,
+                status: 2,
+                viewCount: a.viewCount,
+                likeCount: a.likeCount,
+                commentCount: a.commentCount,
+                publishTime: a.publishTime
+            }))
+        return Promise.resolve(list)
+    }
+    if (!userId) return Promise.resolve([])
+    return get(v1('/post/list'), { userId, pageNum: 1, pageSize: 100 }).then((body: any) => {
+        const rows: BackendPostListItem[] = (body && Array.isArray(body.rows)) ? body.rows : []
+        return rows.map<MyArticleDto>((p) => ({
+            articleId: p.postId,
+            title: p.postTitle || '',
+            summary: p.summary,
+            categoryName: '',
             status: 2,
-            viewCount: a.viewCount,
-            likeCount: a.likeCount,
-            commentCount: a.commentCount,
-            publishTime: a.publishTime
+            viewCount: p.viewCount || 0,
+            likeCount: p.likeCount || 0,
+            commentCount: p.commentCount || 0,
+            publishTime: p.createTime || ''
         }))
-    return Promise.resolve(list)
+    })
 }
 
 /** 撤回已发布 → 回到草稿：后端暂无撤回接口，保持本地 no-op，不发无效请求 */

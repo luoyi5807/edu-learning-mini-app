@@ -4,6 +4,8 @@ import { API_READY } from '@/config/apiStatus'
 export interface CategoryNode {
     categoryId: number
     categoryName: string
+    parentId?: number
+    level?: number
     iconUrl?: string
     sort?: number
     children?: CategoryNode[]
@@ -46,4 +48,32 @@ export function getArticleCategoryTreeApi(): Promise<CategoryNode[]> {
 export function getCourseCategoryListApi(): Promise<CategoryNode[]> {
     if (!API_READY.categories) return Promise.resolve(mockCourseCategories())
     return fetchCategoryList(v1('/category/list'), { categoryType: 'course' })
+}
+
+/** 扁平分类列表 → 树：按 parentId 组装（parentId=0 为根），返回根节点数组。
+ *  后端 /category/list 返回的是带 parentId/level 的扁平数组，需前端自行嵌套。 */
+export function buildCategoryTree(flat: CategoryNode[]): CategoryNode[] {
+    const map = new Map<number, CategoryNode>()
+    flat.forEach((n) => map.set(n.categoryId, { ...n, children: [] }))
+    const roots: CategoryNode[] = []
+    map.forEach((node) => {
+        const pid = node.parentId ?? 0
+        if (pid && map.has(pid)) map.get(pid)!.children!.push(node)
+        else roots.push(node)
+    })
+    return roots
+}
+
+/** 取某节点的叶子分类（最底层、可点进课程的主题）；无子节点则返回自身 */
+export function collectLeafCategories(node: CategoryNode): CategoryNode[] {
+    if (!node.children || node.children.length === 0) return [node]
+    const out: CategoryNode[] = []
+    node.children.forEach((c) => out.push(...collectLeafCategories(c)))
+    return out
+}
+
+/** 整棵树里所有叶子（首页快捷标签用：只展示真正的课程主题，不混入一二级父类） */
+export function leafCategories(flat: CategoryNode[]): CategoryNode[] {
+    const parentIds = new Set(flat.map((n) => n.parentId ?? 0).filter((p) => p > 0))
+    return flat.filter((n) => !parentIds.has(n.categoryId))
 }

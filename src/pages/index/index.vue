@@ -55,7 +55,7 @@
         @tap="handleTabChange(tab)"
       >
         <view class="tab-icon-wrap" :style="activeTab === tab.key ? { backgroundColor: tab.activeBg } : {}">
-          <text class="tab-icon" :style="activeTab === tab.key ? { color: tab.activeColor } : {}">{{ tab.icon }}</text>
+          <view class="tab-icon" :style="iconStyle(tab)"></view>
         </view>
         <text class="tab-label" :style="activeTab === tab.key ? { color: tab.activeColor } : {}">{{ tab.label }}</text>
       </view>
@@ -97,14 +97,35 @@ if (menuButton) {
 const panelTop = computed<string>(() => (statusBarHeight.value + navContentHeight.value) + 'px')
 
 /* ===== Tab 切换（不跳转，仅切面板，顶/底栏常驻） ===== */
-interface TabItem { key: string; label: string; icon: string; activeColor: string; activeBg: string }
+interface TabItem { key: string; label: string; svg: string; activeColor: string; activeBg: string }
 const activeTab = ref<string>('home')
+const TAB_UNSELECTED = '#9AA0AE'
 const tabs: TabItem[] = [
-  { key: 'home', label: '首页', icon: '⌂', activeColor: '#282840', activeBg: '#E3E8FB' },
-  { key: 'video', label: '视频', icon: '▶', activeColor: '#0E6E78', activeBg: '#D9F0F3' },
-  { key: 'community', label: '社区', icon: '💬', activeColor: '#A8453C', activeBg: '#FBE4E0' },
-  { key: 'profile', label: '个人主页', icon: '👤', activeColor: '#96650C', activeBg: '#FBEFD2' }
+  { key: 'home', label: '课程', activeColor: '#282840', activeBg: '#E3E8FB',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7.5C10.5 6 7.5 5.5 3 5.5v13c4.5 0 7.5.5 9 2 1.5-1.5 4.5-2 9-2v-13c-4.5 0-7.5.5-9 2z"/></svg>' },
+  { key: 'video', label: '视频', activeColor: '#0E6E78', activeBg: '#D9F0F3',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' },
+  { key: 'community', label: '社区', activeColor: '#A8453C', activeBg: '#FBE4E0',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 00-2 2v9a2 2 0 002 2h2v4l5-4h9a2 2 0 002-2V6a2 2 0 00-2-2z"/></svg>' },
+  { key: 'profile', label: '个人主页', activeColor: '#96650C', activeBg: '#FBEFD2',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/></svg>' }
 ]
+
+function iconStyle(tab: TabItem) {
+  const color = activeTab.value === tab.key ? tab.activeColor : TAB_UNSELECTED
+  const url = `url("data:image/svg+xml,${encodeURIComponent(tab.svg)}")`
+  return {
+    'background-color': color,
+    '-webkit-mask-image': url,
+    'mask-image': url,
+    '-webkit-mask-repeat': 'no-repeat',
+    'mask-repeat': 'no-repeat',
+    '-webkit-mask-position': 'center',
+    'mask-position': 'center',
+    '-webkit-mask-size': 'contain',
+    'mask-size': 'contain'
+  }
+}
 
 const currentTabLabel = computed<string>(() => tabs.find((t) => t.key === activeTab.value)?.label || '')
 
@@ -156,6 +177,8 @@ onLoad((query) => {
     })
   }
 })
+
+
 </script>
 
 <style lang="scss" scoped>
@@ -231,6 +254,6 @@ onLoad((query) => {
 }
 .tab-item { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .tab-icon-wrap { width: 80rpx; height: 44rpx; display: flex; align-items: center; justify-content: center; border-radius: 22rpx; margin-bottom: 2rpx; }
-.tab-icon { font-size: 32rpx; color: $edu-tab-unselected; }
+.tab-icon { width: 40rpx; height: 40rpx; }
 .tab-label { font-size: 20rpx; color: $edu-tab-unselected; }
 </style>

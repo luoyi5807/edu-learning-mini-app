@@ -33,10 +33,13 @@
               <text class="bubble-agent-text">{{ m.text }}</text>
               <block v-if="m.cites && m.cites.length">
                 <text class="cite-label">引用帖子</text>
-                <view class="cite-card" v-for="(c, i) in m.cites" :key="i">
+                <view class="cite-card" v-for="(c, i) in m.cites" :key="i" @tap="goPost(c)">
                   <text class="cite-icon">💬</text>
                   <view class="cite-body">
-                    <text class="cite-title">{{ c.title }}</text>
+                    <view class="cite-title-row">
+                      <text class="cite-title">{{ c.title }}</text>
+                      <text class="cite-cat" v-if="c.category">{{ c.category }}</text>
+                    </view>
                     <text class="cite-excerpt">{{ c.excerpt }}</text>
                   </view>
                 </view>
@@ -59,12 +62,12 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, watch } from 'vue'
 import { API_READY } from '@/config/apiStatus'
-import { agentChat } from '@/api/agent'
+import { communityAskApi } from '@/api/agent'
 
-interface Cite { title: string; excerpt: string }
+interface Cite { title: string; excerpt: string; postId?: number; category?: string }
 interface SheetMsg { id: number; role: 'user' | 'agent'; text: string; cites?: Cite[] }
 
-const props = defineProps<{ visible: boolean; title: string }>()
+const props = defineProps<{ visible: boolean; title: string; postId?: number }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 
 const suggestions: string[] = ['这篇帖子讲了什么？', '帮我把要点列出来', '有没有相关的帖子？']
@@ -72,6 +75,7 @@ const messages = ref<SheetMsg[]>([])
 const input = ref<string>('')
 const sending = ref<boolean>(false)
 const scrollInto = ref<string>('')
+let communitySessionId = 0
 
 const canSend = computed<boolean>(() => !!input.value.trim() && !sending.value)
 
@@ -79,13 +83,7 @@ let _id = 0
 const uid = () => ++_id
 function scrollBottom() { scrollInto.value = ''; nextTick(() => { scrollInto.value = 'ask-bottom' }) }
 function close() { emit('close') }
-
-/* 后端未就绪时用对齐设计图的演示回答；就绪后走真实 RAG 问答 */
-const DEMO_ANSWER = '这篇帖子分享了用 uni-app 开发小程序的 5 个实用心得：先理清分包与预加载策略，再把跨端差异收敛到适配层，状态用轻量 store 统一管理，长列表用懒加载与虚拟滚动，最后用条件编译隔离平台专属逻辑。[E1]\n\n作者强调「先跑通再优化」，每个坑都配了复现步骤与修复前后对比，适合已经上手、想补齐工程化细节的同学。[E2]'
-const DEMO_CITES: Cite[] = [
-  { title: '计算机网络3天速成', excerpt: '分包预加载配置项与命中时机，避免首屏白屏。' },
-  { title: '计算机网络3天速成', excerpt: '跨端适配层收敛差异，条件编译隔离平台逻辑。' }
-]
+function goPost(c: Cite) { if (c.postId) uni.navigateTo({ url: `/pages-sub/article/detail?articleId=${c.postId}` }) }
 
 async function ask(preset: string) {
   const q = (preset || input.value).trim()
@@ -95,28 +93,27 @@ async function ask(preset: string) {
   scrollBottom()
 
   if (!API_READY.agent) {
-    messages.value.push({ id: uid(), role: 'agent', text: DEMO_ANSWER, cites: DEMO_CITES })
+    messages.value.push({ id: uid(), role: 'agent', text: '（后端智能体未接入）', cites: [] })
     scrollBottom()
     return
   }
 
   sending.value = true
   try {
-    const res = await agentChat({ question: q })
-    const cites: Cite[] = (res.refs || [])
-      .map((r) => ({ title: r.course || '', excerpt: r.chapter || r.lesson || '' }))
-      .filter((c) => !!c.title)
-    messages.value.push({ id: uid(), role: 'agent', text: res.answer || '（暂无回答）', cites })
+    const res = await communityAskApi({ sessionId: communitySessionId || undefined, question: q, postId: props.postId })
+    communitySessionId = res.sessionId
+    const cites: Cite[] = (res.refs || []).map((r) => ({ title: r.postTitle || '', excerpt: r.excerpt || '', postId: r.postId, category: r.category }))
+    messages.value.push({ id: uid(), role: 'agent', text: res.answer || '（社区帖子中没有找到相关内容）', cites })
   } catch (e: any) {
-    messages.value.push({ id: uid(), role: 'agent', text: (e && (e.msg || e.message)) || '智能体服务暂不可用', cites: [] })
+    messages.value.push({ id: uid(), role: 'agent', text: (e && (e.msg || e.message)) || '问答服务暂不可用', cites: [] })
   } finally {
     sending.value = false
     scrollBottom()
   }
 }
 
-/* 每次重新打开清空会话 */
-watch(() => props.visible, (v) => { if (v) { messages.value = []; input.value = '' } })
+/* 每次重新打开清空会话与上下文 */
+watch(() => props.visible, (v) => { if (v) { messages.value = []; input.value = ''; communitySessionId = 0 } })
 </script>
 
 <style lang="scss" scoped>
@@ -160,7 +157,9 @@ watch(() => props.visible, (v) => { if (v) { messages.value = []; input.value = 
 .cite-card { display: flex; align-items: flex-start; padding: 20rpx 24rpx; border-radius: 16rpx; background-color: $edu-surface-variant; margin-bottom: 12rpx; }
 .cite-icon { font-size: 28rpx; color: $edu-primary; margin-right: 14rpx; }
 .cite-body { flex: 1; min-width: 0; }
-.cite-title { display: block; font-size: 28rpx; font-weight: 700; color: $edu-text-primary; }
+.cite-title-row { display: flex; align-items: center; }
+.cite-title { display: block; font-size: 28rpx; font-weight: 700; color: $edu-text-primary; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cite-cat { font-size: 20rpx; color: #0A8A8F; background-color: rgba(0, 176, 192, 0.10); padding: 2rpx 12rpx; border-radius: 10rpx; margin-left: 12rpx; flex-shrink: 0; }
 .cite-excerpt { display: block; font-size: 24rpx; color: $edu-text-secondary; line-height: 1.5; margin-top: 6rpx; }
 .ask-anchor { height: 1rpx; }
 

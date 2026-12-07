@@ -152,6 +152,7 @@ onLoad(async (query) => {
 .nav-title { font-size: 34rpx; font-weight: 700; color: $edu-text-primary; margin-left: 8rpx; }
 .search-row { display: flex; align-items: center; padding: 0 32rpx 24rpx; }
 .search-box { flex: 1; height: 72rpx; border-radius: 36rpx; background-color: $edu-primary-container; display: flex; align-items: center; padding: 0 28rpx; }
+.theme-dark .search-box { background-color: $edu-surface-variant; }
 .search-input { flex: 1; font-size: 28rpx; color: $edu-text-primary; }
 .search-ph { color: $edu-text-hint; font-size: 28rpx; }
 .search-go { font-size: 30rpx; color: $edu-primary; font-weight: 600; padding: 0 16rpx; }

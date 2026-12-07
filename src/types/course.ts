@@ -10,6 +10,9 @@ export interface Course {
     categoryName: string
     videoType: number      // 1 短视频  2 长视频课程
     isFree: number
+    price?: number           // 售价（元），0/undefined 表示免费
+    authorId?: number        // 发布者（课程作者）用户ID，用于拉取发布者卡片
+    authorName?: string      // 发布者昵称（后端冗余展示字段）
     duration?: number        // 时长（秒）
     viewCount?: number       // 播放量
     likeCount?: number       // 点赞数
@@ -59,6 +62,7 @@ export interface ChapterDto {
 export interface CourseDetailDto extends Course {
     chapters: ChapterDto[]
     isJoined?: boolean
+    videoLocked?: boolean    // 付费未购买：视频整体锁定（首节仍可试看）
     /** 最近点赞用户预览（展示头像 + 等 N 人赞过） */
     recentLikers?: { userId: number; nickName: string; avatar?: string }[]
 }
@@ -78,5 +82,6 @@ export interface CourseRatingDto {
     nickName: string
     avatar?: string
     score: number          // 0.5 - 5.0
+    content?: string       // 文字评价（可为空）
     createTime: string
 }

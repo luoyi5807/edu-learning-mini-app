@@ -68,28 +68,60 @@
       <text class="fans-text">等 {{ formatCount(stats.fansCount) }} 人关注</text>
     </view>
 
-    <!-- 我的文章 -->
-    <text class="section-title">{{ isSelf ? '我的文章' : 'TA 的文章' }}</text>
-    <LoadingState v-if="articleState === 'loading'" text="正在加载文章…" />
-    <ErrorState v-else-if="articleState === 'error'" text="文章加载失败" @retry="loadArticles" />
-    <EmptyState
-        v-else-if="articles.length === 0"
-        :text="isSelf ? '还没有发布过文章' : 'TA 还没有发布文章'"
-        :action-text="isSelf ? '去发布' : ''"
-        @action="handleGoMyArticles"
-    />
-    <view class="article-list" v-else>
-      <view v-for="item in articles" :key="item.articleId" class="article-card">
-        <text class="article-title" @tap="handleArticleTap(item)">{{ item.title }}</text>
-        <view class="article-foot">
-          <text class="article-meta">{{ formatCount(item.viewCount) }} 阅读 · {{ item.likeCount }} 赞</text>
-          <view class="article-actions" v-if="isSelf">
-            <text class="action-link" @tap="handleArticleEdit(item)">编辑</text>
-            <text class="action-link action-link-danger" @tap="handleArticleDelete(item)">删除</text>
+    <!-- 文章 / 课程 分段 -->
+    <view class="home-tabs">
+      <view class="home-tab" :class="{ 'home-tab-active': homeTab === 'article' }" @tap="homeTab = 'article'">
+        <text class="home-tab-text">{{ isSelf ? '我的文章' : 'TA 的文章' }}</text>
+      </view>
+      <view class="home-tab" :class="{ 'home-tab-active': homeTab === 'course' }" @tap="switchToCourse">
+        <text class="home-tab-text">{{ isSelf ? '我的课程' : 'TA 的课程' }}</text>
+      </view>
+    </view>
+
+    <block v-if="homeTab === 'article'">
+      <LoadingState v-if="articleState === 'loading'" text="正在加载文章…" />
+      <ErrorState v-else-if="articleState === 'error'" text="文章加载失败" @retry="loadArticles" />
+      <EmptyState
+          v-else-if="articles.length === 0"
+          :text="isSelf ? '还没有发布过文章' : 'TA 还没有发布文章'"
+          :action-text="isSelf ? '去发布' : ''"
+          @action="handleGoMyArticles"
+      />
+      <view class="article-list" v-else>
+        <view v-for="item in articles" :key="item.articleId" class="article-card">
+          <text class="article-title" @tap="handleArticleTap(item)">{{ item.title }}</text>
+          <view class="article-foot">
+            <text class="article-meta">{{ formatCount(item.viewCount) }} 阅读 · {{ item.likeCount }} 赞</text>
+            <view class="article-actions" v-if="isSelf">
+              <text class="action-link" @tap="handleArticleEdit(item)">编辑</text>
+              <text class="action-link action-link-danger" @tap="handleArticleDelete(item)">删除</text>
+            </view>
           </view>
         </view>
       </view>
-    </view>
+    </block>
+
+    <block v-else>
+      <LoadingState v-if="courseState === 'loading'" text="正在加载课程…" />
+      <ErrorState v-else-if="courseState === 'error'" text="课程加载失败" @retry="loadCourses" />
+      <EmptyState
+          v-else-if="courses.length === 0"
+          :text="isSelf ? '还没有发布过课程' : 'TA 还没有发布课程'"
+      />
+      <view class="course-list" v-else>
+        <view v-for="c in courses" :key="c.courseId" class="course-item" @tap="handleCourseTap(c)">
+          <image v-if="c.coverUrl" class="course-cover" :src="c.coverUrl" mode="aspectFill" />
+          <view v-else class="course-cover course-cover-ph"></view>
+          <view class="course-info">
+            <text class="course-name">{{ c.title }}</text>
+            <view class="course-meta-row">
+              <text class="course-meta">{{ formatCount(c.viewCount || 0) }} 人看过</text>
+              <text class="course-price" :class="{ 'course-price-free': !isPaid(c) }">{{ priceLabel(c) }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
   </view>
 </template>
 
@@ -102,6 +134,8 @@ import EmptyState from '@/components/EmptyState.vue'
 import { useAuthStore } from '@/store/auth'
 import { resolveFileUrl, getProfileApi, getUserPublicProfileApi, followUserApi, unfollowUserApi, getFollowStatusApi, getFollowCountApi, getFansListApi } from '@/api/user'
 import { getMyArticlesApi, getUserPublishedArticlesApi, deleteArticleApi, type MyArticleDto } from '@/api/article'
+import { getCourseListApi } from '@/api/course'
+import type { Course } from '@/types/course'
 import { useNotification } from '@/composables/useNotification'
 import { useTheme } from '@/composables/useTheme'
 
@@ -344,6 +378,41 @@ async function handleArticleDelete(item: MyArticleDto) {
   })
 }
 
+/* ===== 我的课程 Tab：GET /api/v1/course/list?authorId= （后端已支持按作者过滤） ===== */
+const homeTab = ref<'article' | 'course'>('article')
+const courses = ref<Course[]>([])
+const courseState = ref<'loading' | 'error' | 'ready'>('loading')
+let coursesLoaded = false
+
+function isPaid(c: Course): boolean { return Number(c.price || 0) > 0 }
+function priceLabel(c: Course): string {
+  const p = Number(c.price || 0)
+  if (p <= 0) return '免费'
+  return '¥' + (Number.isInteger(p) ? String(p) : p.toFixed(2))
+}
+function handleCourseTap(c: Course) {
+  uni.navigateTo({ url: `/pages-sub/course/detail?courseId=${c.courseId}` })
+}
+
+async function loadCourses() {
+  const authorId = isSelf.value ? (auth.state.user?.userId || 0) : Number(visitorId.value)
+  if (!authorId) { courses.value = []; courseState.value = 'ready'; return }
+  courseState.value = 'loading'
+  try {
+    const res = await getCourseListApi({ authorId, pageNum: 1, pageSize: 50, sortBy: 'createTime' })
+    courses.value = res.list || []
+    courseState.value = 'ready'
+    coursesLoaded = true
+  } catch (e) {
+    courseState.value = 'error'
+  }
+}
+
+function switchToCourse() {
+  homeTab.value = 'course'
+  if (!coursesLoaded) loadCourses()
+}
+
 </script>
 
 <style lang="scss" scoped>
@@ -448,6 +517,22 @@ async function handleArticleDelete(item: MyArticleDto) {
 .fans-text { font-size: 28rpx; color: $edu-text-secondary; }
 
 /* ===== 我的文章 ===== */
+.home-tabs { display: flex; align-items: center; margin: 44rpx 0 8rpx; border-bottom: 2rpx solid $edu-divider; }
+.home-tab { position: relative; flex: 1; display: flex; justify-content: center; padding-bottom: 20rpx; }
+.home-tab-text { font-size: 30rpx; color: $edu-text-secondary; }
+.home-tab-active .home-tab-text { font-size: 32rpx; font-weight: 700; color: $edu-primary; }
+.home-tab-active::after { content: ''; position: absolute; bottom: 0; width: 56rpx; height: 6rpx; border-radius: 3rpx; background: $edu-primary; }
+
+.course-list { margin-top: 24rpx; }
+.course-item { display: flex; align-items: center; padding: 24rpx; border-radius: 28rpx; background-color: $edu-surface; box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03); margin-bottom: 20rpx; }
+.course-cover { width: 200rpx; height: 132rpx; border-radius: 16rpx; flex-shrink: 0; }
+.course-cover-ph { background: linear-gradient(135deg, #DCE8FF 0%, #5B8DEF 100%); }
+.course-info { flex: 1; margin-left: 24rpx; min-width: 0; }
+.course-name { display: block; font-size: 32rpx; font-weight: 600; color: $edu-text-primary; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.course-meta-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16rpx; }
+.course-meta { font-size: 26rpx; color: $edu-text-hint; }
+.course-price { font-size: 28rpx; font-weight: 700; color: $edu-accent-coral; }
+.course-price-free { color: #3FA796; }
 .section-title {
   display: block;
   font-size: 36rpx;

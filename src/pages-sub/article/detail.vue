@@ -143,7 +143,7 @@
       </view>
 
       <!-- 问阿星：帖子内半屏问答弹层（图11/12）-->
-      <AgentPostSheet :visible="askVisible" :title="article.title" @close="askVisible = false" />
+      <AgentPostSheet :visible="askVisible" :title="article.title" :post-id="articleId" @close="askVisible = false" />
     </block>
   </view>
 </template>
@@ -212,6 +212,21 @@ const noteContent = ref<string>('')
 const noteSaving = ref<boolean>(false)
 
 const askVisible = ref<boolean>(false)
+
+/* ===== 头像兜底字符 与 楼中楼回复展开（默认前 2 条，展开显示全部） ===== */
+function charOf(name?: string): string {
+  const s = (name || '').trim()
+  return s ? s.slice(0, 1) : '?'
+}
+const expandedReplies = ref<Record<number, boolean>>({})
+function isReplyExpanded(c: CommentDto): boolean { return !!expandedReplies.value[c.commentId] }
+function toggleReplies(c: CommentDto) {
+  expandedReplies.value = { ...expandedReplies.value, [c.commentId]: !expandedReplies.value[c.commentId] }
+}
+function visibleReplies(c: CommentDto): CommentDto[] {
+  const list = c.replies || []
+  return isReplyExpanded(c) ? list : list.slice(0, 2)
+}
 
 /* 问阿星：打开帖子内问答弹层（不再跳助手页） */
 function askAixing() {

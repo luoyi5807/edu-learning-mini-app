@@ -3,6 +3,7 @@
     <!-- 顶栏：汇报标题 + 页码 · 分享 · 关闭 -->
     <view class="present-nav" :style="{ paddingTop: statusBarHeight + 'px' }">
       <view class="present-nav-inner" :style="{ height: navContentHeight + 'px' }">
+        <view class="present-back" @tap="goBack"><text class="present-back-icon">←</text></view>
         <view class="present-title-wrap">
           <text class="present-title">{{ deck ? deck.deckTitle : '' }}</text>
           <text class="present-page-no">{{ current + 1 }} / {{ total }}</text>
@@ -75,7 +76,11 @@ function onShare() {
     fail: () => { uni.hideLoading(); uni.showToast({ title: '下载失败', icon: 'none' }) }
   })
 }
-function goBack() { uni.navigateBack() }
+function goBack() {
+  const pages = getCurrentPages()
+  if (pages.length > 1) uni.navigateBack()
+  else uni.reLaunch({ url: '/pages-sub/agent/assistant' })
+}
 </script>
 
 <style lang="scss" scoped>
@@ -84,6 +89,8 @@ function goBack() { uni.navigateBack() }
 /* 顶栏 */
 .present-nav { padding-left: 32rpx; padding-right: 32rpx; }
 .present-nav-inner { display: flex; align-items: center; justify-content: space-between; }
+.present-back { width: 76rpx; height: 76rpx; border-radius: 50%; background-color: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
+.present-back-icon { font-size: 44rpx; color: #FFFFFF; }
 .present-title-wrap { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .present-title { font-size: 34rpx; font-weight: 700; color: #FFFFFF; }
 .present-page-no { font-size: 26rpx; color: rgba(255, 255, 255, 0.5); margin-top: 8rpx; }

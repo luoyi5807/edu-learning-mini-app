@@ -86,6 +86,9 @@
           <image v-if="c.coverUrl" class="grid-cover" :src="c.coverUrl" mode="aspectFill" />
           <view v-else class="grid-cover grid-cover-placeholder"></view>
           <view class="grid-play-badge"><text class="play-icon">▶</text></view>
+          <view class="grid-price" :class="{ 'grid-price-free': !isPaidCourse(c) }">
+            <text class="grid-price-text">{{ priceLabel(c) }}</text>
+          </view>
         </view>
         <view class="grid-body">
           <text class="grid-title">{{ c.title }}</text>
@@ -108,7 +111,7 @@ import { ref, computed, onMounted } from 'vue'
 import type { Course, CourseCategory } from '@/types/course'
 import { getCourseListApi } from '@/api/course'
 import { getBannerListApi, type Banner } from '@/api/banner'
-import { getCourseCategoryListApi } from '@/api/category'
+import { getCourseCategoryListApi, leafCategories } from '@/api/category'
 import { useNotification } from '@/composables/useNotification'
 import AdBanner from '@/components/AdBanner.vue'
 import { AD_BANNER_HOME } from '@/config/env'
@@ -184,7 +187,8 @@ function courseCoverOf(courseId: number): string {
 async function loadCategories() {
   try {
     const list = await getCourseCategoryListApi()
-    categories.value = [{ categoryId: 0, categoryName: '全部' }, ...list.map((c) => ({ categoryId: c.categoryId, categoryName: c.categoryName }))]
+    const leaves = leafCategories(list)
+    categories.value = [{ categoryId: 0, categoryName: '全部' }, ...leaves.map((c) => ({ categoryId: c.categoryId, categoryName: c.categoryName }))]
   } catch (e) {
     // 分类失败不阻塞首页，静默保留「全部」
   }
@@ -247,6 +251,15 @@ function formatCount(n: number): string {
   if (n >= 10000) return (n / 10000).toFixed(1) + '万'
   return String(n)
 }
+/** 付费判断：price>0 为付费，其余免费 */
+function isPaidCourse(c: Course): boolean {
+  return Number(c.price || 0) > 0
+}
+function priceLabel(c: Course): string {
+  const p = Number(c.price || 0)
+  if (p <= 0) return '免费'
+  return '¥' + (Number.isInteger(p) ? String(p) : p.toFixed(2))
+}
 function onSwiperChange(e: any) { swiperIndex.value = e.detail.current }
 function onSwiperTouchStart() {
   if (carouselItems.value.length <= 1) return
@@ -301,6 +314,9 @@ function handleCourseTap(courseId: number) { uni.navigateTo({ url: `/pages-sub/c
 .grid-cover { width: 100%; height: 180rpx; }
 .grid-cover-placeholder { background: linear-gradient(135deg, #DCE8FF 0%, #5B8DEF 100%); }
 .grid-play-badge { position: absolute; right: 12rpx; bottom: 12rpx; width: 36rpx; height: 36rpx; border-radius: 50%; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; }
+.grid-price { position: absolute; left: 12rpx; top: 12rpx; padding: 6rpx 16rpx; border-radius: 12rpx; background: rgba(255, 77, 106, 0.92); }
+.grid-price-free { background: rgba(63, 167, 150, 0.92); }
+.grid-price-text { font-size: 22rpx; color: #FFFFFF; font-weight: 600; }
 .grid-body { padding: 16rpx 20rpx 24rpx; }
 .grid-title { display: block; font-size: 30rpx; font-weight: 600; color: $edu-text-primary; line-height: 1.35; margin-bottom: 10rpx; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .grid-sub { display: block; font-size: 24rpx; color: $edu-text-secondary; }
