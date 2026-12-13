@@ -55,8 +55,8 @@
         <text class="sign-foot-l">连续签到 {{ continueSignDay }} 天</text>
         <text class="sign-foot-r">今日 +{{ todaySignReward }} 积分</text>
       </view>
-      <view class="sign-btn" :class="{ 'sign-btn-done': signedToday }" @tap="handleCheckin">
-        <text class="sign-btn-text">{{ signedToday ? '今日已签到' : '签到 +' + todayPoints + ' 积分' }}</text>
+      <view class="sign-btn" :class="{ 'sign-btn-done': signedToday || signing }" @tap="handleCheckin">
+        <text class="sign-btn-text">{{ signing ? '签到中…' : (signedToday ? '今日已签到' : '签到 +' + todayPoints + ' 积分') }}</text>
       </view>
     </view>
 
@@ -169,7 +169,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { onShow, onPageScroll } from '@dcloudio/uni-app'
+import { onShow, onPageScroll, onUnload } from '@dcloudio/uni-app'
 import { getCheckinStatusApi, signApi } from '@/api/checkin'
 import { getTodayContentPoints } from '@/api/points'
 import { CONTINUOUS_REWARDS, CONTENT_DAILY_CAP } from '@/composables/pointsRule'
@@ -207,6 +207,7 @@ const points = ref<number>(0)
 const continueSignDay = ref<number>(0)
 const totalSignDay = ref<number>(0)
 const signedToday = ref<boolean>(false)
+const signing = ref<boolean>(false)
 const todayPoints = ref<number>(0)
 const contentPoints = ref<number>(0)   // 今日任务积分（内容类，来自本地缓存 / 后端 watch）
 
@@ -239,7 +240,9 @@ async function loadAll() {
 }
 
 async function handleCheckin() {
+  if (signing.value) return
   if (signedToday.value) { uni.showToast({ title: '今天已经签到啦', icon: 'none' }); return }
+  signing.value = true
   try {
     const r = await signApi()
     points.value = r.balance
@@ -249,6 +252,8 @@ async function handleCheckin() {
     uni.showToast({ title: `签到成功 +${r.points} 积分`, icon: 'none' })
   } catch (e: any) {
     uni.showToast({ title: (e && e.msg) ? e.msg : '签到失败', icon: 'none' })
+  } finally {
+    signing.value = false
   }
 }
 
@@ -256,10 +261,18 @@ const adReady = API_READY.adReward
 
 /* ===== 模拟激励视频 ===== */
 const simAdVisible = ref<boolean>(false)
-const simCountdown = ref<number>(5)
+const SIM_AD_SECONDS = 15
+const simCountdown = ref<number>(SIM_AD_SECONDS)
 const simCanReward = ref<boolean>(false)
 const simVideoUrl = ref<string>('')
+const claiming = ref<boolean>(false)
+/** 已领取的广告条数（用于生成稳定的 adId 槽位：同一槽位重复领取由服务端去重，最多 3 个槽位） */
+const adClaimedCount = ref<number>(0)
 let simTimer: ReturnType<typeof setInterval> | null = null
+
+function currentAdId(): string {
+  return 'ad-sim-' + ((adClaimedCount.value % 3) + 1)
+}
 
 async function openSimAd() {
   if (!simVideoUrl.value) {
@@ -270,7 +283,7 @@ async function openSimAd() {
     } catch (e) { simVideoUrl.value = '' }
   }
   simAdVisible.value = true
-  simCountdown.value = 5
+  simCountdown.value = SIM_AD_SECONDS
   simCanReward.value = false
   if (simTimer) clearInterval(simTimer)
   simTimer = setInterval(() => {
@@ -283,10 +296,13 @@ async function openSimAd() {
 }
 
 async function claimSimReward() {
+  if (claiming.value) return
   if (!simCanReward.value) { uni.showToast({ title: '看完视频才能领取哦', icon: 'none' }); return }
+  claiming.value = true
   simAdVisible.value = false
   try {
-    const r = await reportAdRewardApi('ad-' + Date.now(), 15)
+    const r = await reportAdRewardApi(currentAdId(), SIM_AD_SECONDS)
+    if (r.awardedPoints > 0) adClaimedCount.value += 1
     uni.showToast({
       title: r.awardedPoints > 0
         ? `已获得 ${r.awardedPoints} 积分（今日 ${r.todayAdCount}/${r.todayAdLimit}）`
@@ -295,6 +311,8 @@ async function claimSimReward() {
     })
   } catch (e: any) {
     uni.showToast({ title: (e && e.msg) ? e.msg : '奖励发放失败，请稍后重试', icon: 'none' })
+  } finally {
+    claiming.value = false
   }
   setTimeout(loadAll, 800)
 }
@@ -306,7 +324,7 @@ async function handleWatchAd() {
   const finished = await showRewardedAd(uid, 10)
   if (!finished) { uni.showToast({ title: '看完视频才能领取积分哦', icon: 'none' }); return }
   try {
-    const r = await reportAdRewardApi('ad-' + Date.now())
+    const r = await reportAdRewardApi(currentAdId())
     uni.showToast({
       title: r.awardedPoints > 0
         ? `已获得 ${r.awardedPoints} 积分（今日 ${r.todayAdCount}/${r.todayAdLimit}）`
@@ -332,6 +350,7 @@ function goLearn() { uni.reLaunch({ url: '/pages/index/index' }) }
 function goBrowse() { uni.reLaunch({ url: '/pages/index/index' }) }
 
 onShow(loadAll)
+onUnload(() => { if (simTimer) { clearInterval(simTimer); simTimer = null } })
 </script>
 
 <style lang="scss" scoped>

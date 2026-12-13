@@ -203,25 +203,9 @@ async function handleLogin() {
 	}
 }
 
-// 忘记密码引导：MVP 无自助重置，联系管理员在后台「用户管理→重置密码」处理
-// TODO 上线前把占位邮箱换成团队真实联系方式（下面两处一起改）
-const ADMIN_CONTACT = 'edu.learning.admin@gmail.com'
-
+// 忘记密码：跳转自助找回密码页（后端 /password/forgot/code + /reset，验证码校验后重置并强制重登）
 function handleForgot() {
-	uni.showModal({
-		title: '忘记密码',
-		content: '请发送邮件至 ' + ADMIN_CONTACT + ' 申请重置（注明手机号），管理员重置后会将新密码邮件告知',
-		cancelText: '关闭',
-		confirmText: '复制邮箱',
-		success: (r) => {
-			if (r.confirm) {
-				uni.setClipboardData({
-					data: ADMIN_CONTACT,
-					success: () => uni.showToast({ title: '邮箱已复制', icon: 'none' })
-				})
-			}
-		}
-	})
+	uni.navigateTo({ url: '/pages-sub/auth/forgot-password' })
 }
 
 function goToRegister() {

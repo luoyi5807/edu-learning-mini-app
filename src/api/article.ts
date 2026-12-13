@@ -347,6 +347,16 @@ function escapeHtml(s: string): string {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+/** 后端正文可能是 HTML（富文本编辑器）也可能是 Markdown：已是 HTML 时不能再走 mdToHtml，否则标签会被转义成文本 */
+function looksLikeHtml(s: string): boolean {
+    return /<\/?[a-zA-Z][^>]*>/.test(s)
+}
+
+/** rich-text 对相对图片地址不补全，统一转绝对地址 */
+function absImgSrc(html: string): string {
+    return html.replace(/src="(?!https?:)([^"]*)"/g, (_m, p: string) => 'src="' + BASE_URL + (p.startsWith('/') ? '' : '/') + p + '"')
+}
+
 /** 行内 Markdown：转义后再处理 `code`、**粗体**、*斜体*、![]()、[]() */
 function mdInline(s: string): string {
     let out = escapeHtml(s)
@@ -386,15 +396,17 @@ function mdToHtml(md: string): string {
     if (inCode) html += '<pre><code>' + escapeHtml(codeBuf.join('\n')) + '</code></pre>'
     closeList()
     // 相对图片地址（/profile/... 等）补全为绝对地址，rich-text 才能加载
-    return html.replace(/src="(?!https?:)([^"]*)"/g, (_m, p: string) => 'src="' + BASE_URL + (p.startsWith('/') ? '' : '/') + p + '"')
+    return absImgSrc(html)
 }
 
 /** 后端 PostDetail → 前端 ArticleDetailDto；话题/上一篇下一篇后端暂无，置空 */
 function normalizePostDetail(d: BackendPostDetail): ArticleDetailDto {
+    const raw = d.content || ''
     return {
         articleId: d.postId,
         title: d.postTitle || '',
-        content: mdToHtml(d.content || ''),
+        // 后端正文既可能是 HTML 也可能是 Markdown：HTML 原样交给 rich-text，Markdown 才做转换
+        content: looksLikeHtml(raw) ? absImgSrc(raw) : mdToHtml(raw),
         authorId: d.userId,
         authorName: d.userName || '用户',
         authorAvatar: absUrl(d.avatar),

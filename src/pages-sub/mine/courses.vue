@@ -27,13 +27,14 @@
     <EmptyState v-else-if="list.length === 0" text="还没有加入课程" action-text="去首页看看" @action="goHome" />
     <view class="course-list" v-else>
       <view v-for="c in list" :key="c.courseId" class="course-card" @tap="handleTap(c)">
+        <text class="quit-btn" @tap.stop="handleQuit(c)">退出</text>
         <view class="cover-wrap">
           <image v-if="resolveFileUrl(c.coverUrl)" class="cover" :src="resolveFileUrl(c.coverUrl)" mode="aspectFill" />
           <view v-else class="cover cover-ph"></view>
         </view>
         <view class="info">
           <text class="title">{{ c.title }}</text>
-          <text class="meta">共 {{ c.totalLessons }} 节 · 已学 {{ c.finishedLessons }} 节</text>
+          <text class="meta">{{ c.totalLessons > 0 ? '共 ' + c.totalLessons + ' 节 · 已学 ' + c.finishedLessons + ' 节' : '尚未开始学习' }}</text>
           <view class="progress-row">
             <view class="progress-track"><view class="progress-bar" :style="{ width: c.studyProgress + '%' }"></view></view>
             <text class="progress-pct">{{ c.studyProgress }}%</text>
@@ -53,6 +54,7 @@ import LoadingState from '@/components/LoadingState.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { getMyCoursesApi, resolveFileUrl, type MyCourseDto } from '@/api/user'
+import { leaveCourseApi } from '@/api/course'
 import { useTheme } from '@/composables/useTheme'
 
 const { themeClass } = useTheme()
@@ -90,6 +92,26 @@ async function loadCourses() {
 
 function handleTap(c: MyCourseDto) {
   uni.navigateTo({ url: `/pages-sub/course/detail?courseId=${c.courseId}` })
+}
+
+function handleQuit(c: MyCourseDto) {
+  uni.showModal({
+    title: '退出课程',
+    content: `确定退出《${c.title}》吗？学习进度会保留，重新加入后可继续。`,
+    confirmText: '退出',
+    confirmColor: '#FF4D6A',
+    success: async (r) => {
+      if (!r.confirm) return
+      try {
+        await leaveCourseApi(c.courseId)
+        uni.showToast({ title: '已退出课程', icon: 'none' })
+        uni.$emit('cart:changed')
+        loadCourses()
+      } catch (e) {
+        // 付费已购不可退出等业务错误，request 已统一 toast
+      }
+    }
+  })
 }
 
 function goHome() { uni.reLaunch({ url: '/pages/index/index' }) }
@@ -131,9 +153,16 @@ onLoad(() => { loadCourses() })
 
 .course-list { margin-top: 24rpx; }
 .course-card {
+  position: relative;
   display: flex; align-items: flex-start; padding: 28rpx; margin-bottom: 24rpx;
   border-radius: 28rpx; background-color: $edu-surface;
   box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.04);
+}
+.quit-btn {
+  position: absolute; top: 24rpx; right: 24rpx; z-index: 2;
+  font-size: 26rpx; color: $edu-text-secondary;
+  padding: 8rpx 24rpx; border-radius: 30rpx;
+  border: 2rpx solid $edu-outline; background-color: $edu-surface-variant;
 }
 .cover-wrap { width: 200rpx; height: 140rpx; flex-shrink: 0; margin-right: 24rpx; }
 .cover { width: 200rpx; height: 140rpx; border-radius: 16rpx; }

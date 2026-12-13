@@ -11,7 +11,7 @@
  Target Server Version : 80046 (8.0.46)
  File Encoding         : 65001
 
- Date: 24/11/2026 15:55:13
+ Date: 10/12/2026 15:25:47
 */
 
 SET NAMES utf8mb4;
@@ -28,7 +28,7 @@ CREATE TABLE `QRTZ_BLOB_TRIGGERS`  (
   `blob_data` blob NULL COMMENT '存放持久化Trigger对象',
   PRIMARY KEY (`sched_name`, `trigger_name`, `trigger_group`) USING BTREE,
   CONSTRAINT `QRTZ_BLOB_TRIGGERS_ibfk_1` FOREIGN KEY (`sched_name`, `trigger_name`, `trigger_group`) REFERENCES `QRTZ_TRIGGERS` (`sched_name`, `trigger_name`, `trigger_group`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'Blob类型的触发器表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'Blob类型的触发器表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_BLOB_TRIGGERS
@@ -43,7 +43,7 @@ CREATE TABLE `QRTZ_CALENDARS`  (
   `calendar_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '日历名称',
   `calendar` blob NOT NULL COMMENT '存放持久化calendar对象',
   PRIMARY KEY (`sched_name`, `calendar_name`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '日历信息表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '日历信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_CALENDARS
@@ -61,7 +61,7 @@ CREATE TABLE `QRTZ_CRON_TRIGGERS`  (
   `time_zone_id` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '时区',
   PRIMARY KEY (`sched_name`, `trigger_name`, `trigger_group`) USING BTREE,
   CONSTRAINT `QRTZ_CRON_TRIGGERS_ibfk_1` FOREIGN KEY (`sched_name`, `trigger_name`, `trigger_group`) REFERENCES `QRTZ_TRIGGERS` (`sched_name`, `trigger_name`, `trigger_group`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'Cron类型的触发器表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'Cron类型的触发器表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_CRON_TRIGGERS
@@ -86,7 +86,7 @@ CREATE TABLE `QRTZ_FIRED_TRIGGERS`  (
   `is_nonconcurrent` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '是否并发',
   `requests_recovery` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '是否接受恢复执行',
   PRIMARY KEY (`sched_name`, `entry_id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '已触发的触发器表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '已触发的触发器表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_FIRED_TRIGGERS
@@ -108,7 +108,7 @@ CREATE TABLE `QRTZ_JOB_DETAILS`  (
   `requests_recovery` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '是否接受恢复执行',
   `job_data` blob NULL COMMENT '存放持久化job对象',
   PRIMARY KEY (`sched_name`, `job_name`, `job_group`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '任务详细信息表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '任务详细信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_JOB_DETAILS
@@ -122,7 +122,7 @@ CREATE TABLE `QRTZ_LOCKS`  (
   `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
   `lock_name` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '悲观锁名称',
   PRIMARY KEY (`sched_name`, `lock_name`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '存储的悲观锁信息表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '存储的悲观锁信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_LOCKS
@@ -136,7 +136,7 @@ CREATE TABLE `QRTZ_PAUSED_TRIGGER_GRPS`  (
   `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
   `trigger_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_group的外键',
   PRIMARY KEY (`sched_name`, `trigger_group`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '暂停的触发器表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '暂停的触发器表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_PAUSED_TRIGGER_GRPS
@@ -152,7 +152,7 @@ CREATE TABLE `QRTZ_SCHEDULER_STATE`  (
   `last_checkin_time` bigint NOT NULL COMMENT '上次检查时间',
   `checkin_interval` bigint NOT NULL COMMENT '检查间隔时间',
   PRIMARY KEY (`sched_name`, `instance_name`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '调度器状态表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '调度器状态表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_SCHEDULER_STATE
@@ -171,7 +171,7 @@ CREATE TABLE `QRTZ_SIMPLE_TRIGGERS`  (
   `times_triggered` bigint NOT NULL COMMENT '已经触发的次数',
   PRIMARY KEY (`sched_name`, `trigger_name`, `trigger_group`) USING BTREE,
   CONSTRAINT `QRTZ_SIMPLE_TRIGGERS_ibfk_1` FOREIGN KEY (`sched_name`, `trigger_name`, `trigger_group`) REFERENCES `QRTZ_TRIGGERS` (`sched_name`, `trigger_name`, `trigger_group`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '简单触发器的信息表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '简单触发器的信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_SIMPLE_TRIGGERS
@@ -198,7 +198,7 @@ CREATE TABLE `QRTZ_SIMPROP_TRIGGERS`  (
   `bool_prop_2` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Boolean类型的trigger的第二个参数',
   PRIMARY KEY (`sched_name`, `trigger_name`, `trigger_group`) USING BTREE,
   CONSTRAINT `QRTZ_SIMPROP_TRIGGERS_ibfk_1` FOREIGN KEY (`sched_name`, `trigger_name`, `trigger_group`) REFERENCES `QRTZ_TRIGGERS` (`sched_name`, `trigger_name`, `trigger_group`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '同步机制的行锁表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '同步机制的行锁表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_SIMPROP_TRIGGERS
@@ -228,7 +228,7 @@ CREATE TABLE `QRTZ_TRIGGERS`  (
   PRIMARY KEY (`sched_name`, `trigger_name`, `trigger_group`) USING BTREE,
   INDEX `sched_name`(`sched_name` ASC, `job_name` ASC, `job_group` ASC) USING BTREE,
   CONSTRAINT `QRTZ_TRIGGERS_ibfk_1` FOREIGN KEY (`sched_name`, `job_name`, `job_group`) REFERENCES `QRTZ_JOB_DETAILS` (`sched_name`, `job_name`, `job_group`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '触发器详细信息表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '触发器详细信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of QRTZ_TRIGGERS
@@ -261,7 +261,7 @@ CREATE TABLE `gen_table`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`table_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '代码生成业务表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '代码生成业务表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of gen_table
@@ -295,11 +295,74 @@ CREATE TABLE `gen_table_column`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`column_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '代码生成业务表字段' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '代码生成业务表字段' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of gen_table_column
 -- ----------------------------
+
+-- ----------------------------
+-- Table structure for learning_ad_config
+-- ----------------------------
+DROP TABLE IF EXISTS `learning_ad_config`;
+CREATE TABLE `learning_ad_config`  (
+  `config_id` bigint NOT NULL AUTO_INCREMENT COMMENT '配置ID',
+  `version` int NOT NULL COMMENT '版本号，自增',
+  `status` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '状态：DRAFT/PUBLISHED/ARCHIVED',
+  `schema_version` int NULL DEFAULT 1 COMMENT '协议版本',
+  `ttl_seconds` int NULL DEFAULT 300 COMMENT '客户端缓存秒数',
+  `global_json` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '全局开关与频控JSON',
+  `rollout_json` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '灰度JSON',
+  `publish_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '发布人',
+  `publish_time` datetime NULL DEFAULT NULL COMMENT '发布时间',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '创建者',
+  `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '更新者',
+  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`config_id`) USING BTREE,
+  UNIQUE INDEX `uk_ad_config_version`(`version` ASC) USING BTREE,
+  INDEX `idx_ad_config_status`(`status` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '广告配置版本' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of learning_ad_config
+-- ----------------------------
+INSERT INTO `learning_ad_config` VALUES (1, 1, 'PUBLISHED', 1, 300, '{\"enabled\":true,\"autoPlayEnabled\":true,\"frequency\":{\"minIntervalSeconds\":60,\"maxPerSession\":3,\"maxPerDay\":10}}', '{\"minAppVersion\":\"1.0.0\",\"maxAppVersion\":null,\"channel\":null,\"percent\":100}', 'admin', '2026-12-07 10:20:45', 'admin', '2026-12-07 10:20:45', '', NULL, '初始版本');
+INSERT INTO `learning_ad_config` VALUES (2, 2, 'DRAFT', 1, 300, '{\"enabled\":true,\"autoPlayEnabled\":true,\"frequency\":{\"minIntervalSeconds\":60,\"maxPerSession\":3,\"maxPerDay\":10}}', '{\"minAppVersion\":\"1.0.0\",\"maxAppVersion\":null,\"channel\":null,\"percent\":100}', NULL, NULL, 'admin', '2026-12-07 10:20:45', '', NULL, '初始草稿');
+
+-- ----------------------------
+-- Table structure for learning_ad_slot
+-- ----------------------------
+DROP TABLE IF EXISTS `learning_ad_slot`;
+CREATE TABLE `learning_ad_slot`  (
+  `slot_id` bigint NOT NULL AUTO_INCREMENT COMMENT '广告位ID',
+  `slot_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '广告位编码，客户端按此匹配',
+  `slot_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '广告位名称',
+  `taku_placement_id` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Taku placementId',
+  `slot_type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '广告形态：splash/reward/native',
+  `scene` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '场景：startup/video/home/community/task/global',
+  `enabled` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '1' COMMENT '是否启用（1启用 0停用）',
+  `sort` int NULL DEFAULT 0 COMMENT '排序，越小越靠前',
+  `policy_json` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '策略JSON，原样下发给客户端',
+  `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '0' COMMENT '删除标志（0存在 2删除）',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '创建者',
+  `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '更新者',
+  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`slot_id`) USING BTREE,
+  INDEX `idx_ad_slot_code`(`slot_code` ASC) USING BTREE,
+  INDEX `idx_ad_slot_scene`(`scene` ASC, `enabled` ASC, `del_flag` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '广告位配置' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of learning_ad_slot
+-- ----------------------------
+INSERT INTO `learning_ad_slot` VALUES (1, 'startup_splash', '开屏广告', 'b6afa6816ebca2', 'splash', 'startup', '1', 10, '{\"waitTimeoutMs\":3500,\"minShowMs\":900,\"safetyTimeoutMs\":8000,\"maxPerDay\":2,\"firstLaunchOnly\":true,\"wifiOnly\":false}', '0', 'admin', '2026-12-07 10:20:45', '', NULL, '启动开屏');
+INSERT INTO `learning_ad_slot` VALUES (2, 'video_feed_reward', '视频激励广告', 'b6afe4cbc255ec', 'reward', 'video', '1', 20, '{\"points\":10,\"dailyLimit\":3,\"minWatchSeconds\":15,\"intervalVideos\":5,\"autoPlay\":true,\"countdownSeconds\":3,\"readyTimeoutMs\":5000,\"allowSkip\":true,\"maxAutoPerSession\":3,\"wifiOnlyAutoPlay\":false,\"showWhenLimitReached\":false}', '0', 'admin', '2026-12-07 10:20:45', '', NULL, '短视频流每5条自动播放，看完发积分');
+INSERT INTO `learning_ad_slot` VALUES (3, 'home_feed_native', '首页信息流原生广告', 'b6afd163769e9e', 'native', 'home', '1', 30, '{\"position\":1,\"heightDp\":96}', '0', 'admin', '2026-12-07 10:20:45', '', NULL, '首页推荐流第1条');
+INSERT INTO `learning_ad_slot` VALUES (4, 'community_feed_native', '社区信息流原生广告', 'b6afd16b15f1db', 'native', 'community', '1', 40, '{\"position\":3,\"heightDp\":96}', '0', 'admin', '2026-12-07 10:20:45', '', NULL, '社区帖子流第3条');
 
 -- ----------------------------
 -- Table structure for learning_ad_view
@@ -315,7 +378,7 @@ CREATE TABLE `learning_ad_view`  (
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_user_ad_date`(`user_id` ASC, `ad_id` ASC, `view_date` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分-广告观看去重' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分-广告观看去重' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_ad_view
@@ -331,6 +394,26 @@ INSERT INTO `learning_ad_view` VALUES (12, 112, 'verify-ad-002', '2026-11-19', 2
 INSERT INTO `learning_ad_view` VALUES (13, 112, 'verify-ad-003', '2026-11-19', 18, 10, '2026-11-19 14:45:16');
 
 -- ----------------------------
+-- Table structure for learning_agent_memory
+-- ----------------------------
+DROP TABLE IF EXISTS `learning_agent_memory`;
+CREATE TABLE `learning_agent_memory`  (
+  `memory_id` bigint NOT NULL AUTO_INCREMENT COMMENT '记忆ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `content` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '记忆内容',
+  `source` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT 'manual' COMMENT '来源：manual/app',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '0' COMMENT '0 启用 1 停用',
+  `create_time` datetime NULL DEFAULT NULL,
+  `update_time` datetime NULL DEFAULT NULL,
+  PRIMARY KEY (`memory_id`) USING BTREE,
+  INDEX `idx_user_status`(`user_id` ASC, `status` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '智能体长期记忆' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of learning_agent_memory
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for learning_agent_message
 -- ----------------------------
 DROP TABLE IF EXISTS `learning_agent_message`;
@@ -342,16 +425,37 @@ CREATE TABLE `learning_agent_message`  (
   `content` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '消息内容',
   `content_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'text' COMMENT 'text/json',
   `refs_json` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '引用来源JSON',
+  `task_id` bigint NULL DEFAULT NULL COMMENT '关联 learning_agent_task（PPT/视频）',
+  `result_json` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '结构化结果快照（SQL 表格等）',
   `tokens` int NOT NULL DEFAULT 0 COMMENT 'token数',
   `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '0' COMMENT '0正常 1删除',
   `create_time` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`message_id`) USING BTREE,
-  INDEX `idx_agent_message_session`(`session_id` ASC, `message_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '智能体消息' ROW_FORMAT = Dynamic;
+  INDEX `idx_agent_message_session`(`session_id` ASC, `message_id` ASC) USING BTREE,
+  INDEX `idx_agent_msg_task`(`task_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 80 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '智能体消息' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_agent_message
 -- ----------------------------
+INSERT INTO `learning_agent_message` VALUES (60, 19, 111, 'user', '你是谁', 'text', NULL, NULL, NULL, 0, '1', '2026-11-30 17:16:07');
+INSERT INTO `learning_agent_message` VALUES (61, 19, 111, 'assistant', '我是阿星，这个学习平台里的学习助手。\n\n我能帮你查课程内容、翻社区里的经验帖、看你的学习数据，也能把一节视频总结成笔记、按大纲生成 PPT。直接说你想学什么就行。', 'text', '[]', NULL, NULL, 0, '1', '2026-11-30 17:16:07');
+INSERT INTO `learning_agent_message` VALUES (62, 19, 111, 'user', '你能干什么', 'text', NULL, NULL, NULL, 0, '1', '2026-11-30 17:16:07');
+INSERT INTO `learning_agent_message` VALUES (63, 19, 111, 'assistant', '我主要做四件事：\n一是课程答疑，比如「MySQL 索引为什么会失效」；\n二是社区问答，看同学们踩过的坑和经验帖；\n三是学习数据，查你这周学了多久、哪些课还没看完；\n四是内容加工，把视频转成笔记，或按大纲生成 PPT。\n\n你说需求，我来判断用哪种方式。', 'text', '[]', NULL, NULL, 0, '1', '2026-11-30 17:16:07');
+INSERT INTO `learning_agent_message` VALUES (64, 19, 111, 'user', '考研怎么规划', 'text', NULL, NULL, NULL, 0, '1', '2026-11-30 17:16:07');
+INSERT INTO `learning_agent_message` VALUES (65, 19, 111, 'assistant', '以下为通用建议，不是课程资料内容。\n\n1. 先定目标院校和专业，再倒推考试科目，把数学、专业课这类拉分科目排在每天精力最好的时段。\n2. 按“基础—强化—冲刺”三段划分时间，每段只设一个核心任务，比如基础段过完教材和课后题，不贪多。\n3. 每周留半天做复盘，检查进度和错题，发现某科拖后腿就及时调整时间分配，别等到最后才发现。\n\n今天可以先做一件事：把目标院校的考试科目列成一张清单，标出你目前最弱的一门。', 'text', '[]', NULL, NULL, 0, '1', '2026-11-30 17:16:10');
+INSERT INTO `learning_agent_message` VALUES (68, 21, 111, 'user', 'MySQL 索引为什么会失效', 'text', NULL, NULL, NULL, 0, '1', '2026-11-30 17:17:14');
+INSERT INTO `learning_agent_message` VALUES (69, 21, 111, 'assistant', '课程资料里没找到直接讲「MySQL 索引为什么会失效」的章节。\n\n你可以换个说法，或者告诉我是哪门课，我按那门课的资料再找一遍；也可以去社区看看有没有同学讨论过。', 'text', '[]', NULL, NULL, 0, '1', '2026-11-30 17:17:14');
+INSERT INTO `learning_agent_message` VALUES (70, 22, 111, 'user', 'MySQL 索引为什么会失效', 'text', NULL, NULL, NULL, 0, '1', '2026-11-30 17:17:39');
+INSERT INTO `learning_agent_message` VALUES (71, 22, 111, 'assistant', '课程资料中没有直接讲解“索引为什么会失效”的具体原因。资料里涉及的相关内容是：第一章讲 B+ 树索引原理和 EXPLAIN 执行计划解读，第二章讲慢查询定位、索引优化与分页优化，但都没有展开索引失效的成因。\n\n建议你重点看第一章的 EXPLAIN 部分，通过执行计划判断索引是否被使用，再结合第二章的慢查询定位与索引优化内容排查。', 'text', '[{\"course\":\"MySQL 性能优化实战\",\"chapter\":\"第一章 索引与执行计划\"},{\"course\":\"MySQL 性能优化实战\",\"chapter\":\"第二章 SQL 优化实战\"},{\"course\":\"MySQL 性能优化实战\",\"chapter\":\"课程简介\"}]', NULL, NULL, 0, '1', '2026-11-30 17:17:41');
+INSERT INTO `learning_agent_message` VALUES (72, 23, 112, 'user', '总结一门课，列出重点', 'text', NULL, NULL, NULL, 0, '0', '2026-11-30 17:28:43');
+INSERT INTO `learning_agent_message` VALUES (73, 24, 112, 'user', '总结一门课，列出重点', 'text', NULL, NULL, NULL, 0, '0', '2026-11-30 17:28:46');
+INSERT INTO `learning_agent_message` VALUES (74, 25, 112, 'user', '总结一门课，列出重点', 'text', NULL, NULL, NULL, 0, '0', '2026-11-30 17:28:49');
+INSERT INTO `learning_agent_message` VALUES (75, 26, 112, 'user', '总结一门课，列出重点', 'text', NULL, NULL, NULL, 0, '0', '2026-11-30 17:29:38');
+INSERT INTO `learning_agent_message` VALUES (76, 27, 112, 'user', '总结一门课，列出重点', 'text', NULL, NULL, NULL, 0, '0', '2026-11-30 17:29:41');
+INSERT INTO `learning_agent_message` VALUES (77, 28, 112, 'user', '总结一门课，列出重点', 'text', NULL, NULL, NULL, 0, '0', '2026-11-30 17:29:49');
+INSERT INTO `learning_agent_message` VALUES (78, 29, 112, 'user', '帮我课程摘要', 'text', NULL, NULL, NULL, 0, '0', '2026-11-30 17:30:51');
+INSERT INTO `learning_agent_message` VALUES (79, 30, 112, 'user', '平台一共有多少门课程？', 'text', NULL, NULL, NULL, 0, '0', '2026-11-30 17:31:25');
 
 -- ----------------------------
 -- Table structure for learning_agent_session
@@ -368,10 +472,51 @@ CREATE TABLE `learning_agent_session`  (
   `update_time` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`session_id`) USING BTREE,
   INDEX `idx_agent_session_user`(`user_id` ASC, `status` ASC, `last_message_time` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '智能体会话' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 31 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '智能体会话' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_agent_session
+-- ----------------------------
+INSERT INTO `learning_agent_session` VALUES (14, 112, '帮我课程摘要', 'chat', '0', '2026-11-26 09:50:49', '2026-11-26 09:50:49', '2026-11-26 09:50:49');
+INSERT INTO `learning_agent_session` VALUES (15, 112, '我正在看社区帖子《从单体到微服务的架构演进》。这篇帖子讲了什么？', 'community', '0', '2026-11-26 14:16:32', '2026-11-26 14:16:32', '2026-11-26 14:16:32');
+INSERT INTO `learning_agent_session` VALUES (16, 112, '我正在看社区帖子《从单体到微服务的架构演进》。这篇帖子讲了什么？', 'community', '0', '2026-11-26 14:16:37', '2026-11-26 14:16:37', '2026-11-26 14:16:37');
+INSERT INTO `learning_agent_session` VALUES (17, 131, '计算机网络主要讲什么', 'course', '0', '2026-11-27 16:50:49', '2026-11-27 16:50:49', '2026-11-27 16:50:49');
+INSERT INTO `learning_agent_session` VALUES (18, 131, '计算机网络', 'ppt', '0', '2026-11-27 16:51:03', '2026-11-27 16:51:03', '2026-11-27 16:51:03');
+INSERT INTO `learning_agent_session` VALUES (19, 111, '你是谁', 'course', '1', '2026-11-30 17:16:10', '2026-11-30 17:16:07', '2026-11-30 17:16:10');
+INSERT INTO `learning_agent_session` VALUES (21, 111, 'MySQL 索引为什么会失效', 'course', '1', '2026-11-30 17:17:14', '2026-11-30 17:17:14', '2026-11-30 17:17:14');
+INSERT INTO `learning_agent_session` VALUES (22, 111, 'MySQL 索引为什么会失效', 'course', '1', '2026-11-30 17:17:41', '2026-11-30 17:17:39', '2026-11-30 17:17:41');
+INSERT INTO `learning_agent_session` VALUES (23, 112, '总结一门课，列出重点', 'course', '0', '2026-11-30 17:28:43', '2026-11-30 17:28:41', '2026-11-30 17:28:43');
+INSERT INTO `learning_agent_session` VALUES (24, 112, '总结一门课，列出重点', 'course', '0', '2026-11-30 17:28:46', '2026-11-30 17:28:46', '2026-11-30 17:28:46');
+INSERT INTO `learning_agent_session` VALUES (25, 112, '总结一门课，列出重点', 'course', '0', '2026-11-30 17:28:52', '2026-11-30 17:28:48', '2026-11-30 17:28:52');
+INSERT INTO `learning_agent_session` VALUES (26, 112, '总结一门课，列出重点', 'course', '0', '2026-11-30 17:29:38', '2026-11-30 17:29:37', '2026-11-30 17:29:38');
+INSERT INTO `learning_agent_session` VALUES (27, 112, '总结一门课，列出重点', 'course', '0', '2026-11-30 17:29:41', '2026-11-30 17:29:40', '2026-11-30 17:29:41');
+INSERT INTO `learning_agent_session` VALUES (28, 112, '总结一门课，列出重点', 'course', '0', '2026-11-30 17:29:49', '2026-11-30 17:29:48', '2026-11-30 17:29:49');
+INSERT INTO `learning_agent_session` VALUES (29, 112, '帮我课程摘要', 'course', '0', '2026-11-30 17:30:51', '2026-11-30 17:30:50', '2026-11-30 17:30:51');
+INSERT INTO `learning_agent_session` VALUES (30, 112, '平台一共有多少门课程？', 'sql', '0', '2026-11-30 17:31:26', '2026-11-30 17:31:25', '2026-11-30 17:31:26');
+
+-- ----------------------------
+-- Table structure for learning_agent_step
+-- ----------------------------
+DROP TABLE IF EXISTS `learning_agent_step`;
+CREATE TABLE `learning_agent_step`  (
+  `step_id` bigint NOT NULL AUTO_INCREMENT COMMENT '步骤ID',
+  `task_id` bigint NOT NULL COMMENT '任务ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `seq` int NOT NULL COMMENT '步骤序号，从1递增',
+  `step_type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'thought/tool/observation/final',
+  `tool_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '工具名',
+  `args_json` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '工具入参',
+  `observation_json` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '工具返回',
+  `status` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'ok/error',
+  `error_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '失败码',
+  `elapsed_ms` int NULL DEFAULT NULL COMMENT '耗时毫秒',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`step_id`) USING BTREE,
+  INDEX `idx_task_seq`(`task_id` ASC, `seq` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '智能体单步执行记录' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of learning_agent_step
 -- ----------------------------
 
 -- ----------------------------
@@ -397,7 +542,7 @@ CREATE TABLE `learning_agent_task`  (
   PRIMARY KEY (`task_id`) USING BTREE,
   UNIQUE INDEX `uk_agent_task_idem`(`idempotency_key` ASC) USING BTREE,
   INDEX `idx_agent_task_user`(`user_id` ASC, `task_type` ASC, `create_time` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '智能体异步任务' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '智能体异步任务' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_agent_task
@@ -422,7 +567,7 @@ CREATE TABLE `learning_agreement`  (
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`agreement_id`) USING BTREE,
   INDEX `idx_agreement_type`(`agreement_type` ASC, `del_flag` ASC, `status` ASC, `order_num` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '学习平台-平台协议（用户协议/隐私政策/关于我们）' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '学习平台-平台协议（用户协议/隐私政策/关于我们）' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_agreement
@@ -445,98 +590,42 @@ CREATE TABLE `learning_api_token`  (
   PRIMARY KEY (`token_id`) USING BTREE,
   UNIQUE INDEX `uk_learning_api_token`(`token` ASC) USING BTREE,
   INDEX `idx_learning_api_token_user`(`user_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 618 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台API访问令牌表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 673 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台API访问令牌表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_api_token
 -- ----------------------------
-INSERT INTO `learning_api_token` VALUES (107, '985ffb85c95548a99fd455b315f788ec', 106, '58.16.41.98', '2026-11-14 16:01:43', '2026-10-15 16:01:43');
-INSERT INTO `learning_api_token` VALUES (108, '4d35d9a1837c4b46b4fc12e025b73547', 106, '58.16.41.98', '2026-11-14 16:06:22', '2026-10-15 16:06:22');
-INSERT INTO `learning_api_token` VALUES (109, 'e97abcfa7f744bbf81b5fd51ca09450c', 106, '58.16.41.98', '2026-11-14 17:29:06', '2026-10-15 17:29:06');
 INSERT INTO `learning_api_token` VALUES (117, '5e7a1e80b51b427e91c3b0773b4237ae', 114, '127.0.0.1', '2026-11-15 15:52:07', '2026-10-16 15:52:07');
-INSERT INTO `learning_api_token` VALUES (129, '729b1fbb8e55419ab92d3dd9078fd764', 106, '58.16.41.98', '2026-11-18 11:41:50', '2026-10-19 11:41:50');
 INSERT INTO `learning_api_token` VALUES (177, '4092fbd5adcf44ad98997a8045f97098', 115, '127.0.0.1', '2026-11-22 10:14:46', '2026-10-23 10:14:46');
 INSERT INTO `learning_api_token` VALUES (181, '6f844e4ca6024f6e83dcbc980db311d3', 115, '127.0.0.1', '2026-11-22 10:50:46', '2026-10-23 10:50:46');
-INSERT INTO `learning_api_token` VALUES (185, '2f70e934e09445068cf8e263b48639b4', 112, '127.0.0.1', '2026-11-25 20:25:26', '2026-10-26 20:25:26');
-INSERT INTO `learning_api_token` VALUES (186, '958fc41408c84424941d0fbda4f2555c', 112, '127.0.0.1', '2026-11-25 20:52:32', '2026-10-26 20:52:32');
-INSERT INTO `learning_api_token` VALUES (187, '1a7f8b937e404049b24f648fa3b4b9c0', 112, '127.0.0.1', '2026-11-25 21:24:53', '2026-10-26 21:24:53');
-INSERT INTO `learning_api_token` VALUES (188, '574fa41aede14020bc70d007b90bfff7', 112, '127.0.0.1', '2026-11-25 21:49:35', '2026-10-26 21:49:35');
 INSERT INTO `learning_api_token` VALUES (189, '664343e039ac4afeb0a38b2cda7fa328', 115, '127.0.0.1', '2026-11-26 09:07:01', '2026-10-27 09:07:01');
 INSERT INTO `learning_api_token` VALUES (190, '3bfbc18214ec487bb85af5cb0bb1322f', 115, '127.0.0.1', '2026-11-26 09:27:49', '2026-10-27 09:27:49');
 INSERT INTO `learning_api_token` VALUES (191, 'ae8a14689f4c4b13af924584f90187be', 115, '127.0.0.1', '2026-11-26 09:27:49', '2026-10-27 09:27:49');
 INSERT INTO `learning_api_token` VALUES (192, '3bbe4b3b9c5248a4a6967e731d08bbee', 115, '127.0.0.1', '2026-11-26 09:28:35', '2026-10-27 09:28:35');
-INSERT INTO `learning_api_token` VALUES (194, '6ece1a5c046949f88376ec139cef2985', 112, '127.0.0.1', '2026-11-26 09:34:15', '2026-10-27 09:34:15');
 INSERT INTO `learning_api_token` VALUES (195, '98527a976673416986bd24c61479f6b4', 117, '127.0.0.1', '2026-11-26 09:36:28', '2026-10-27 09:36:28');
-INSERT INTO `learning_api_token` VALUES (196, '8d80a766617548c5b3074bd7be7c0050', 112, '127.0.0.1', '2026-11-26 09:37:29', '2026-10-27 09:37:29');
 INSERT INTO `learning_api_token` VALUES (197, '2c89a79f41f749f1a5368212da4d1001', 115, '127.0.0.1', '2026-11-26 09:41:20', '2026-10-27 09:41:20');
 INSERT INTO `learning_api_token` VALUES (198, '76985cc6ea44463fb2726946647b6728', 115, '127.0.0.1', '2026-11-26 09:41:41', '2026-10-27 09:41:41');
-INSERT INTO `learning_api_token` VALUES (201, 'e08f54a6b8ed42fb95a2b22cede6ec96', 112, '127.0.0.1', '2026-11-26 10:05:48', '2026-10-27 10:05:48');
-INSERT INTO `learning_api_token` VALUES (202, 'f19928b1f43d44419a244020cde9ea4a', 112, '127.0.0.1', '2026-11-26 10:12:07', '2026-10-27 10:12:07');
-INSERT INTO `learning_api_token` VALUES (203, 'e50bf3458e30487082bf4dae9e4909d7', 112, '127.0.0.1', '2026-11-26 10:13:02', '2026-10-27 10:13:02');
-INSERT INTO `learning_api_token` VALUES (204, 'c86154f68ea04ab88a02e71fefb04deb', 112, '127.0.0.1', '2026-11-26 10:15:49', '2026-10-27 10:15:49');
-INSERT INTO `learning_api_token` VALUES (205, '31ec6c6dc0864e72be8fac25b8b58825', 112, '127.0.0.1', '2026-11-26 10:40:26', '2026-10-27 10:40:26');
-INSERT INTO `learning_api_token` VALUES (207, '90608173adb447eda9bd7526feefc64f', 112, '127.0.0.1', '2026-11-26 10:42:00', '2026-10-27 10:42:00');
-INSERT INTO `learning_api_token` VALUES (209, 'de9937b8deb04c8fbf06889d66d2b682', 112, '127.0.0.1', '2026-11-26 10:49:35', '2026-10-27 10:49:35');
-INSERT INTO `learning_api_token` VALUES (215, 'cb8c83d43da34b85a3327f8d24efedeb', 112, '58.16.41.98', '2026-11-26 11:08:32', '2026-10-27 11:08:32');
-INSERT INTO `learning_api_token` VALUES (216, 'bb25b69ff40b4d05b59724ec70cdc717', 112, '127.0.0.1', '2026-11-26 11:08:45', '2026-10-27 11:08:45');
-INSERT INTO `learning_api_token` VALUES (222, '64576786fd6d4a8ebb6ae58a720ce292', 112, '127.0.0.1', '2026-11-26 14:15:25', '2026-10-27 14:15:25');
-INSERT INTO `learning_api_token` VALUES (227, 'a6878b4cc9214d6d9db9b86938b87deb', 111, '58.16.41.98', '2026-11-26 14:19:20', '2026-10-27 14:19:20');
-INSERT INTO `learning_api_token` VALUES (228, 'af56c49f686349b2acf298f8fb324275', 112, '127.0.0.1', '2026-11-26 14:33:34', '2026-10-27 14:33:34');
-INSERT INTO `learning_api_token` VALUES (229, '9ac407dced8d44df91668b4902697f48', 112, '127.0.0.1', '2026-11-26 14:45:23', '2026-10-27 14:45:23');
-INSERT INTO `learning_api_token` VALUES (230, 'b9d70055a92a4c0f8dffb2c49d79fa49', 112, '127.0.0.1', '2026-11-26 14:45:52', '2026-10-27 14:45:52');
-INSERT INTO `learning_api_token` VALUES (231, '8d0d7c019d054cfbb702c24d223a5e35', 112, '127.0.0.1', '2026-11-26 14:54:08', '2026-10-27 14:54:08');
-INSERT INTO `learning_api_token` VALUES (232, '722efdaf12754d62ad42e82d3b2a47c5', 112, '127.0.0.1', '2026-11-26 14:59:37', '2026-10-27 14:59:37');
-INSERT INTO `learning_api_token` VALUES (233, '19f431202b7842ceac14eb32f76efe34', 112, '127.0.0.1', '2026-11-26 15:01:18', '2026-10-27 15:01:18');
-INSERT INTO `learning_api_token` VALUES (235, '3a474db311314bafbac126617b7d3430', 112, '127.0.0.1', '2026-11-26 15:32:23', '2026-10-27 15:32:23');
 INSERT INTO `learning_api_token` VALUES (236, 'ee502e1adae24cc295d00d0b373f59d3', 115, '127.0.0.1', '2026-11-26 15:47:59', '2026-10-27 15:47:59');
-INSERT INTO `learning_api_token` VALUES (237, '1a96a50ab0e34de2aa17fd85d87cd9ff', 111, '127.0.0.1', '2026-11-26 15:50:43', '2026-10-27 15:50:43');
 INSERT INTO `learning_api_token` VALUES (238, '022933618be94734ad99c214ec5e3df1', 115, '127.0.0.1', '2026-11-26 16:05:11', '2026-10-27 16:05:11');
 INSERT INTO `learning_api_token` VALUES (239, 'c5842bf29df04dd598d90ea76ccc8474', 115, '127.0.0.1', '2026-11-26 16:05:31', '2026-10-27 16:05:31');
 INSERT INTO `learning_api_token` VALUES (240, '6e0cf33900c0426e8cc61a6fa2a827b5', 115, '127.0.0.1', '2026-11-26 17:04:25', '2026-10-27 17:04:25');
-INSERT INTO `learning_api_token` VALUES (241, '7bc58acd5e614df1bb289cd00f88c149', 111, '35.79.25.92', '2026-11-26 17:30:08', '2026-10-27 17:30:08');
 INSERT INTO `learning_api_token` VALUES (242, '27f41f6e8c9b4bd6a70248617e9bbbd4', 115, '127.0.0.1', '2026-11-26 17:31:27', '2026-10-27 17:31:27');
-INSERT INTO `learning_api_token` VALUES (243, '7521532850f844b58e41d4f3c730992b', 111, '35.79.25.92', '2026-11-26 17:37:49', '2026-10-27 17:37:49');
 INSERT INTO `learning_api_token` VALUES (244, '8d70b5e9281940b0826e9c402b687f4f', 115, '127.0.0.1', '2026-11-26 17:38:09', '2026-10-27 17:38:09');
 INSERT INTO `learning_api_token` VALUES (245, 'a5073c0cd6ab44348915c275c4bd51eb', 115, '127.0.0.1', '2026-11-26 17:55:33', '2026-10-27 17:55:33');
-INSERT INTO `learning_api_token` VALUES (252, '0af0083bb2c642bfaab253a23da48b42', 112, '127.0.0.1', '2026-11-27 09:24:19', '2026-10-28 09:24:19');
 INSERT INTO `learning_api_token` VALUES (253, '729a3797f8e9437e91ee11d20fe8589f', 115, '127.0.0.1', '2026-11-27 09:28:57', '2026-10-28 09:28:57');
-INSERT INTO `learning_api_token` VALUES (254, '758c4864075e4234878eff8de5487191', 112, '127.0.0.1', '2026-11-27 09:36:51', '2026-10-28 09:36:51');
-INSERT INTO `learning_api_token` VALUES (255, 'a6e13995986d4a25995dafa9af895009', 111, '43.142.9.214', '2026-11-27 09:47:33', '2026-10-28 09:47:33');
-INSERT INTO `learning_api_token` VALUES (256, '2bb7ebe930b841b196c92dcf8d844ed1', 112, '127.0.0.1', '2026-11-27 10:18:39', '2026-10-28 10:18:39');
-INSERT INTO `learning_api_token` VALUES (257, '6a374ea17bec406fb57928e98c8c252e', 112, '127.0.0.1', '2026-11-27 10:20:19', '2026-10-28 10:20:19');
-INSERT INTO `learning_api_token` VALUES (258, '019d009f3b9645f9bbfff320ff13f61d', 112, '58.16.41.98', '2026-11-27 10:20:22', '2026-10-28 10:20:22');
-INSERT INTO `learning_api_token` VALUES (259, '83040cf36a6d49a8ad4ec091f307cd7d', 112, '127.0.0.1', '2026-11-27 10:33:27', '2026-10-28 10:33:27');
-INSERT INTO `learning_api_token` VALUES (260, '0f6640c802dc447fb9e057971a110bdb', 112, '127.0.0.1', '2026-11-27 10:38:59', '2026-10-28 10:38:59');
-INSERT INTO `learning_api_token` VALUES (261, '2b110ebd9a59427db946294f77c94bf5', 112, '127.0.0.1', '2026-11-27 10:39:01', '2026-10-28 10:39:01');
-INSERT INTO `learning_api_token` VALUES (262, '213082701d694392b0a4cf755e79711d', 112, '127.0.0.1', '2026-11-27 10:40:08', '2026-10-28 10:40:08');
-INSERT INTO `learning_api_token` VALUES (263, 'e183508a6c61482f9573b38582dfec8a', 112, '127.0.0.1', '2026-11-27 10:40:23', '2026-10-28 10:40:23');
-INSERT INTO `learning_api_token` VALUES (264, '462e7ee9f3fc4357818abe9c49c58389', 112, '127.0.0.1', '2026-11-27 10:40:30', '2026-10-28 10:40:30');
 INSERT INTO `learning_api_token` VALUES (265, '8d97d8282a754c81b6c874816badf3e2', 115, '127.0.0.1', '2026-11-27 10:46:15', '2026-10-28 10:46:15');
-INSERT INTO `learning_api_token` VALUES (266, 'd26f830dcf3c4276bc8198cef7b3345d', 111, '58.16.41.98', '2026-11-27 10:46:14', '2026-10-28 10:46:14');
 INSERT INTO `learning_api_token` VALUES (267, 'db61463e003542d5a07da7856e11a4dd', 115, '127.0.0.1', '2026-11-27 10:46:47', '2026-10-28 10:46:47');
-INSERT INTO `learning_api_token` VALUES (268, '7b516a67cc7b43ea82358aff8911ce33', 111, '58.16.41.98', '2026-11-27 10:46:39', '2026-10-28 10:46:39');
-INSERT INTO `learning_api_token` VALUES (269, '2f2adea5359b4998a3fbbaf07fc9b421', 111, '58.16.41.98', '2026-11-27 10:50:42', '2026-10-28 10:50:42');
-INSERT INTO `learning_api_token` VALUES (270, '92d83e0402b545fd9b17a605067181ff', 112, '127.0.0.1', '2026-11-27 10:54:08', '2026-10-28 10:54:08');
-INSERT INTO `learning_api_token` VALUES (271, '4a3b293b9b0843dcb34fbb5ff3184dac', 112, '127.0.0.1', '2026-11-27 10:55:38', '2026-10-28 10:55:38');
 INSERT INTO `learning_api_token` VALUES (274, '5fab0c3ce9ed4ebd8554d469b764d1a0', 115, '127.0.0.1', '2026-11-27 11:45:00', '2026-10-28 11:45:00');
 INSERT INTO `learning_api_token` VALUES (275, 'c3c77aeebac94aac9a664dcaefc1308f', 115, '127.0.0.1', '2026-11-27 11:45:16', '2026-10-28 11:45:16');
-INSERT INTO `learning_api_token` VALUES (276, '0278fc04796446ee8c9a8e347d245809', 112, '127.0.0.1', '2026-11-27 14:05:10', '2026-10-28 14:05:10');
-INSERT INTO `learning_api_token` VALUES (277, '32da649bd5ec4eae9f9ee9d3076c2230', 111, '127.0.0.1', '2026-11-27 14:05:26', '2026-10-28 14:05:26');
 INSERT INTO `learning_api_token` VALUES (278, '3ed3261e11bb41028f35a4cea01c72b5', 115, '192.168.88.3', '2026-11-27 14:27:17', '2026-10-28 14:27:17');
 INSERT INTO `learning_api_token` VALUES (280, '6c3f3b3e5188438698e9f8e014958186', 115, '127.0.0.1', '2026-11-27 14:32:26', '2026-10-28 14:32:26');
 INSERT INTO `learning_api_token` VALUES (281, '70325726a5e34f8f8a87575cf604fb0b', 115, '127.0.0.1', '2026-11-27 14:35:10', '2026-10-28 14:35:10');
 INSERT INTO `learning_api_token` VALUES (282, 'a0c3fd8ae0804710972352432e46d0e3', 115, '127.0.0.1', '2026-11-27 14:36:04', '2026-10-28 14:36:04');
 INSERT INTO `learning_api_token` VALUES (284, 'f1aabb887543452baf4858239e571aa4', 115, '192.168.88.3', '2026-11-27 15:13:57', '2026-10-28 15:13:57');
 INSERT INTO `learning_api_token` VALUES (285, '996b5de754674e30aaa2f60db57c8d2d', 115, '192.168.88.3', '2026-11-27 15:28:37', '2026-10-28 15:28:37');
-INSERT INTO `learning_api_token` VALUES (286, '619e02d680614025beafc701e12ac660', 111, '127.0.0.1', '2026-11-27 15:35:10', '2026-10-28 15:35:10');
 INSERT INTO `learning_api_token` VALUES (287, '50001d8413074888957d22a10394207f', 115, '192.168.88.3', '2026-11-27 15:36:17', '2026-10-28 15:36:17');
 INSERT INTO `learning_api_token` VALUES (288, 'd2e40c3cc3744ec79ad03772a601c572', 115, '192.168.88.3', '2026-11-27 15:39:36', '2026-10-28 15:39:36');
-INSERT INTO `learning_api_token` VALUES (289, '3ebddbd050444465b8aa48cbc0dfdd4f', 112, '127.0.0.1', '2026-11-27 15:40:40', '2026-10-28 15:40:40');
-INSERT INTO `learning_api_token` VALUES (290, 'e9f482f232ab41148c331b2047476ce1', 112, '127.0.0.1', '2026-11-27 15:41:38', '2026-10-28 15:41:38');
-INSERT INTO `learning_api_token` VALUES (291, 'a17afbe59e0747f98e25e031570db7f6', 111, '127.0.0.1', '2026-11-27 15:43:35', '2026-10-28 15:43:35');
 INSERT INTO `learning_api_token` VALUES (292, 'd41c20be6bf74fa28f3b67f49b479d42', 115, '127.0.0.1', '2026-11-27 15:49:30', '2026-10-28 15:49:30');
-INSERT INTO `learning_api_token` VALUES (293, '3c3aeff877514a2f98af5cc3e9536fd8', 112, '127.0.0.1', '2026-11-27 15:57:48', '2026-10-28 15:57:48');
-INSERT INTO `learning_api_token` VALUES (294, 'dcdadb4a27774ae3b9feab9716ec284d', 112, '127.0.0.1', '2026-11-27 16:05:23', '2026-10-28 16:05:23');
 INSERT INTO `learning_api_token` VALUES (295, 'd79ed52e9d484a04aa19e8272e8c2849', 115, '192.168.88.1', '2026-11-27 16:24:44', '2026-10-28 16:24:44');
 INSERT INTO `learning_api_token` VALUES (296, '69e6c7a4575f4a0fa884f4f8084c661f', 115, '192.168.88.3', '2026-11-27 16:30:06', '2026-10-28 16:30:06');
 INSERT INTO `learning_api_token` VALUES (297, 'daf193fb82ba4124a63ebecc9b9b3be1', 115, '192.168.88.3', '2026-11-27 16:49:07', '2026-10-28 16:49:07');
@@ -547,18 +636,8 @@ INSERT INTO `learning_api_token` VALUES (301, '3c07b12c7fb14fa1bb9556c1e13d489f'
 INSERT INTO `learning_api_token` VALUES (302, '2ac0aa2690e64095a91260b0bb8fed1c', 115, '192.168.88.3', '2026-11-27 16:57:58', '2026-10-28 16:57:58');
 INSERT INTO `learning_api_token` VALUES (303, '7ad8db041e9d4bfdb25f52b87ad85fac', 115, '192.168.88.3', '2026-11-27 16:58:48', '2026-10-28 16:58:48');
 INSERT INTO `learning_api_token` VALUES (304, 'f17deb988b8b4739a29d080b7381ac4a', 115, '192.168.88.1', '2026-11-27 17:03:03', '2026-10-28 17:03:03');
-INSERT INTO `learning_api_token` VALUES (305, 'dbac040d2d854de7b5b145d8f7c6225b', 111, '127.0.0.1', '2026-11-27 17:11:35', '2026-10-28 17:11:35');
-INSERT INTO `learning_api_token` VALUES (306, '9bb0ea8db6af43609d1f2d2d682217e0', 111, '127.0.0.1', '2026-11-27 17:11:42', '2026-10-28 17:11:42');
 INSERT INTO `learning_api_token` VALUES (307, 'fa5d91c50a0a492b97244fa1aabb0d96', 115, '192.168.88.1', '2026-11-27 17:11:48', '2026-10-28 17:11:48');
-INSERT INTO `learning_api_token` VALUES (308, '874983e0485545c88ce2337a018e10fc', 112, '127.0.0.1', '2026-11-27 17:15:34', '2026-10-28 17:15:34');
-INSERT INTO `learning_api_token` VALUES (309, '9da17cce5d144962a2fa4337a9d1c0c0', 111, '127.0.0.1', '2026-11-27 17:15:36', '2026-10-28 17:15:36');
 INSERT INTO `learning_api_token` VALUES (310, '8eed8af8ba6640ebab62d37e14541f30', 115, '192.168.88.3', '2026-11-27 17:23:37', '2026-10-28 17:23:37');
-INSERT INTO `learning_api_token` VALUES (311, 'ebf168d1800c40918fca4ce9847175eb', 111, '127.0.0.1', '2026-11-27 17:28:12', '2026-10-28 17:28:12');
-INSERT INTO `learning_api_token` VALUES (312, 'f7e554696a3348b6baa09dd469d1be3b', 112, '127.0.0.1', '2026-11-27 17:34:14', '2026-10-28 17:34:14');
-INSERT INTO `learning_api_token` VALUES (313, 'a45f448a42ca47449da2786cf1abe789', 112, '127.0.0.1', '2026-11-27 17:42:19', '2026-10-28 17:42:19');
-INSERT INTO `learning_api_token` VALUES (314, 'e3aa2a1c37434800b312810948d21fbe', 112, '127.0.0.1', '2026-11-27 17:42:26', '2026-10-28 17:42:26');
-INSERT INTO `learning_api_token` VALUES (315, '26c977d8eef6452b8bf2368fadfdf3bf', 112, '127.0.0.1', '2026-11-27 17:43:31', '2026-10-28 17:43:31');
-INSERT INTO `learning_api_token` VALUES (316, '552e8ad648a44b779c12dee97bb30582', 112, '127.0.0.1', '2026-11-27 17:44:03', '2026-10-28 17:44:03');
 INSERT INTO `learning_api_token` VALUES (317, '03d9f54d98064b668fe67139c500e6bf', 115, '192.168.88.3', '2026-11-27 17:54:06', '2026-10-28 17:54:06');
 INSERT INTO `learning_api_token` VALUES (318, 'c7c6b4ce47ff44d28c97bfe029ef729c', 115, '192.168.88.1', '2026-11-27 19:30:23', '2026-10-28 19:30:23');
 INSERT INTO `learning_api_token` VALUES (319, '4ddfaf8475df472aad78a0cd9c8d00f6', 115, '192.168.88.1', '2026-11-27 19:31:39', '2026-10-28 19:31:39');
@@ -585,92 +664,12 @@ INSERT INTO `learning_api_token` VALUES (340, 'e167cb2a7c0d4dc782aee1cb9a966aeb'
 INSERT INTO `learning_api_token` VALUES (341, '0096baa8816e478f96f8f68deae2f23c', 115, '192.168.88.1', '2026-11-28 10:57:50', '2026-10-29 10:57:50');
 INSERT INTO `learning_api_token` VALUES (342, '1e07ddddb86e46c49e1c8f9d9ad3ded3', 115, '192.168.88.1', '2026-11-28 10:58:28', '2026-10-29 10:58:28');
 INSERT INTO `learning_api_token` VALUES (343, '94ea654fde114438b8e4090ea2e9bd49', 118, '192.168.170.128', '2026-11-28 11:06:41', '2026-10-29 11:06:41');
-INSERT INTO `learning_api_token` VALUES (344, '23a776b56f0047bdaec59969d2e0e4d6', 111, '127.0.0.1', '2026-11-28 11:46:17', '2026-10-29 11:46:17');
-INSERT INTO `learning_api_token` VALUES (345, '3b0a14182af84569b63ea87b9a17622a', 112, '127.0.0.1', '2026-11-28 13:53:36', '2026-10-29 13:53:36');
-INSERT INTO `learning_api_token` VALUES (347, 'df55163dec6948f7a4193d7ce156238d', 112, '127.0.0.1', '2026-11-28 14:02:41', '2026-10-29 14:02:41');
-INSERT INTO `learning_api_token` VALUES (348, '9bc34176a52a44db8042679f1f62389b', 112, '127.0.0.1', '2026-11-28 14:11:22', '2026-10-29 14:11:22');
-INSERT INTO `learning_api_token` VALUES (349, 'addd9c8d11a64efdabcc28bb22edffa7', 112, '127.0.0.1', '2026-11-28 14:11:44', '2026-10-29 14:11:44');
-INSERT INTO `learning_api_token` VALUES (350, '3c979b520d3b42aaa67ed0043b2cff72', 112, '127.0.0.1', '2026-11-28 14:12:05', '2026-10-29 14:12:05');
-INSERT INTO `learning_api_token` VALUES (351, 'e65997e4b5f240b09db7e4cb2f98a992', 112, '127.0.0.1', '2026-11-28 14:12:25', '2026-10-29 14:12:25');
-INSERT INTO `learning_api_token` VALUES (352, '3e3d4f2052f94d02ae8b678dbffbdb81', 112, '127.0.0.1', '2026-11-28 14:12:37', '2026-10-29 14:12:37');
-INSERT INTO `learning_api_token` VALUES (353, '299b62dd34ae43ed9ff53ec353a579f2', 111, '127.0.0.1', '2026-11-28 14:13:57', '2026-10-29 14:13:57');
-INSERT INTO `learning_api_token` VALUES (354, '7dc3732c5d2a4a72b77b301c6ecc9847', 106, '127.0.0.1', '2026-11-28 14:14:16', '2026-10-29 14:14:16');
-INSERT INTO `learning_api_token` VALUES (355, '27be81c7d630463d856e8acdf9de2482', 111, '127.0.0.1', '2026-11-28 14:14:35', '2026-10-29 14:14:35');
-INSERT INTO `learning_api_token` VALUES (356, '34f6d487de31447da3dfc21ec8674b23', 111, '127.0.0.1', '2026-11-28 14:18:49', '2026-10-29 14:18:49');
-INSERT INTO `learning_api_token` VALUES (357, '1cfcbb1002e44eb9977ed603c61bacb1', 112, '127.0.0.1', '2026-11-28 14:19:28', '2026-10-29 14:19:28');
-INSERT INTO `learning_api_token` VALUES (358, '58ae73adc091493b8cd47516c1653239', 112, '127.0.0.1', '2026-11-28 14:23:58', '2026-10-29 14:23:58');
-INSERT INTO `learning_api_token` VALUES (359, 'a45735f871ea4b9fbb3e761a4115e009', 112, '127.0.0.1', '2026-11-28 14:24:06', '2026-10-29 14:24:06');
-INSERT INTO `learning_api_token` VALUES (360, '65d5c15cdd1e4f0c90a1204f61853d23', 112, '127.0.0.1', '2026-11-28 14:24:14', '2026-10-29 14:24:14');
-INSERT INTO `learning_api_token` VALUES (361, '7eac5af0a3c043c6bce88fc58ce43821', 112, '127.0.0.1', '2026-11-28 14:30:30', '2026-10-29 14:30:30');
-INSERT INTO `learning_api_token` VALUES (362, 'c6583d53706f489294f9e1c6157f7473', 112, '127.0.0.1', '2026-11-28 14:30:44', '2026-10-29 14:30:44');
-INSERT INTO `learning_api_token` VALUES (363, '9be5fd9618f046c49621718ce8b7fb48', 112, '127.0.0.1', '2026-11-28 14:30:53', '2026-10-29 14:30:53');
-INSERT INTO `learning_api_token` VALUES (364, '0b1f13a003d04efa9614bfe4f03024a4', 112, '127.0.0.1', '2026-11-28 14:35:00', '2026-10-29 14:35:00');
-INSERT INTO `learning_api_token` VALUES (365, '9f5b40eaf987476e92486a565409c494', 112, '127.0.0.1', '2026-11-28 14:35:08', '2026-10-29 14:35:08');
-INSERT INTO `learning_api_token` VALUES (366, '99973b9ca7d441939b93b1934d6a220d', 112, '127.0.0.1', '2026-11-28 14:35:17', '2026-10-29 14:35:17');
-INSERT INTO `learning_api_token` VALUES (367, '1eda514d16c2456e8e281826ba94b7f4', 112, '127.0.0.1', '2026-11-28 14:35:44', '2026-10-29 14:35:44');
-INSERT INTO `learning_api_token` VALUES (368, '727ca5e6f36a4b55865dcf68916648bf', 112, '127.0.0.1', '2026-11-28 14:35:58', '2026-10-29 14:35:58');
-INSERT INTO `learning_api_token` VALUES (369, 'cef296118a204c97ae84c83e262f6a8f', 112, '127.0.0.1', '2026-11-28 14:36:40', '2026-10-29 14:36:40');
-INSERT INTO `learning_api_token` VALUES (370, '24f08f2e5c604c04b86b3243f9bcbab7', 112, '127.0.0.1', '2026-11-28 14:37:36', '2026-10-29 14:37:36');
-INSERT INTO `learning_api_token` VALUES (371, '4b5a83cd8f3e49d88e3eed142fc2ca74', 112, '127.0.0.1', '2026-11-28 14:37:49', '2026-10-29 14:37:49');
-INSERT INTO `learning_api_token` VALUES (372, 'fd6286edf4a14589911951396c5a33cc', 112, '127.0.0.1', '2026-11-28 14:38:03', '2026-10-29 14:38:03');
-INSERT INTO `learning_api_token` VALUES (373, 'd7d6edf8c082488890879e81e0bdae4c', 112, '127.0.0.1', '2026-11-28 14:38:13', '2026-10-29 14:38:13');
-INSERT INTO `learning_api_token` VALUES (374, 'f257fa33b97849f5842d1170c2fb61bf', 112, '127.0.0.1', '2026-11-28 14:38:23', '2026-10-29 14:38:23');
-INSERT INTO `learning_api_token` VALUES (375, 'ff20e600f81d4c33962ded8d98503b10', 112, '127.0.0.1', '2026-11-28 14:38:51', '2026-10-29 14:38:51');
-INSERT INTO `learning_api_token` VALUES (376, '28ca26689ce147e4a97f3966595091ca', 112, '127.0.0.1', '2026-11-28 14:39:01', '2026-10-29 14:39:01');
-INSERT INTO `learning_api_token` VALUES (377, '7f1a487d929341c88f41f4f319f197ac', 112, '127.0.0.1', '2026-11-28 14:43:01', '2026-10-29 14:43:01');
-INSERT INTO `learning_api_token` VALUES (378, 'c825632ece1a45099a6a8de65a01a1da', 112, '127.0.0.1', '2026-11-28 14:43:10', '2026-10-29 14:43:10');
-INSERT INTO `learning_api_token` VALUES (379, 'b1181fb8990743818efe5076c232169c', 112, '127.0.0.1', '2026-11-28 14:46:23', '2026-10-29 14:46:23');
-INSERT INTO `learning_api_token` VALUES (380, '01e78df2067445d1ab787c18032ecc58', 112, '127.0.0.1', '2026-11-28 14:51:33', '2026-10-29 14:51:33');
-INSERT INTO `learning_api_token` VALUES (381, 'bc8be3e696ad497187e0005efc906d28', 112, '127.0.0.1', '2026-11-28 14:58:19', '2026-10-29 14:58:19');
-INSERT INTO `learning_api_token` VALUES (382, 'ed44c62688c24cd4840c9714f6abe1ec', 112, '127.0.0.1', '2026-11-28 14:59:21', '2026-10-29 14:59:21');
-INSERT INTO `learning_api_token` VALUES (383, '1a08712483f844a5bf196b0f8b8d9bb0', 112, '127.0.0.1', '2026-11-28 14:59:36', '2026-10-29 14:59:36');
-INSERT INTO `learning_api_token` VALUES (384, '6876abc1d0dc4c06a05327e48c38bf2b', 112, '127.0.0.1', '2026-11-28 15:06:02', '2026-10-29 15:06:02');
-INSERT INTO `learning_api_token` VALUES (385, '3b009de7cec64dca8e65afde5417a946', 112, '127.0.0.1', '2026-11-28 15:14:12', '2026-10-29 15:14:12');
-INSERT INTO `learning_api_token` VALUES (386, '5f4ae03ba33a4b86b3bc102035240f6a', 112, '127.0.0.1', '2026-11-28 15:14:18', '2026-10-29 15:14:18');
-INSERT INTO `learning_api_token` VALUES (388, 'e575a63d5a324053a4da71cd09c7c419', 112, '127.0.0.1', '2026-11-28 15:20:37', '2026-10-29 15:20:37');
 INSERT INTO `learning_api_token` VALUES (389, '9489b7345307434b848f066ef427b60e', 115, '192.168.88.3', '2026-11-28 15:35:50', '2026-10-29 15:35:50');
-INSERT INTO `learning_api_token` VALUES (390, '62d0015fe49d42fc816f88c1b135b2b4', 112, '127.0.0.1', '2026-11-28 15:48:36', '2026-10-29 15:48:36');
-INSERT INTO `learning_api_token` VALUES (391, '2a70452ca91e43c89b8000b64d1f9d33', 112, '127.0.0.1', '2026-11-28 16:05:40', '2026-10-29 16:05:40');
-INSERT INTO `learning_api_token` VALUES (392, 'b7b80729d6094222b3a90da29016a62c', 111, '127.0.0.1', '2026-11-28 16:08:29', '2026-10-29 16:08:29');
 INSERT INTO `learning_api_token` VALUES (393, '66eeadad346e4107abf82bfd9fc2c621', 115, '192.168.170.1', '2026-11-28 20:41:17', '2026-10-29 20:41:17');
-INSERT INTO `learning_api_token` VALUES (395, '89eed1457a874be1b0a0285c9be0fd4a', 111, '56.10.179.194', '2026-11-29 09:50:38', '2026-10-30 09:50:38');
-INSERT INTO `learning_api_token` VALUES (397, '41013d4fe46c43f2a2577de076c82e41', 111, '56.10.179.194', '2026-11-29 10:06:29', '2026-10-30 10:06:29');
-INSERT INTO `learning_api_token` VALUES (398, '51386560f12a4aeeb0a12f4745fecf9c', 106, '56.10.179.194', '2026-11-29 10:06:29', '2026-10-30 10:06:29');
-INSERT INTO `learning_api_token` VALUES (399, '82c89d6b98c244ac907238f1847da447', 109, '56.10.179.194', '2026-11-29 10:06:29', '2026-10-30 10:06:29');
-INSERT INTO `learning_api_token` VALUES (400, '9f1cdcf9c8b740ee9b509be259407b3b', 111, '127.0.0.1', '2026-11-29 10:34:46', '2026-10-30 10:34:46');
 INSERT INTO `learning_api_token` VALUES (401, 'b54b0d1ab1f64911baad122901444b25', 115, '127.0.0.1', '2026-11-29 10:39:20', '2026-10-30 10:39:20');
 INSERT INTO `learning_api_token` VALUES (402, '705c9d287b584f6bbf4bb68e8d7a5a7a', 115, '127.0.0.1', '2026-11-29 12:41:13', '2026-10-30 12:41:13');
 INSERT INTO `learning_api_token` VALUES (403, '5342c393dc55457f825234bafe11f480', 115, '127.0.0.1', '2026-11-29 12:41:17', '2026-10-30 12:41:17');
-INSERT INTO `learning_api_token` VALUES (404, '71fdb3dcbde7466c9dc09ad96e543602', 111, '192.168.170.129', '2026-11-29 15:26:18', '2026-10-30 15:26:18');
-INSERT INTO `learning_api_token` VALUES (406, 'eb65b1a3207848a58f8c015aa3756813', 111, '127.0.0.1', '2026-12-02 09:29:15', '2026-11-02 09:29:15');
-INSERT INTO `learning_api_token` VALUES (407, 'acbc08d0123d40a7912f7ecab4e22cb8', 111, '127.0.0.1', '2026-12-02 09:30:34', '2026-11-02 09:30:34');
-INSERT INTO `learning_api_token` VALUES (408, '62da9e140a254491b0a57a53024af94b', 111, '127.0.0.1', '2026-12-02 09:37:55', '2026-11-02 09:37:55');
-INSERT INTO `learning_api_token` VALUES (409, '47b2f543f34747b0a3328c1e581ed909', 111, '127.0.0.1', '2026-12-02 09:38:19', '2026-11-02 09:38:19');
-INSERT INTO `learning_api_token` VALUES (410, '8f0891940f8b4fe8a95b4bcfc1f33c6e', 106, '127.0.0.1', '2026-12-02 09:42:28', '2026-11-02 09:42:28');
-INSERT INTO `learning_api_token` VALUES (411, '056b566bbdbc4a22b6f18fe3f62f6e05', 111, '127.0.0.1', '2026-12-02 09:42:29', '2026-11-02 09:42:29');
-INSERT INTO `learning_api_token` VALUES (412, '50e1090c39254dde9cb2d974feeb81a5', 106, '127.0.0.1', '2026-12-02 09:45:48', '2026-11-02 09:45:48');
-INSERT INTO `learning_api_token` VALUES (413, '17c6cf77d3c94e469b28af8e9fc86aac', 111, '127.0.0.1', '2026-12-02 09:45:49', '2026-11-02 09:45:49');
-INSERT INTO `learning_api_token` VALUES (414, '66849c6eb8ac406ebbbc8cd3b464e2de', 106, '127.0.0.1', '2026-12-02 09:47:10', '2026-11-02 09:47:10');
-INSERT INTO `learning_api_token` VALUES (415, '40669ffbfa764fafb79b492bbfd920c7', 106, '127.0.0.1', '2026-12-02 09:47:29', '2026-11-02 09:47:29');
-INSERT INTO `learning_api_token` VALUES (416, '114c390df9db4d2c8a5acc6c3cf0298c', 111, '127.0.0.1', '2026-12-02 09:51:55', '2026-11-02 09:51:55');
-INSERT INTO `learning_api_token` VALUES (417, 'ea99f397373c49029508e32426330c18', 106, '127.0.0.1', '2026-12-02 09:52:06', '2026-11-02 09:52:06');
-INSERT INTO `learning_api_token` VALUES (418, 'cd40c2e9af154f74a252b98078bc5084', 112, '127.0.0.1', '2026-12-02 09:52:04', '2026-11-02 09:52:04');
-INSERT INTO `learning_api_token` VALUES (419, 'b22f8dcf85c049fd914d23dcb50b0306', 111, '127.0.0.1', '2026-12-02 09:52:08', '2026-11-02 09:52:08');
-INSERT INTO `learning_api_token` VALUES (420, '73a9bb7278524f479ddf130e5eee825b', 111, '127.0.0.1', '2026-12-02 10:01:30', '2026-11-02 10:01:30');
-INSERT INTO `learning_api_token` VALUES (421, '8c3873be86e94114aa03f337af433892', 111, '18.140.50.255', '2026-12-02 10:38:02', '2026-11-02 10:38:02');
-INSERT INTO `learning_api_token` VALUES (422, 'c0c9526316d44c329f6eb294d293af6e', 106, '18.140.50.255', '2026-12-02 10:38:03', '2026-11-02 10:38:03');
-INSERT INTO `learning_api_token` VALUES (423, '748ed9446fe54bc5b8bb1c868849a591', 111, '18.140.50.255', '2026-12-02 10:38:05', '2026-11-02 10:38:05');
-INSERT INTO `learning_api_token` VALUES (424, '492a84a8d5d34b71bc3ab36e2b98bf28', 111, '18.140.50.255', '2026-12-02 10:53:18', '2026-11-02 10:53:18');
-INSERT INTO `learning_api_token` VALUES (425, '019b70ee7f794956bae2f8791dce693c', 106, '18.140.50.255', '2026-12-02 10:53:18', '2026-11-02 10:53:18');
-INSERT INTO `learning_api_token` VALUES (426, 'fbe36da5c8064119a87d85fe97426c53', 111, '18.140.50.255', '2026-12-02 10:53:19', '2026-11-02 10:53:19');
-INSERT INTO `learning_api_token` VALUES (427, '8aa9ceec6e1a400fac75fa7acbb5512a', 111, '18.140.50.255', '2026-12-02 10:56:26', '2026-11-02 10:56:26');
 INSERT INTO `learning_api_token` VALUES (428, '571a88c961b241f596ae5cd40abe172c', 115, '192.168.88.1', '2026-12-02 14:52:28', '2026-11-02 14:52:28');
-INSERT INTO `learning_api_token` VALUES (429, '87fba1e1037f4051b30a546731fc99cc', 112, '127.0.0.1', '2026-12-02 15:42:17', '2026-11-02 15:42:17');
-INSERT INTO `learning_api_token` VALUES (430, 'e26c88d384a94362a6443ea822e4b386', 111, '127.0.0.1', '2026-12-02 15:49:32', '2026-11-02 15:49:32');
-INSERT INTO `learning_api_token` VALUES (431, 'fdb66406bbb5425e905790894af3e3e2', 111, '127.0.0.1', '2026-12-02 15:49:47', '2026-11-02 15:49:47');
-INSERT INTO `learning_api_token` VALUES (432, '7b7ed6057c614dd5ae3cb1b22b8029ed', 111, '127.0.0.1', '2026-12-02 15:50:53', '2026-11-02 15:50:53');
-INSERT INTO `learning_api_token` VALUES (433, '441bee919c0649cf9e5cd23f064570d6', 111, '127.0.0.1', '2026-12-02 16:19:00', '2026-11-02 16:19:00');
-INSERT INTO `learning_api_token` VALUES (434, 'ead8e394cb73471187910a68edde6195', 111, '127.0.0.1', '2026-12-02 16:28:15', '2026-11-02 16:28:15');
 INSERT INTO `learning_api_token` VALUES (435, 'f7e75b74077a4fe3995441c7a5f533d9', 115, '127.0.0.1', '2026-12-04 09:54:43', '2026-11-04 09:54:43');
 INSERT INTO `learning_api_token` VALUES (436, '4930706016a74d31a1d4866e7ebdd5f8', 115, '127.0.0.1', '2026-12-04 17:11:41', '2026-11-04 17:11:41');
 INSERT INTO `learning_api_token` VALUES (437, '9a27c15ac0ef4710894b0bee5fb9cb30', 115, '127.0.0.1', '2026-12-04 17:11:41', '2026-11-04 17:11:41');
@@ -703,7 +702,6 @@ INSERT INTO `learning_api_token` VALUES (466, '57579fae94644184bf1e72a76bac2367'
 INSERT INTO `learning_api_token` VALUES (469, 'ee15087c4e3541d5983d847b0c6ed556', 115, '192.168.88.3', '2026-12-06 16:58:46', '2026-11-06 16:58:46');
 INSERT INTO `learning_api_token` VALUES (470, '4048807a6e5947a9b6c657794a2fa05e', 115, '192.168.88.3', '2026-12-06 16:59:07', '2026-11-06 16:59:07');
 INSERT INTO `learning_api_token` VALUES (471, '8a8a0c23baf84733941064b9ab6657b3', 115, '192.168.88.3', '2026-12-06 16:59:32', '2026-11-06 16:59:32');
-INSERT INTO `learning_api_token` VALUES (473, 'e21dbb1f82a5432b984d5f6d1e5f4c18', 112, '127.0.0.1', '2026-12-09 09:02:32', '2026-11-09 09:02:32');
 INSERT INTO `learning_api_token` VALUES (474, '959026633f5a45adba9a5170f9abb5c2', 115, '192.168.88.3', '2026-12-09 09:15:42', '2026-11-09 09:15:42');
 INSERT INTO `learning_api_token` VALUES (475, 'e450610e187f42d5a3f8c35241475327', 115, '192.168.88.3', '2026-12-09 09:18:59', '2026-11-09 09:18:59');
 INSERT INTO `learning_api_token` VALUES (476, '1175ee4b91ff448cb9405670dc732f1f', 115, '192.168.88.3', '2026-12-09 09:23:05', '2026-11-09 09:23:05');
@@ -820,7 +818,6 @@ INSERT INTO `learning_api_token` VALUES (599, 'd2d4af8d73314ecfa567977cba045dea'
 INSERT INTO `learning_api_token` VALUES (600, '15852b8d555a43abadb4b2c3a198a7b2', 118, '127.0.0.1', '2026-12-23 14:37:41', '2026-11-23 14:37:41');
 INSERT INTO `learning_api_token` VALUES (601, '3e9849a7e12a4f96a5fc8f42dc42519a', 112, '127.0.0.1', '2026-12-23 14:50:58', '2026-11-23 14:50:58');
 INSERT INTO `learning_api_token` VALUES (602, '3cf046e4046d44109a0c28bd027b5b95', 112, '127.0.0.1', '2026-12-23 15:07:20', '2026-11-23 15:07:20');
-INSERT INTO `learning_api_token` VALUES (603, '24c2266ab024483b9bdd4df3607af832', 112, '127.0.0.1', '2026-12-23 15:11:01', '2026-11-23 15:11:01');
 INSERT INTO `learning_api_token` VALUES (605, 'f6e625c5311149fd9c4f25d1474d65d9', 111, '127.0.0.1', '2026-12-23 16:32:23', '2026-11-23 16:32:23');
 INSERT INTO `learning_api_token` VALUES (606, 'dd4423d00e9c4161bbb34736f7c72c48', 111, '127.0.0.1', '2026-12-23 16:32:49', '2026-11-23 16:32:49');
 INSERT INTO `learning_api_token` VALUES (607, '6a4713ffead34e8d9433ca6e886a6bf8', 111, '127.0.0.1', '2026-12-23 17:00:10', '2026-11-23 17:00:10');
@@ -834,6 +831,58 @@ INSERT INTO `learning_api_token` VALUES (614, 'd4215a66ce944a7fa6524d02842068e9'
 INSERT INTO `learning_api_token` VALUES (615, '768c3ab559c24b4687765f8b8b30834c', 111, '127.0.0.1', '2026-12-24 11:21:28', '2026-11-24 11:21:28');
 INSERT INTO `learning_api_token` VALUES (616, 'a0cd35fa79bb4702bafa5d726dfe75ce', 111, '127.0.0.1', '2026-12-24 11:22:12', '2026-11-24 11:22:12');
 INSERT INTO `learning_api_token` VALUES (617, 'd606cbb1fa97467fa64af117fe11e802', 111, '127.0.0.1', '2026-12-24 14:12:48', '2026-11-24 14:12:48');
+INSERT INTO `learning_api_token` VALUES (618, 'c05e0eb2f1954cf2bf3298a3a97afbd9', 111, '127.0.0.1', '2026-12-24 15:58:31', '2026-11-24 15:58:31');
+INSERT INTO `learning_api_token` VALUES (619, '3c5a645bab7c4d519b6d545217cd78ed', 112, '127.0.0.1', '2026-12-26 14:19:02', '2026-11-26 14:19:02');
+INSERT INTO `learning_api_token` VALUES (620, 'c33998cde56a45488b5e41ad4669d841', 131, '58.16.41.98', '2026-12-27 16:48:11', '2026-11-27 16:48:11');
+INSERT INTO `learning_api_token` VALUES (621, '38223457cb8543448ed62eb09d2c9bf7', 131, '58.16.41.98', '2026-12-27 16:48:25', '2026-11-27 16:48:25');
+INSERT INTO `learning_api_token` VALUES (622, 'e419b89fc9ee4bef8d500de856469a03', 131, '58.16.41.98', '2026-12-27 16:49:35', '2026-11-27 16:49:35');
+INSERT INTO `learning_api_token` VALUES (623, 'b8086a82994f42a3a3121684fadde9cc', 131, '58.16.41.98', '2026-12-27 16:50:34', '2026-11-27 16:50:34');
+INSERT INTO `learning_api_token` VALUES (624, 'e1a5386a515c473f976af2d228a4639d', 131, '58.16.41.98', '2026-12-27 16:50:50', '2026-11-27 16:50:50');
+INSERT INTO `learning_api_token` VALUES (625, '54372df5103747e6b8a95e181912015a', 131, '58.16.41.98', '2026-12-27 16:51:03', '2026-11-27 16:51:03');
+INSERT INTO `learning_api_token` VALUES (626, '09a422d8b1464f729daef53a957b294d', 111, '58.16.41.98', '2026-12-30 17:16:07', '2026-11-30 17:16:07');
+INSERT INTO `learning_api_token` VALUES (627, '3acc0f5ef73a4238a7b137527430ed7a', 111, '58.16.41.98', '2026-12-30 17:16:25', '2026-11-30 17:16:25');
+INSERT INTO `learning_api_token` VALUES (628, '106f6762e521405199db21109f974766', 111, '58.16.41.98', '2026-12-30 17:16:34', '2026-11-30 17:16:34');
+INSERT INTO `learning_api_token` VALUES (629, '8f9ee609d26b47d4b6a5e66a6d6364c0', 111, '58.16.41.98', '2026-12-30 17:17:14', '2026-11-30 17:17:14');
+INSERT INTO `learning_api_token` VALUES (630, '446e75a48c8d4900bd76f32ee04b5e08', 111, '58.16.41.98', '2026-12-30 17:17:40', '2026-11-30 17:17:40');
+INSERT INTO `learning_api_token` VALUES (633, '64ba6cfe41d147cd88311819a7f9b0a4', 111, '127.0.0.1', '2027-01-01 10:23:13', '2026-12-02 10:23:13');
+INSERT INTO `learning_api_token` VALUES (634, '9cd3b85d6d7b4d2db5f129ed10eecf0b', 111, '127.0.0.1', '2027-01-01 10:23:19', '2026-12-02 10:23:19');
+INSERT INTO `learning_api_token` VALUES (635, '03252a131c394be9b66536da9a5dd78b', 111, '127.0.0.1', '2027-01-01 10:23:25', '2026-12-02 10:23:25');
+INSERT INTO `learning_api_token` VALUES (636, 'd4e672e0b3f74fe8856a0dbb0cb0ef39', 111, '127.0.0.1', '2027-01-01 10:23:32', '2026-12-02 10:23:32');
+INSERT INTO `learning_api_token` VALUES (637, '632bc62ad9274f93ab67111f95e5a675', 111, '127.0.0.1', '2027-01-01 10:23:44', '2026-12-02 10:23:44');
+INSERT INTO `learning_api_token` VALUES (638, 'bff02c0368d64e7c8cc1b39cd73160cc', 111, '127.0.0.1', '2027-01-01 10:23:50', '2026-12-02 10:23:50');
+INSERT INTO `learning_api_token` VALUES (639, '8581886fab5e45afba907ea269ddb675', 111, '127.0.0.1', '2027-01-01 10:24:54', '2026-12-02 10:24:54');
+INSERT INTO `learning_api_token` VALUES (640, '6870fd3a348c438093240c8f2ac88c99', 111, '127.0.0.1', '2027-01-01 10:25:11', '2026-12-02 10:25:11');
+INSERT INTO `learning_api_token` VALUES (641, 'a0881381727848bd90150b4a6bc610d1', 109, '127.0.0.1', '2027-01-01 11:39:52', '2026-12-02 11:39:52');
+INSERT INTO `learning_api_token` VALUES (642, '7fab8e644cbf4039b1e7e866eba11df0', 111, '127.0.0.1', '2027-01-01 11:39:54', '2026-12-02 11:39:54');
+INSERT INTO `learning_api_token` VALUES (643, 'd9afb62e825c4891a3b2b3aac9c8e4cc', 113, '127.0.0.1', '2027-01-01 11:39:55', '2026-12-02 11:39:55');
+INSERT INTO `learning_api_token` VALUES (644, 'f8e6e33cac6546dbaaa8b2624754a9c7', 109, '127.0.0.1', '2027-01-01 11:40:03', '2026-12-02 11:40:03');
+INSERT INTO `learning_api_token` VALUES (645, '5b22673dbfd6409cb8c570daa2c2e9b8', 109, '127.0.0.1', '2027-01-01 11:40:15', '2026-12-02 11:40:15');
+INSERT INTO `learning_api_token` VALUES (646, '568cd5d2ae0545d7bd7216971e363227', 109, '127.0.0.1', '2027-01-01 11:40:22', '2026-12-02 11:40:22');
+INSERT INTO `learning_api_token` VALUES (647, 'd28d5d28b29844e584840ae0dc17e083', 111, '127.0.0.1', '2027-01-01 15:45:19', '2026-12-02 15:45:19');
+INSERT INTO `learning_api_token` VALUES (648, 'ed155031a2c0436aa9b52a8efbd78433', 111, '127.0.0.1', '2027-01-01 15:45:24', '2026-12-02 15:45:24');
+INSERT INTO `learning_api_token` VALUES (649, 'bf39528894d74ff39074d9df31a94a3a', 111, '127.0.0.1', '2027-01-01 15:46:18', '2026-12-02 15:46:18');
+INSERT INTO `learning_api_token` VALUES (650, '18ed8fc292884db4bd450b0fbd69f5a9', 111, '127.0.0.1', '2027-01-01 15:46:27', '2026-12-02 15:46:27');
+INSERT INTO `learning_api_token` VALUES (651, '5addf4e5748746c9a662a4dac6aba66e', 111, '127.0.0.1', '2027-01-01 15:46:35', '2026-12-02 15:46:35');
+INSERT INTO `learning_api_token` VALUES (652, 'ec1cbf882035428eb46251695da4e0f3', 112, '127.0.0.1', '2027-01-01 15:46:40', '2026-12-02 15:46:40');
+INSERT INTO `learning_api_token` VALUES (653, 'a86b37cfb5e14eb19fde6e478d429f93', 109, '127.0.0.1', '2027-01-01 15:48:12', '2026-12-02 15:48:12');
+INSERT INTO `learning_api_token` VALUES (654, '062f54eb018044cc82e0e12e8ffd8761', 111, '127.0.0.1', '2027-01-01 16:20:32', '2026-12-02 16:20:32');
+INSERT INTO `learning_api_token` VALUES (655, '6cd71866f95f4533bbdd319b31c4e81e', 111, '127.0.0.1', '2027-01-01 16:20:49', '2026-12-02 16:20:49');
+INSERT INTO `learning_api_token` VALUES (656, 'a5e38426e0a946bd84d0b233a160d406', 111, '58.16.41.98', '2027-01-01 16:21:11', '2026-12-02 16:21:11');
+INSERT INTO `learning_api_token` VALUES (657, '2b8ba3ff87684323a99dd41ff6be6334', 111, '127.0.0.1', '2027-01-01 16:22:23', '2026-12-02 16:22:23');
+INSERT INTO `learning_api_token` VALUES (658, 'cc411bf6cda74b05a1f877c19eed3826', 111, '127.0.0.1', '2027-01-01 16:23:45', '2026-12-02 16:23:45');
+INSERT INTO `learning_api_token` VALUES (659, '67ccb6f3dce242869a9d0c54b5708afc', 111, '127.0.0.1', '2027-01-01 16:24:32', '2026-12-02 16:24:32');
+INSERT INTO `learning_api_token` VALUES (660, '1364d51eb19a42e78245a608cd6874cc', 111, '58.16.41.98', '2027-01-01 16:32:44', '2026-12-02 16:32:44');
+INSERT INTO `learning_api_token` VALUES (661, 'b14f88f52b8a43b781ac844b2d9a1151', 111, '58.16.41.98', '2027-01-01 16:34:55', '2026-12-02 16:34:55');
+INSERT INTO `learning_api_token` VALUES (662, 'a56f366b298b475b84e559de52c12e28', 111, '127.0.0.1', '2027-01-01 16:41:26', '2026-12-02 16:41:26');
+INSERT INTO `learning_api_token` VALUES (663, '939f816ffee5493d81582781e6c9036c', 111, '58.16.41.98', '2027-01-02 14:15:29', '2026-12-03 14:15:29');
+INSERT INTO `learning_api_token` VALUES (664, 'bce12afca1e74dceb66cb66fde517fa8', 106, '58.16.41.98', '2027-01-03 09:21:46', '2026-12-04 09:21:46');
+INSERT INTO `learning_api_token` VALUES (665, '4d448b2ad48a47a3b17fff63e17505d8', 106, '58.16.41.98', '2027-01-03 11:00:00', '2026-12-04 11:00:00');
+INSERT INTO `learning_api_token` VALUES (666, '6b24209409c34f38adecdfb0bdb9cbec', 106, '58.16.41.98', '2027-01-03 11:00:24', '2026-12-04 11:00:24');
+INSERT INTO `learning_api_token` VALUES (667, '8626990f8f734ff1b03a48591334f9fe', 106, '58.16.41.98', '2027-01-03 11:00:48', '2026-12-04 11:00:48');
+INSERT INTO `learning_api_token` VALUES (668, '3adfdb4e2fe14d0681616b905fa72941', 106, '58.16.41.98', '2027-01-03 11:01:00', '2026-12-04 11:01:00');
+INSERT INTO `learning_api_token` VALUES (669, '9e29de02b16d41ac86494770ecf2b067', 106, '58.16.41.98', '2027-01-06 15:43:14', '2026-12-07 15:43:14');
+INSERT INTO `learning_api_token` VALUES (670, '78d62d92b01347f8bc8bda4841567b6b', 112, '58.16.41.98', '2027-01-08 14:43:27', '2026-12-09 14:43:27');
+INSERT INTO `learning_api_token` VALUES (672, 'af5675ed9f2a472498d447b08bb64718', 112, '58.16.41.98', '2027-01-08 15:08:44', '2026-12-09 15:08:44');
 
 -- ----------------------------
 -- Table structure for learning_banner
@@ -855,7 +904,7 @@ CREATE TABLE `learning_banner`  (
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`banner_id`) USING BTREE,
   INDEX `idx_banner_category`(`category_id` ASC, `del_flag` ASC, `status` ASC, `order_num` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 315 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台课程轮播图表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 315 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台课程轮播图表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_banner
@@ -875,6 +924,27 @@ INSERT INTO `learning_banner` VALUES (313, 0, 'MySQL-性能优化实战', 'https
 INSERT INTO `learning_banner` VALUES (314, 0, 'Redis-缓存原理与实战', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/30/3-Redis-缓存原理与实战_20261030171602A020.jpg', 203, 3, '0', '0', 'admin', '2026-10-30 17:16:11', 'admin', '2026-10-30 17:26:37', '');
 
 -- ----------------------------
+-- Table structure for learning_cart
+-- ----------------------------
+DROP TABLE IF EXISTS `learning_cart`;
+CREATE TABLE `learning_cart`  (
+  `cart_id` bigint NOT NULL AUTO_INCREMENT COMMENT '购物车ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `course_id` bigint NOT NULL COMMENT '课程ID',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '加入时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`cart_id`) USING BTREE,
+  UNIQUE INDEX `uk_user_course`(`user_id` ASC, `course_id` ASC) USING BTREE,
+  INDEX `idx_user`(`user_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '课程购物车' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of learning_cart
+-- ----------------------------
+INSERT INTO `learning_cart` VALUES (2, 112, 9993, '2026-12-09 14:44:48', '2026-12-09 14:44:48');
+INSERT INTO `learning_cart` VALUES (4, 112, 9994, '2026-12-09 14:45:59', '2026-12-09 14:45:59');
+
+-- ----------------------------
 -- Table structure for learning_category
 -- ----------------------------
 DROP TABLE IF EXISTS `learning_category`;
@@ -882,6 +952,8 @@ CREATE TABLE `learning_category`  (
   `category_id` bigint NOT NULL AUTO_INCREMENT COMMENT '类别ID',
   `category_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '类别名称',
   `category_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '类别类型（course课程 article社区文章）',
+  `parent_id` bigint NOT NULL DEFAULT 0 COMMENT '父级类别ID，0为一级',
+  `level` tinyint NOT NULL DEFAULT 1 COMMENT '层级：1一级 2二级 3三级',
   `order_num` int NULL DEFAULT 0 COMMENT '显示顺序',
   `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '0' COMMENT '状态（0正常 1停用）',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
@@ -891,25 +963,58 @@ CREATE TABLE `learning_category`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`category_id`) USING BTREE,
-  INDEX `idx_category_type`(`category_type` ASC, `del_flag` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 132 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台类别表' ROW_FORMAT = Dynamic;
+  INDEX `idx_category_type`(`category_type` ASC, `del_flag` ASC) USING BTREE,
+  INDEX `idx_category_parent`(`category_type` ASC, `parent_id` ASC, `del_flag` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 138 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台类别表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_category
 -- ----------------------------
-INSERT INTO `learning_category` VALUES (100, 'java', 'article', 1, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
-INSERT INTO `learning_category` VALUES (101, 'java', 'course', 1, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
-INSERT INTO `learning_category` VALUES (102, 'mysql', 'article', 2, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
-INSERT INTO `learning_category` VALUES (103, 'mysql', 'course', 2, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
-INSERT INTO `learning_category` VALUES (104, 'redis', 'article', 3, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
-INSERT INTO `learning_category` VALUES (105, 'redis', 'course', 3, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
-INSERT INTO `learning_category` VALUES (106, 'kafka', 'article', 4, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
-INSERT INTO `learning_category` VALUES (107, 'kafka', 'course', 4, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
-INSERT INTO `learning_category` VALUES (108, '计算机网络', 'article', 5, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
-INSERT INTO `learning_category` VALUES (109, '计算机网络', 'course', 5, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
-INSERT INTO `learning_category` VALUES (129, '测试分类A改', 'course', 99, '0', '2', 'admin', '2026-10-13 17:56:40', 'admin', '2026-10-13 18:00:49', NULL);
-INSERT INTO `learning_category` VALUES (130, '越权测试', 'course', 99, '0', '2', '13900001111', '2026-10-14 09:16:23', '', '2026-10-14 09:29:51', NULL);
-INSERT INTO `learning_category` VALUES (131, '越权回归', 'course', 99, '0', '2', '13900001111', '2026-10-14 10:50:21', '', '2026-10-14 10:54:09', NULL);
+INSERT INTO `learning_category` VALUES (100, 'java', 'article', 0, 1, 1, '0', '0', 'admin', '2026-10-13 10:43:27', 'admin', '2026-12-04 11:41:45', '类别初始化数据');
+INSERT INTO `learning_category` VALUES (101, 'Java', 'course', 133, 3, 1, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
+INSERT INTO `learning_category` VALUES (102, 'mysql', 'article', 0, 1, 2, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
+INSERT INTO `learning_category` VALUES (103, 'MySQL', 'course', 134, 3, 1, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
+INSERT INTO `learning_category` VALUES (104, 'redis', 'article', 0, 1, 3, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
+INSERT INTO `learning_category` VALUES (105, 'Redis', 'course', 134, 3, 2, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
+INSERT INTO `learning_category` VALUES (106, 'kafka', 'article', 0, 1, 4, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
+INSERT INTO `learning_category` VALUES (107, '消息队列', 'course', 135, 3, 1, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
+INSERT INTO `learning_category` VALUES (108, '计算机网络', 'article', 0, 1, 5, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
+INSERT INTO `learning_category` VALUES (109, '计算机网络', 'course', 136, 3, 1, '0', '0', 'admin', '2026-10-13 10:43:27', '', NULL, '类别初始化数据');
+INSERT INTO `learning_category` VALUES (129, '测试分类A改', 'course', 0, 1, 99, '0', '2', 'admin', '2026-10-13 17:56:40', 'admin', '2026-10-13 18:00:49', NULL);
+INSERT INTO `learning_category` VALUES (130, '越权测试', 'course', 0, 1, 99, '0', '2', '13900001111', '2026-10-14 09:16:23', '', '2026-10-14 09:29:51', NULL);
+INSERT INTO `learning_category` VALUES (131, '越权回归', 'course', 0, 1, 99, '0', '2', '13900001111', '2026-10-14 10:50:21', '', '2026-10-14 10:54:09', NULL);
+INSERT INTO `learning_category` VALUES (132, '信息技术', 'course', 0, 1, 1, '0', '0', 'admin', '2026-12-03 16:09:42', '', NULL, '课程三级目录-学科领域');
+INSERT INTO `learning_category` VALUES (133, '编程开发', 'course', 132, 2, 1, '0', '0', 'admin', '2026-12-03 16:09:42', '', NULL, '课程三级目录-专业方向');
+INSERT INTO `learning_category` VALUES (134, '数据与存储', 'course', 132, 2, 2, '0', '0', 'admin', '2026-12-03 16:09:42', '', NULL, '课程三级目录-专业方向');
+INSERT INTO `learning_category` VALUES (135, '后端与架构', 'course', 132, 2, 3, '0', '0', 'admin', '2026-12-03 16:09:42', '', NULL, '课程三级目录-专业方向');
+INSERT INTO `learning_category` VALUES (136, '网络与运维', 'course', 132, 2, 4, '0', '0', 'admin', '2026-12-03 16:09:42', '', NULL, '课程三级目录-专业方向');
+
+-- ----------------------------
+-- Table structure for learning_category_delete_request
+-- ----------------------------
+DROP TABLE IF EXISTS `learning_category_delete_request`;
+CREATE TABLE `learning_category_delete_request`  (
+  `request_id` bigint NOT NULL AUTO_INCREMENT COMMENT '申请ID',
+  `category_id` bigint NOT NULL COMMENT '类别ID',
+  `category_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '类别名称快照',
+  `category_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '类别完整路径快照',
+  `category_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'course' COMMENT '类别类型',
+  `requester_id` bigint NOT NULL COMMENT '申请人ID',
+  `requester_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '申请人账号',
+  `apply_reason` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '申请删除原因',
+  `audit_status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDING' COMMENT '审核状态 PENDING/APPROVED/REJECTED',
+  `audit_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '审核人',
+  `audit_time` datetime NULL DEFAULT NULL COMMENT '审核时间',
+  `audit_remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '审核备注/驳回原因',
+  `create_time` datetime NULL DEFAULT NULL COMMENT '申请时间',
+  PRIMARY KEY (`request_id`) USING BTREE,
+  INDEX `idx_category_request_status`(`category_type` ASC, `category_id` ASC, `audit_status` ASC) USING BTREE,
+  INDEX `idx_request_status_time`(`audit_status` ASC, `create_time` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '课程类别删除申请表' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of learning_category_delete_request
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for learning_checkin
@@ -925,7 +1030,7 @@ CREATE TABLE `learning_checkin`  (
   PRIMARY KEY (`checkin_id`) USING BTREE,
   UNIQUE INDEX `uk_checkin_user_date`(`user_id` ASC, `sign_date` ASC) USING BTREE,
   INDEX `idx_checkin_user_date`(`user_id` ASC, `sign_date` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 67 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '签到记录' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 70 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '签到记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_checkin
@@ -960,6 +1065,9 @@ INSERT INTO `learning_checkin` VALUES (63, 126, '2026-11-19', 1, 1, '2026-11-19 
 INSERT INTO `learning_checkin` VALUES (64, 112, '2026-11-19', 3, 3, '2026-11-19 10:13:41');
 INSERT INTO `learning_checkin` VALUES (65, 111, '2026-11-23', 1, 1, '2026-11-23 14:42:44');
 INSERT INTO `learning_checkin` VALUES (66, 112, '2026-11-23', 1, 1, '2026-11-23 15:12:46');
+INSERT INTO `learning_checkin` VALUES (67, 112, '2026-11-30', 1, 1, '2026-11-30 17:29:12');
+INSERT INTO `learning_checkin` VALUES (68, 112, '2026-12-08', 1, 1, '2026-12-08 16:58:24');
+INSERT INTO `learning_checkin` VALUES (69, 112, '2026-12-09', 2, 2, '2026-12-09 14:57:06');
 
 -- ----------------------------
 -- Table structure for learning_comment
@@ -980,7 +1088,7 @@ CREATE TABLE `learning_comment`  (
   INDEX `idx_target`(`target_type` ASC, `target_id` ASC, `del_flag` ASC, `comment_id` ASC) USING BTREE,
   INDEX `idx_user`(`user_id` ASC, `del_flag` ASC) USING BTREE,
   INDEX `idx_parent`(`parent_id` ASC, `del_flag` ASC, `comment_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 183 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台评论表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 183 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台评论表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_comment
@@ -1074,6 +1182,12 @@ CREATE TABLE `learning_course`  (
   `course_id` bigint NOT NULL AUTO_INCREMENT COMMENT '课程ID',
   `course_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '课程名称',
   `category_id` bigint NULL DEFAULT NULL COMMENT '所属类别ID（逻辑关联 learning_category.category_id）',
+  `author_id` bigint NULL DEFAULT NULL COMMENT '课程作者用户ID',
+  `price` decimal(10, 2) NOT NULL DEFAULT 0.00 COMMENT '课程售价，0为免费',
+  `audit_status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'APPROVED' COMMENT '审核状态 PENDING/APPROVED/REJECTED',
+  `audit_remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '审核意见',
+  `audit_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '审核人',
+  `audit_time` datetime NULL DEFAULT NULL COMMENT '审核时间',
   `cover_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '封面图片地址（上传返回的相对路径 /profile/...）',
   `intro` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '课程简介',
   `like_count` int NOT NULL DEFAULT 0,
@@ -1091,26 +1205,31 @@ CREATE TABLE `learning_course`  (
   `view_count` int NOT NULL DEFAULT 0 COMMENT '阅读数（首次观看时 +1，由观看历史维护）',
   PRIMARY KEY (`course_id`) USING BTREE,
   INDEX `idx_course_category`(`category_id` ASC, `del_flag` ASC) USING BTREE,
+  INDEX `idx_course_author`(`author_id` ASC, `del_flag` ASC) USING BTREE,
+  INDEX `idx_course_audit`(`audit_status` ASC, `status` ASC, `del_flag` ASC) USING BTREE,
   CONSTRAINT `chk_course_favorite_count` CHECK (`favorite_count` >= 0),
   CONSTRAINT `chk_course_like_count` CHECK (`like_count` >= 0)
-) ENGINE = InnoDB AUTO_INCREMENT = 206 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台课程表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 9995 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台课程表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_course
 -- ----------------------------
-INSERT INTO `learning_course` VALUES (100, '大数据', 101, '/profile/upload/2026/10/13/曾俊杰-贵州大学_20261013154048A001.png', '把啊', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-13 15:41:00', '', '2026-10-13 15:41:29', '无', 0);
-INSERT INTO `learning_course` VALUES (101, '测试课程A改', 101, '', '自动化测试', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-14 09:50:50', 'admin', '2026-10-14 11:39:19', NULL, 0);
-INSERT INTO `learning_course` VALUES (102, '搜索测试课程', 101, '', '搜索测试', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-15 16:09:30', '', '2026-10-15 16:12:39', NULL, 0);
-INSERT INTO `learning_course` VALUES (103, '分类测试课程A', 101, '', '测试', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-15 17:29:16', '', '2026-10-15 17:56:11', NULL, 0);
-INSERT INTO `learning_course` VALUES (104, '分类测试课程B', 101, '', '测试', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-15 17:29:21', '', '2026-10-15 17:56:11', NULL, 0);
-INSERT INTO `learning_course` VALUES (105, '分类测试课程C', 101, '', '测试', 0, 0, 0, 0, 0, '1', '2', 'admin', '2026-10-15 17:29:40', 'admin', '2026-10-15 17:56:11', NULL, 0);
-INSERT INTO `learning_course` VALUES (107, '评分回归课程', 101, '', '回归', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-16 14:49:25', '', '2026-10-16 14:50:14', NULL, 0);
-INSERT INTO `learning_course` VALUES (112, '笔记测试课程(可删)', NULL, '', '', 0, 0, 0, 0, 0, '0', '2', '', '2026-10-19 10:50:39', '', '2026-10-28 11:27:37', NULL, 0);
-INSERT INTO `learning_course` VALUES (201, 'Java 从入门到实战', 101, 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/3_20261027203937A003.jpg', '面向初学者的 Java 系统课程：环境搭建、语法基础、面向对象与集合框架', 2, 3, 3, 5, 21, '0', '0', 'admin', '2026-10-20 14:20:43', 'admin', '2026-11-10 09:11:28', '测试数据-前端调试', 5);
-INSERT INTO `learning_course` VALUES (202, 'MySQL 性能优化实战', 103, 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/2_20261027203926A002.jpg', '从索引原理到执行计划，实战排查慢查询与 SQL 优化', 2, 3, 5, 4, 18, '0', '0', 'admin', '2026-10-20 14:20:43', 'admin', '2026-10-28 09:39:13', '测试数据-前端调试', 5);
-INSERT INTO `learning_course` VALUES (203, 'Redis 缓存原理与实战', 105, 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/1_20261027203507A001.jpg', 'Redis 数据类型、持久化与缓存穿透/击穿/雪崩解决方案', 1, 1, 7, 2, 6, '0', '0', 'admin', '2026-10-20 14:20:43', 'admin', '2026-10-28 09:36:46', '测试数据-前端调试', 6);
-INSERT INTO `learning_course` VALUES (204, 'Kafka入门与实践', 107, 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/5_20261027222945A003.jpg', 'kafka新手小白入门', 1, 1, 0, 2, 7, '0', '0', 'admin', '2026-10-28 11:29:49', '', NULL, NULL, 6);
-INSERT INTO `learning_course` VALUES (205, '计算机网络', 109, 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/4_20261027223033A004.jpg', '计算机网络教程攻破', 0, 0, 0, 4, 16, '0', '0', 'admin', '2026-10-28 11:30:21', '', NULL, NULL, 7);
+INSERT INTO `learning_course` VALUES (100, '大数据', 101, 1, 0.00, 'APPROVED', NULL, NULL, NULL, '/profile/upload/2026/10/13/曾俊杰-贵州大学_20261013154048A001.png', '把啊', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-13 15:41:00', '', '2026-10-13 15:41:29', '无', 0);
+INSERT INTO `learning_course` VALUES (101, '测试课程A改', 101, 1, 0.00, 'APPROVED', NULL, NULL, NULL, '', '自动化测试', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-14 09:50:50', 'admin', '2026-10-14 11:39:19', NULL, 0);
+INSERT INTO `learning_course` VALUES (102, '搜索测试课程', 101, 1, 0.00, 'APPROVED', NULL, NULL, NULL, '', '搜索测试', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-15 16:09:30', '', '2026-10-15 16:12:39', NULL, 0);
+INSERT INTO `learning_course` VALUES (103, '分类测试课程A', 101, 1, 0.00, 'APPROVED', NULL, NULL, NULL, '', '测试', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-15 17:29:16', '', '2026-10-15 17:56:11', NULL, 0);
+INSERT INTO `learning_course` VALUES (104, '分类测试课程B', 101, 1, 0.00, 'APPROVED', NULL, NULL, NULL, '', '测试', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-15 17:29:21', '', '2026-10-15 17:56:11', NULL, 0);
+INSERT INTO `learning_course` VALUES (105, '分类测试课程C', 101, 1, 0.00, 'APPROVED', NULL, NULL, NULL, '', '测试', 0, 0, 0, 0, 0, '1', '2', 'admin', '2026-10-15 17:29:40', 'admin', '2026-10-15 17:56:11', NULL, 0);
+INSERT INTO `learning_course` VALUES (107, '评分回归课程', 101, 1, 0.00, 'APPROVED', NULL, NULL, NULL, '', '回归', 0, 0, 0, 0, 0, '0', '2', 'admin', '2026-10-16 14:49:25', '', '2026-10-16 14:50:14', NULL, 0);
+INSERT INTO `learning_course` VALUES (112, '笔记测试课程(可删)', NULL, 1, 0.00, 'APPROVED', NULL, NULL, NULL, '', '', 0, 0, 0, 0, 0, '0', '2', '', '2026-10-19 10:50:39', '', '2026-10-28 11:27:37', NULL, 0);
+INSERT INTO `learning_course` VALUES (201, 'Java 从入门到实战', 101, 1, 10000000.00, 'PENDING', NULL, NULL, NULL, 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/3_20261027203937A003.jpg', '面向初学者的 Java 系统课程：环境搭建、语法基础、面向对象与集合框架', 2, 3, 3, 5, 21, '0', '0', 'admin', '2026-10-20 14:20:43', 'admin', '2026-12-09 16:08:04', '测试数据-前端调试', 5);
+INSERT INTO `learning_course` VALUES (202, 'MySQL 性能优化实战', 103, 1, 0.00, 'APPROVED', NULL, NULL, NULL, 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/2_20261027203926A002.jpg', '从索引原理到执行计划，实战排查慢查询与 SQL 优化', 2, 3, 5, 4, 18, '0', '0', 'admin', '2026-10-20 14:20:43', 'admin', '2026-10-28 09:39:13', '测试数据-前端调试', 5);
+INSERT INTO `learning_course` VALUES (203, 'Redis 缓存原理与实战', 105, 1, 0.00, 'APPROVED', NULL, NULL, NULL, 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/1_20261027203507A001.jpg', 'Redis 数据类型、持久化与缓存穿透/击穿/雪崩解决方案', 1, 1, 7, 2, 6, '0', '0', 'admin', '2026-10-20 14:20:43', 'admin', '2026-10-28 09:36:46', '测试数据-前端调试', 6);
+INSERT INTO `learning_course` VALUES (204, 'Kafka入门与实践', 107, 1, 0.00, 'APPROVED', NULL, NULL, NULL, 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/5_20261027222945A003.jpg', 'kafka新手小白入门', 1, 1, 0, 2, 7, '0', '0', 'admin', '2026-10-28 11:29:49', '', NULL, NULL, 6);
+INSERT INTO `learning_course` VALUES (205, '计算机网络', 109, 1, 0.00, 'APPROVED', NULL, NULL, NULL, 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/4_20261027223033A004.jpg', '计算机网络教程攻破', 0, 0, 0, 4, 16, '0', '0', 'admin', '2026-10-28 11:30:21', '', NULL, NULL, 7);
+INSERT INTO `learning_course` VALUES (9992, 'Spring Boot 3 企业级实战', 135, 1, 39.90, 'APPROVED', '演示数据，审核通过', 'admin', '2026-12-04 10:59:19', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/3_20261027203937A003.jpg', '从 REST 接口、参数校验到权限与部署，完成一个可上线的 Spring Boot 3 项目。', 0, 0, 0, 0, 0, '0', '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19', '演示用付费课程', 0);
+INSERT INTO `learning_course` VALUES (9993, 'MySQL 索引与慢查询调优', 134, 1, 29.90, 'APPROVED', '演示数据，审核通过', 'admin', '2026-12-04 10:59:19', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/2_20261027203926A002.jpg', '围绕 B+ 树索引、执行计划和慢查询日志，完成一次真实的 SQL 调优。', 0, 0, 0, 0, 0, '0', '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19', '演示用付费课程', 1);
+INSERT INTO `learning_course` VALUES (9994, 'Redis 高并发缓存设计', 134, 1, 49.90, 'APPROVED', '演示数据，审核通过', 'admin', '2026-12-04 10:59:19', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/1_20261027203507A001.jpg', '从缓存穿透、击穿、雪崩到热点 Key，设计可落地的高并发缓存方案。', 0, 0, 0, 0, 0, '0', '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19', '演示用付费课程', 1);
 
 -- ----------------------------
 -- Table structure for learning_course_chapter
@@ -1129,7 +1248,7 @@ CREATE TABLE `learning_course_chapter`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`chapter_id`) USING BTREE,
   INDEX `idx_chapter_course`(`course_id` ASC, `del_flag` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 207 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台课程章节表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 215 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台课程章节表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_course_chapter
@@ -1141,6 +1260,38 @@ INSERT INTO `learning_course_chapter` VALUES (203, 202, '第一章 索引与执�
 INSERT INTO `learning_course_chapter` VALUES (204, 202, '第二章 SQL 优化实战', '慢查询定位、索引优化与分页优化', 2, '0', 'admin', '2026-10-20 14:20:55', '', NULL);
 INSERT INTO `learning_course_chapter` VALUES (205, 203, '第一章 数据类型与持久化', 'String/Hash/List 类型、RDB 与 AOF 持久化', 1, '0', 'admin', '2026-10-20 14:20:55', '', NULL);
 INSERT INTO `learning_course_chapter` VALUES (206, 203, '第二章 缓存策略与实战', '缓存穿透、击穿、雪崩及分布式锁实践', 2, '0', 'admin', '2026-10-20 14:20:55', '', NULL);
+INSERT INTO `learning_course_chapter` VALUES (207, 204, '第一章-Kafka的概念', '', 0, '0', 'admin', '2026-11-25 17:24:49', 'admin', '2026-11-25 17:25:27');
+INSERT INTO `learning_course_chapter` VALUES (208, 205, '第一章-计算机网络概述', '', 0, '0', 'admin', '2026-11-25 17:27:13', '', NULL);
+INSERT INTO `learning_course_chapter` VALUES (209, 9992, '第一章 工程搭建与接口开发', '完成 Spring Boot 3 工程初始化，编写第一个 REST 接口并统一响应结构。', 1, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19');
+INSERT INTO `learning_course_chapter` VALUES (210, 9992, '第二章 权限、异常与部署', '接入登录鉴权、全局异常处理和打包部署，形成可运行的后端服务。', 2, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19');
+INSERT INTO `learning_course_chapter` VALUES (211, 9993, '第一章 索引原理与执行计划', '理解 B+ 树索引、联合索引最左前缀与 EXPLAIN 执行计划。', 1, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19');
+INSERT INTO `learning_course_chapter` VALUES (212, 9993, '第二章 慢查询诊断与优化', '通过慢查询日志定位问题 SQL，完成索引与写法优化。', 2, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19');
+INSERT INTO `learning_course_chapter` VALUES (213, 9994, '第一章 缓存模型与失效策略', '掌握 Redis 常用数据结构、过期策略与缓存一致性方案。', 1, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19');
+INSERT INTO `learning_course_chapter` VALUES (214, 9994, '第二章 高并发缓存实战', '解决缓存穿透、击穿、雪崩与热点 Key 问题。', 2, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19');
+
+-- ----------------------------
+-- Table structure for learning_course_enrollment
+-- ----------------------------
+DROP TABLE IF EXISTS `learning_course_enrollment`;
+CREATE TABLE `learning_course_enrollment`  (
+  `enrollment_id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `course_id` bigint NOT NULL COMMENT '课程ID',
+  `order_id` bigint NULL DEFAULT NULL COMMENT '课程订单ID',
+  `source` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'PURCHASE' COMMENT 'FREE/PURCHASE',
+  `create_time` datetime NULL DEFAULT NULL COMMENT '加入时间',
+  PRIMARY KEY (`enrollment_id`) USING BTREE,
+  UNIQUE INDEX `uk_enrollment_user_course`(`user_id` ASC, `course_id` ASC) USING BTREE,
+  INDEX `idx_enrollment_course`(`course_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '课程购买/加入关系' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of learning_course_enrollment
+-- ----------------------------
+INSERT INTO `learning_course_enrollment` VALUES (2, 112, 201, NULL, 'FREE', '2026-12-09 14:44:36');
+INSERT INTO `learning_course_enrollment` VALUES (3, 112, 202, NULL, 'FREE', '2026-12-09 14:47:57');
+INSERT INTO `learning_course_enrollment` VALUES (4, 112, 204, NULL, 'FREE', '2026-12-09 14:51:04');
+INSERT INTO `learning_course_enrollment` VALUES (5, 112, 203, NULL, 'FREE', '2026-12-09 14:57:57');
 
 -- ----------------------------
 -- Table structure for learning_course_progress
@@ -1158,7 +1309,7 @@ CREATE TABLE `learning_course_progress`  (
   PRIMARY KEY (`progress_id`) USING BTREE,
   UNIQUE INDEX `uk_progress_user_video`(`user_id` ASC, `video_id` ASC) USING BTREE,
   INDEX `idx_progress_user_course`(`user_id` ASC, `course_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 106 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '课程小节学习进度' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 120 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '课程小节学习进度' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_course_progress
@@ -1170,7 +1321,7 @@ INSERT INTO `learning_course_progress` VALUES (9, 111, 203, 205, 0, 60, '2026-11
 INSERT INTO `learning_course_progress` VALUES (17, 115, 201, 201, 1, 50, '2026-11-05 16:16:01', '2026-11-11 17:28:40');
 INSERT INTO `learning_course_progress` VALUES (18, 115, 202, 203, 0, 230, '2026-11-06 21:19:58', '2026-11-11 17:35:45');
 INSERT INTO `learning_course_progress` VALUES (24, 118, 201, 202, 0, 30, '2026-11-11 10:32:42', '2026-11-11 10:32:42');
-INSERT INTO `learning_course_progress` VALUES (46, 112, 201, 201, 1, 152, '2026-11-13 11:10:18', '2026-11-23 15:22:45');
+INSERT INTO `learning_course_progress` VALUES (46, 112, 201, 201, 1, 423, '2026-11-13 11:10:18', '2026-11-26 09:36:31');
 INSERT INTO `learning_course_progress` VALUES (58, 112, 202, 203, 1, 244, '2026-11-17 15:50:25', '2026-11-17 16:13:13');
 INSERT INTO `learning_course_progress` VALUES (59, 112, 201, 202, 1, 15, '2026-11-17 15:52:10', '2026-11-17 15:56:10');
 INSERT INTO `learning_course_progress` VALUES (65, 112, 202, 204, 1, 55, '2026-11-17 15:59:28', '2026-11-17 16:03:03');
@@ -1190,7 +1341,7 @@ CREATE TABLE `learning_course_rating`  (
   `content` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '文字评价（可空）',
   PRIMARY KEY (`rating_id`) USING BTREE,
   UNIQUE INDEX `uk_course_user`(`course_id` ASC, `user_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 131 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台课程评分表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 134 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台课程评分表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_course_rating
@@ -1233,19 +1384,27 @@ CREATE TABLE `learning_course_video`  (
   PRIMARY KEY (`video_id`) USING BTREE,
   INDEX `idx_video_course`(`course_id` ASC, `del_flag` ASC) USING BTREE,
   INDEX `idx_video_chapter`(`chapter_id` ASC, `del_flag` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 207 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台课程视频表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 215 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台课程视频表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_course_video
 -- ----------------------------
 INSERT INTO `learning_course_video` VALUES (100, 101, NULL, '第一课视频改', 'http://example.com/v2.mp4', 1, '2', 'admin', '2026-10-14 11:36:47', 'admin', '2026-10-14 11:39:19', NULL);
 INSERT INTO `learning_course_video` VALUES (105, 112, NULL, '笔记测试小节(可删)', '/profile/upload/test.mp4', 1, '2', '', '2026-10-19 10:50:39', '', '2026-10-28 11:27:38', NULL);
-INSERT INTO `learning_course_video` VALUES (201, 201, 201, '01-环境搭建与第一个程序', 'http://43.142.9.214/oss-preview/upload/2026/11/24/第1章-入门篇-01-初始Java_20261124111308A001.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', 'admin', '2026-11-24 11:13:44', 615);
-INSERT INTO `learning_course_video` VALUES (202, 201, 202, '02-面向对象核心概念', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/edu/course/java-intro.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', '', NULL, NULL);
-INSERT INTO `learning_course_video` VALUES (203, 202, 203, '01-索引原理与 EXPLAIN', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/edu/course/mysql-optimize.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', '', NULL, 52);
-INSERT INTO `learning_course_video` VALUES (204, 202, 204, '02-慢 SQL 实战调优', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/edu/course/mysql-optimize.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', '', NULL, NULL);
-INSERT INTO `learning_course_video` VALUES (205, 203, 205, '01-Redis 数据类型精讲', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/edu/course/redis-cache.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', '', NULL, 52);
-INSERT INTO `learning_course_video` VALUES (206, 203, 206, '02-缓存三兄弟解决方案', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/edu/course/redis-cache.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', '', NULL, NULL);
+INSERT INTO `learning_course_video` VALUES (201, 201, 201, '01-环境搭建与第一个程序', 'http://43.142.9.214/oss-preview/upload/2026/11/24/第1章-入门篇-01-初始Java_20261124111308A001.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', 'admin', '2026-11-27 10:15:38', 394);
+INSERT INTO `learning_course_video` VALUES (202, 201, 202, '02-面向对象核心概念', 'http://43.142.9.214/oss-preview/upload/2026/11/25/_26_ 8分钟搞懂面向对象编程_20261125171100A001.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', 'admin', '2026-11-27 10:35:19', 524);
+INSERT INTO `learning_course_video` VALUES (203, 202, 203, '01-索引原理与 EXPLAIN', 'http://43.142.9.214/oss-preview/upload/2026/11/25/5分钟讲透索引_20261125171912A002.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', 'admin', '2026-11-27 10:35:19', 425);
+INSERT INTO `learning_course_video` VALUES (204, 202, 204, '02-慢 SQL 实战调优', 'http://43.142.9.214/oss-preview/upload/2026/11/25/31、SQL优化-不要写selelct星_20261125171935A003.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', 'admin', '2026-11-27 10:35:20', 180);
+INSERT INTO `learning_course_video` VALUES (205, 203, 205, '01-Redis 数据类型精讲', 'http://43.142.9.214/oss-preview/upload/2026/11/25/02_Redis 五大数据类型详解？_20261125172130A004.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', 'admin', '2026-11-27 10:35:20', 486);
+INSERT INTO `learning_course_video` VALUES (206, 203, 206, '02-缓存三兄弟解决方案', 'http://43.142.9.214/oss-preview/edu/course/redis-cache.mp4', 1, '0', 'admin', '2026-10-20 14:21:08', 'admin', '2026-11-27 10:12:37', 52);
+INSERT INTO `learning_course_video` VALUES (207, 204, 207, '什么是Kafka', 'http://43.142.9.214/oss-preview/upload/2026/11/25/消息队列Kafka是什么？架构是怎么样的？5分钟快速入门_20261125172626A005.mp4', 0, '0', 'admin', '2026-11-25 17:26:29', 'admin', '2026-11-27 10:35:17', 313);
+INSERT INTO `learning_course_video` VALUES (208, 205, 208, '计算机网络概述', 'http://43.142.9.214/oss-preview/upload/2026/11/25/6分钟速通《计算机网络》_20261125172936A006.mp4', 0, '0', 'admin', '2026-11-25 17:29:38', 'admin', '2026-11-27 10:35:18', 384);
+INSERT INTO `learning_course_video` VALUES (209, 9992, 209, '01-Spring Boot 3 工程初始化', 'http://43.142.9.214/oss-preview/upload/2026/11/24/第1章-入门篇-01-初始Java_20261124111308A001.mp4', 1, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19', NULL);
+INSERT INTO `learning_course_video` VALUES (210, 9992, 210, '02-接口权限与异常处理', 'http://43.142.9.214/oss-preview/upload/2026/11/25/_26_ 8分钟搞懂面向对象编程_20261125171100A001.mp4', 1, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19', NULL);
+INSERT INTO `learning_course_video` VALUES (211, 9993, 211, '01-索引原理与 EXPLAIN', 'http://43.142.9.214/oss-preview/upload/2026/11/25/5分钟讲透索引_20261125171912A002.mp4', 1, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19', NULL);
+INSERT INTO `learning_course_video` VALUES (212, 9993, 212, '02-慢 SQL 实战调优', 'http://43.142.9.214/oss-preview/upload/2026/11/25/31、SQL优化-不要写selelct星_20261125171935A003.mp4', 1, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19', NULL);
+INSERT INTO `learning_course_video` VALUES (213, 9994, 213, '01-Redis 数据类型精讲', 'http://43.142.9.214/oss-preview/upload/2026/11/25/02_Redis 五大数据类型详解？_20261125172130A004.mp4', 1, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19', NULL);
+INSERT INTO `learning_course_video` VALUES (214, 9994, 214, '02-缓存三兄弟解决方案', 'http://43.142.9.214/oss-preview/edu/course/redis-cache.mp4', 1, '0', 'admin', '2026-12-04 10:59:19', '', '2026-12-04 10:59:19', NULL);
 
 -- ----------------------------
 -- Table structure for learning_follow
@@ -1260,7 +1419,7 @@ CREATE TABLE `learning_follow`  (
   UNIQUE INDEX `uk_user_follow`(`user_id` ASC, `follow_user_id` ASC) USING BTREE,
   INDEX `idx_user_time`(`user_id` ASC, `create_time` ASC) USING BTREE,
   INDEX `idx_follow_user_time`(`follow_user_id` ASC, `create_time` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 122 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台用户关注表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 123 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台用户关注表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_follow
@@ -1290,7 +1449,7 @@ CREATE TABLE `learning_interaction`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_user_target`(`user_id` ASC, `target_type` ASC, `target_id` ASC, `type` ASC) USING BTREE,
   INDEX `idx_target`(`target_type` ASC, `target_id` ASC, `type` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 558 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台点赞收藏表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 559 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台点赞收藏表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_interaction
@@ -1344,6 +1503,7 @@ INSERT INTO `learning_interaction` VALUES (553, 112, '1', 205, '1', '2026-11-18 
 INSERT INTO `learning_interaction` VALUES (554, 112, '1', 205, '2', '2026-11-18 16:05:10');
 INSERT INTO `learning_interaction` VALUES (555, 111, '3', 217, '1', '2026-11-23 09:33:22');
 INSERT INTO `learning_interaction` VALUES (557, 111, '2', 202, '2', '2026-11-23 15:43:54');
+INSERT INTO `learning_interaction` VALUES (558, 112, '1', 236, '1', '2026-11-26 09:12:12');
 
 -- ----------------------------
 -- Table structure for learning_note
@@ -1363,7 +1523,7 @@ CREATE TABLE `learning_note`  (
   PRIMARY KEY (`note_id`) USING BTREE,
   INDEX `idx_note_user`(`user_id` ASC, `del_flag` ASC, `update_time` ASC) USING BTREE,
   INDEX `idx_note_target`(`target_type` ASC, `target_id` ASC, `del_flag` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 25 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户笔记（课程小节 / 帖子）' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 25 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户笔记（课程小节 / 帖子）' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_note
@@ -1406,7 +1566,7 @@ CREATE TABLE `learning_notification`  (
   INDEX `idx_user_time`(`user_id` ASC, `create_time` ASC) USING BTREE,
   INDEX `idx_user_read_time`(`user_id` ASC, `is_read` ASC, `create_time` ASC) USING BTREE,
   INDEX `idx_notification_comment`(`comment_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 344 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台用户通知表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 346 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台用户通知表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_notification
@@ -1599,6 +1759,7 @@ INSERT INTO `learning_notification` VALUES (340, 111, 112, '3', '1', 205, NULL, 
 INSERT INTO `learning_notification` VALUES (341, 111, 112, '1', '1', 205, NULL, NULL, '0', NULL, '2026-11-18 16:05:07');
 INSERT INTO `learning_notification` VALUES (342, 111, 112, '2', '1', 205, NULL, NULL, '0', NULL, '2026-11-18 16:05:10');
 INSERT INTO `learning_notification` VALUES (343, 1, 111, '1', '3', 217, NULL, NULL, '0', NULL, '2026-11-23 09:33:22');
+INSERT INTO `learning_notification` VALUES (344, 1, 112, '1', '1', 236, NULL, NULL, '0', NULL, '2026-11-26 09:12:12');
 
 -- ----------------------------
 -- Table structure for learning_points_account
@@ -1612,13 +1773,13 @@ CREATE TABLE `learning_points_account`  (
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`user_id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分账户（余额）' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分账户（余额）' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_points_account
 -- ----------------------------
 INSERT INTO `learning_points_account` VALUES (111, 77, 77, '2026-11-10 16:55:58', '2026-10-27 10:00:39', '2026-11-23 14:48:32');
-INSERT INTO `learning_points_account` VALUES (112, 171, 181, '2026-11-18 22:46:52', '2026-10-20 14:27:05', '2026-11-23 15:59:25');
+INSERT INTO `learning_points_account` VALUES (112, 190, 200, '2026-11-18 22:46:52', '2026-10-20 14:27:05', '2026-12-09 14:57:06');
 INSERT INTO `learning_points_account` VALUES (115, 9, 19, '2026-11-02 14:36:11', '2026-10-28 11:45:16', '2026-11-18 14:29:12');
 INSERT INTO `learning_points_account` VALUES (116, 0, 0, NULL, '2026-10-23 10:49:03', '2026-10-23 10:49:03');
 INSERT INTO `learning_points_account` VALUES (118, 3, 3, NULL, '2026-10-27 17:57:19', '2026-11-23 14:08:46');
@@ -1642,7 +1803,7 @@ CREATE TABLE `learning_points_log`  (
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   PRIMARY KEY (`log_id`) USING BTREE,
   INDEX `idx_points_log_user`(`user_id` ASC, `log_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 152 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分流水' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 158 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分流水' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_points_log
@@ -1716,6 +1877,12 @@ INSERT INTO `learning_points_log` VALUES (148, 111, 5, 77, 'watchCourse', 203, '
 INSERT INTO `learning_points_log` VALUES (149, 112, 1, 161, 'checkin', 66, '每日签到（连续第1天）', '2026-11-23 15:12:46');
 INSERT INTO `learning_points_log` VALUES (150, 112, 5, 166, 'watchPost', 223, '观看帖子满 30 秒', '2026-11-23 15:47:22');
 INSERT INTO `learning_points_log` VALUES (151, 112, 5, 171, 'watchPost', 233, '观看帖子满 30 秒', '2026-11-23 15:59:25');
+INSERT INTO `learning_points_log` VALUES (152, 112, 5, 176, 'watchPost', 236, '观看帖子满 30 秒', '2026-11-25 15:52:41');
+INSERT INTO `learning_points_log` VALUES (153, 112, 5, 181, 'watchPost', 236, '观看帖子满 30 秒', '2026-11-26 09:11:37');
+INSERT INTO `learning_points_log` VALUES (154, 112, 5, 186, 'watchCourse', 201, '观看课程小节满 30 秒', '2026-11-26 09:30:36');
+INSERT INTO `learning_points_log` VALUES (155, 112, 1, 187, 'checkin', 67, '每日签到（连续第1天）', '2026-11-30 17:29:13');
+INSERT INTO `learning_points_log` VALUES (156, 112, 1, 188, 'checkin', 68, '每日签到（连续第1天）', '2026-12-08 16:58:24');
+INSERT INTO `learning_points_log` VALUES (157, 112, 2, 190, 'checkin', 69, '每日签到（连续第2天）', '2026-12-09 14:57:06');
 
 -- ----------------------------
 -- Table structure for learning_points_watch
@@ -1734,7 +1901,7 @@ CREATE TABLE `learning_points_watch`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_user_target_date`(`user_id` ASC, `target_type` ASC, `target_id` ASC, `award_date` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 602 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分-内容观看累计与去重' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 698 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分-内容观看累计与去重' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_points_watch
@@ -1772,6 +1939,15 @@ INSERT INTO `learning_points_watch` VALUES (591, 112, 'post', 236, '2026-11-23',
 INSERT INTO `learning_points_watch` VALUES (592, 112, 'post', 203, '2026-11-23', 2, 0, 0, '2026-11-23 15:26:01', '2026-11-23 15:26:01');
 INSERT INTO `learning_points_watch` VALUES (593, 112, 'courseVideo', 205, '2026-11-23', 7, 0, 0, '2026-11-23 15:37:00', '2026-11-23 15:37:15');
 INSERT INTO `learning_points_watch` VALUES (596, 112, 'post', 233, '2026-11-23', 55, 1, 5, '2026-11-23 15:38:16', '2026-11-23 15:59:37');
+INSERT INTO `learning_points_watch` VALUES (602, 112, 'post', 232, '2026-11-25', 6, 0, 0, '2026-11-25 15:01:43', '2026-11-25 15:01:43');
+INSERT INTO `learning_points_watch` VALUES (603, 112, 'post', 223, '2026-11-25', 4, 0, 0, '2026-11-25 15:01:58', '2026-11-25 15:01:58');
+INSERT INTO `learning_points_watch` VALUES (604, 112, 'post', 236, '2026-11-25', 541, 1, 5, '2026-11-25 15:52:21', '2026-11-25 17:38:19');
+INSERT INTO `learning_points_watch` VALUES (610, 112, 'post', 235, '2026-11-25', 6, 0, 0, '2026-11-25 15:55:41', '2026-11-25 17:57:47');
+INSERT INTO `learning_points_watch` VALUES (636, 112, 'post', 236, '2026-11-26', 841, 1, 5, '2026-11-26 09:11:17', '2026-11-26 10:50:25');
+INSERT INTO `learning_points_watch` VALUES (641, 112, 'courseVideo', 201, '2026-11-26', 271, 1, 5, '2026-11-26 09:30:14', '2026-11-26 09:36:34');
+INSERT INTO `learning_points_watch` VALUES (694, 112, 'post', 205, '2026-11-26', 13, 0, 0, '2026-11-26 14:16:41', '2026-11-26 14:16:53');
+INSERT INTO `learning_points_watch` VALUES (696, 112, 'post', 201, '2026-11-26', 17, 0, 0, '2026-11-26 14:17:29', '2026-11-26 14:17:29');
+INSERT INTO `learning_points_watch` VALUES (697, 112, 'post', 223, '2026-12-09', 20, 0, 0, '2026-12-09 14:54:40', '2026-12-09 14:54:40');
 
 -- ----------------------------
 -- Table structure for learning_post
@@ -1802,7 +1978,7 @@ CREATE TABLE `learning_post`  (
   INDEX `idx_post_status`(`status` ASC, `del_flag` ASC) USING BTREE,
   CONSTRAINT `chk_post_favorite_count` CHECK (`favorite_count` >= 0),
   CONSTRAINT `chk_post_like_count` CHECK (`like_count` >= 0)
-) ENGINE = InnoDB AUTO_INCREMENT = 238 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台社区帖子表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 238 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台社区帖子表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_post
@@ -1848,11 +2024,11 @@ INSERT INTO `learning_post` VALUES (228, '线上测试-话题挂载', 100, 121, 
 INSERT INTO `learning_post` VALUES (229, '正常测试标题', 100, 118, '正常内容，没有违禁词', 0, 0, 0, '3', '0', '2', '13900000009', '2026-11-18 11:48:18', '', '2026-11-18 11:48:30', NULL, NULL, 0);
 INSERT INTO `learning_post` VALUES (230, '测试违禁词标题', 100, 118, '测试 违禁 词', 0, 0, 0, '3', '0', '2', '13900000009', '2026-11-18 11:48:30', '', '2026-11-18 11:48:30', NULL, NULL, 0);
 INSERT INTO `learning_post` VALUES (231, 'abc', NULL, 1, 'def', 0, 0, 0, '0', '0', '0', 'admin', '2026-11-19 11:30:34', '', NULL, NULL, NULL, 0);
-INSERT INTO `learning_post` VALUES (232, '标题中文', NULL, 1, '正文中文', 0, 0, 0, '0', '0', '0', 'admin', '2026-11-19 11:30:35', '', NULL, NULL, NULL, 1);
+INSERT INTO `learning_post` VALUES (232, '标题中文', NULL, 1, '正文中文', 0, 0, 0, '0', '0', '0', 'admin', '2026-11-19 11:30:35', '', NULL, NULL, NULL, 2);
 INSERT INTO `learning_post` VALUES (233, '自动化测试正常帖A已修改', NULL, 1, '这是一篇正常的学习分享内容', 0, 0, 0, '0', '0', '0', 'admin', '2026-11-19 11:33:37', 'admin', '2026-11-19 11:36:41', NULL, NULL, 1);
 INSERT INTO `learning_post` VALUES (234, 'App自动化正常帖A', 100, 111, '这是App端正常的学习分享内容', 0, 0, 0, '3', '0', '0', '13900000001', '2026-11-19 11:42:39', '', NULL, NULL, NULL, 0);
-INSERT INTO `learning_post` VALUES (235, '停用后发帖测试违禁词A', NULL, 1, '正文没问题', 0, 0, 0, '0', '0', '0', 'admin', '2026-11-19 11:44:59', '', NULL, NULL, NULL, 1);
-INSERT INTO `learning_post` VALUES (236, '删除后发帖测试违禁词A', NULL, 1, '正文没问题', 0, 0, 0, '0', '0', '0', 'admin', '2026-11-19 11:45:01', '', NULL, NULL, NULL, 2);
+INSERT INTO `learning_post` VALUES (235, '停用后发帖测试违禁词A', NULL, 1, '正文没问题', 0, 0, 0, '0', '0', '0', 'admin', '2026-11-19 11:44:59', '', NULL, NULL, NULL, 2);
+INSERT INTO `learning_post` VALUES (236, '删除后发帖测试违禁词A', NULL, 1, '正文没问题', 1, 0, 0, '0', '0', '0', 'admin', '2026-11-19 11:45:01', '', NULL, NULL, NULL, 2);
 INSERT INTO `learning_post` VALUES (237, '666', 100, 111, '0inima', 0, 0, 0, '3', '0', '0', '13900000001', '2026-11-22 22:21:19', '', NULL, NULL, NULL, 0);
 
 -- ----------------------------
@@ -1867,7 +2043,7 @@ CREATE TABLE `learning_post_topic`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_post_topic`(`post_id` ASC, `topic_id` ASC) USING BTREE,
   INDEX `idx_topic`(`topic_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '文章-话题关联表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '文章-话题关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_post_topic
@@ -1892,7 +2068,7 @@ CREATE TABLE `learning_sensitive_word`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`word_id`) USING BTREE,
   UNIQUE INDEX `uk_sensitive_word`(`word` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 48 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '违禁词库' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 48 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '违禁词库' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_sensitive_word
@@ -1946,7 +2122,7 @@ CREATE TABLE `learning_shop_address`  (
   PRIMARY KEY (`address_id`) USING BTREE,
   UNIQUE INDEX `uk_shop_address_default`(`user_id` ASC, `is_default` ASC) USING BTREE,
   INDEX `idx_shop_address_user`(`user_id` ASC, `del_flag` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分商城-收货地址' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分商城-收货地址' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_shop_address
@@ -1971,7 +2147,7 @@ CREATE TABLE `learning_shop_category`  (
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`category_id`) USING BTREE,
   INDEX `idx_shop_category_status`(`status` ASC, `del_flag` ASC, `order_num` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分商城-商品分类' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分商城-商品分类' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_shop_category
@@ -1988,24 +2164,50 @@ INSERT INTO `learning_shop_category` VALUES (5, '测试分类A改', 10, '0', '2'
 DROP TABLE IF EXISTS `learning_shop_order`;
 CREATE TABLE `learning_shop_order`  (
   `order_id` bigint NOT NULL AUTO_INCREMENT COMMENT '兑换记录ID',
-  `redemption_code` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '兑换码（全局唯一）',
+  `order_no` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '统一业务订单号',
+  `pay_batch_no` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '合并结算批次号',
+  `order_type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'POINTS' COMMENT 'POINTS积分 CASH现金',
+  `seller_id` bigint NULL DEFAULT NULL COMMENT '课程卖家用户ID',
+  `seller_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '课程卖家昵称',
+  `order_status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'COMPLETED' COMMENT '订单状态',
+  `redemption_code` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '兑换码（积分订单）',
   `user_id` bigint NOT NULL COMMENT '用户ID（sys_user.user_id）',
   `product_id` bigint NOT NULL COMMENT '商品ID',
+  `product_source` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'SHOP' COMMENT 'SHOP积分商品 MALL现金商品',
   `product_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '商品名称快照',
   `cover_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '商品封面快照',
-  `points_cost` int NOT NULL COMMENT '消耗积分快照',
+  `points_cost` int NOT NULL DEFAULT 0 COMMENT '消耗积分（现金订单为0）',
+  `pay_amount` decimal(10, 2) NOT NULL DEFAULT 0.00 COMMENT '现金金额',
+  `quantity` int NOT NULL DEFAULT 1 COMMENT '数量',
+  `payment_method` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'POINTS/MOCK/OFFLINE',
+  `address_id` bigint NULL DEFAULT NULL COMMENT '收货地址ID',
+  `receiver_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '收货人快照',
+  `receiver_phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '手机号快照',
+  `receiver_address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '地址快照',
+  `shipping_company` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '快递公司',
+  `tracking_no` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '快递单号',
+  `pay_time` datetime NULL DEFAULT NULL COMMENT '支付时间',
+  `ship_time` datetime NULL DEFAULT NULL COMMENT '发货时间',
+  `finish_time` datetime NULL DEFAULT NULL COMMENT '完成时间',
+  `cancel_time` datetime NULL DEFAULT NULL COMMENT '取消时间',
+  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
   `create_time` datetime NULL DEFAULT NULL COMMENT '兑换时间',
   PRIMARY KEY (`order_id`) USING BTREE,
   UNIQUE INDEX `uk_shop_order_code`(`redemption_code` ASC) USING BTREE,
+  UNIQUE INDEX `uk_shop_order_no`(`order_no` ASC) USING BTREE,
   INDEX `idx_shop_order_user`(`user_id` ASC, `order_id` ASC) USING BTREE,
-  INDEX `idx_shop_order_product`(`product_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分商城-兑换记录' ROW_FORMAT = Dynamic;
+  INDEX `idx_shop_order_product`(`product_id` ASC) USING BTREE,
+  INDEX `idx_shop_order_type_status`(`order_type` ASC, `order_status` ASC, `order_id` ASC) USING BTREE,
+  INDEX `idx_shop_order_user_type`(`user_id` ASC, `order_type` ASC, `order_id` ASC) USING BTREE,
+  INDEX `idx_pay_batch`(`pay_batch_no` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分商城-兑换记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_shop_order
 -- ----------------------------
-INSERT INTO `learning_shop_order` VALUES (1, 'SHOPMELGKD2X8Q7M', 115, 12, '平台限定贴纸包', NULL, 5, '2026-11-18 11:36:09');
-INSERT INTO `learning_shop_order` VALUES (2, 'SHOPN82K4R7P6SC3', 115, 12, '平台限定贴纸包', NULL, 5, '2026-11-18 14:29:12');
+INSERT INTO `learning_shop_order` VALUES (1, 'P1', NULL, 'POINTS', NULL, NULL, 'COMPLETED', 'SHOPMELGKD2X8Q7M', 115, 12, 'SHOP', '平台限定贴纸包', NULL, 5, 0.00, 1, 'POINTS', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-18 11:36:09');
+INSERT INTO `learning_shop_order` VALUES (2, 'P2', NULL, 'POINTS', NULL, NULL, 'COMPLETED', 'SHOPN82K4R7P6SC3', 115, 12, 'SHOP', '平台限定贴纸包', NULL, 5, 0.00, 1, 'POINTS', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-18 14:29:12');
 
 -- ----------------------------
 -- Table structure for learning_shop_product
@@ -2014,9 +2216,11 @@ DROP TABLE IF EXISTS `learning_shop_product`;
 CREATE TABLE `learning_shop_product`  (
   `product_id` bigint NOT NULL AUTO_INCREMENT COMMENT '商品ID',
   `category_id` bigint NOT NULL COMMENT '分类ID（learning_shop_category.category_id）',
+  `sale_mode` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'POINTS' COMMENT '售卖方式：POINTS积分 CASH现金',
   `product_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '商品名称',
   `cover_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '商品封面（相对路径或完整 OSS 地址）',
-  `points_price` int NOT NULL DEFAULT 0 COMMENT '兑换所需积分',
+  `points_price` int NOT NULL DEFAULT 0 COMMENT '兑换所需积分（现金商品为0）',
+  `cash_price` decimal(10, 2) NULL DEFAULT NULL COMMENT '现金售价',
   `stock` int NOT NULL DEFAULT 0 COMMENT '库存',
   `sold_count` int NOT NULL DEFAULT 0 COMMENT '已兑换数量',
   `description` varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '商品描述',
@@ -2030,25 +2234,26 @@ CREATE TABLE `learning_shop_product`  (
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`product_id`) USING BTREE,
   INDEX `idx_shop_product_category`(`category_id` ASC) USING BTREE,
-  INDEX `idx_shop_product_status`(`status` ASC, `del_flag` ASC, `order_num` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分商城-商品' ROW_FORMAT = Dynamic;
+  INDEX `idx_shop_product_status`(`status` ASC, `del_flag` ASC, `order_num` ASC) USING BTREE,
+  INDEX `idx_shop_product_sale_mode`(`sale_mode` ASC, `status` ASC, `del_flag` ASC, `order_num` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分商城-商品' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_shop_product
 -- ----------------------------
-INSERT INTO `learning_shop_product` VALUES (1, 1, '无线蓝牙耳机', 'http://43.142.9.214/oss-preview/upload/2026/11/18/OIP_20261118113941A002.jpg', 2600, 20, 128, '轻量化半入耳设计，续航 20 小时，学习通勤两不误。', 1, '0', '0', 'admin', '2026-11-18 10:49:22', 'admin', '2026-11-18 11:39:44', '');
-INSERT INTO `learning_shop_product` VALUES (2, 1, '桌面学习台灯', NULL, 2200, 15, 86, '三档色温，无频闪，深夜自习的护眼搭档。', 2, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
-INSERT INTO `learning_shop_product` VALUES (3, 3, '保温随行杯', NULL, 1200, 40, 210, '316 不锈钢内胆，一杯热水陪你一整节早八。', 3, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
-INSERT INTO `learning_shop_product` VALUES (4, 3, '定制帆布托特包', NULL, 800, 60, 45, '加厚帆布，装得下教材和电脑，也装得下周末。', 4, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
-INSERT INTO `learning_shop_product` VALUES (5, 2, '中性笔书写礼盒', NULL, 600, 100, 320, '0.5mm 顺滑速干，四色套装，考前刷题不断墨。', 5, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
-INSERT INTO `learning_shop_product` VALUES (6, 2, '皮面笔记本套装', NULL, 980, 50, 180, 'A5 皮面本 + 书签，记录课程重点与灵感。', 6, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
-INSERT INTO `learning_shop_product` VALUES (7, 4, '经典书单盲盒', NULL, 1500, 30, 60, '从平台推荐书单里随机发一本，拆开才知道的惊喜。', 7, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
-INSERT INTO `learning_shop_product` VALUES (8, 1, '蓝牙迷你音箱', NULL, 3000, 10, 25, '掌心大小，宿舍听歌与网课外放都合适。', 8, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
-INSERT INTO `learning_shop_product` VALUES (9, 3, '桌面收纳盒', NULL, 700, 80, 96, '分层收纳数据线与文具，桌面瞬间清爽。', 9, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
-INSERT INTO `learning_shop_product` VALUES (10, 1, '电子阅读器保护套', NULL, 1800, 25, 33, '磁吸休眠，轻薄防摔，通勤路上安心看。', 10, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
-INSERT INTO `learning_shop_product` VALUES (11, 4, '精品咖啡兑换券', NULL, 1000, 200, 260, '校内合作咖啡店中杯任选，提神不将就。', 11, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
-INSERT INTO `learning_shop_product` VALUES (12, 2, '平台限定贴纸包', NULL, 5, 498, 1001, '课程梗贴纸 6 枚装，积分即可带走。', 12, '0', '0', 'admin', '2026-11-18 10:49:22', '', '2026-11-18 14:29:12', NULL);
-INSERT INTO `learning_shop_product` VALUES (13, 1, '测试商品A改', '', 120, 8, 0, NULL, 99, '0', '2', 'admin', '2026-11-18 14:25:24', 'admin', '2026-11-18 14:25:44', '自动化测试-已修改');
+INSERT INTO `learning_shop_product` VALUES (1, 1, 'POINTS', '无线蓝牙耳机', 'http://43.142.9.214/oss-preview/upload/2026/11/18/OIP_20261118113941A002.jpg', 2600, NULL, 20, 128, '轻量化半入耳设计，续航 20 小时，学习通勤两不误。', 1, '0', '0', 'admin', '2026-11-18 10:49:22', 'admin', '2026-11-18 11:39:44', '');
+INSERT INTO `learning_shop_product` VALUES (2, 1, 'POINTS', '桌面学习台灯', NULL, 2200, NULL, 15, 86, '三档色温，无频闪，深夜自习的护眼搭档。', 2, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
+INSERT INTO `learning_shop_product` VALUES (3, 3, 'POINTS', '保温随行杯', NULL, 1200, NULL, 40, 210, '316 不锈钢内胆，一杯热水陪你一整节早八。', 3, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
+INSERT INTO `learning_shop_product` VALUES (4, 3, 'POINTS', '定制帆布托特包', NULL, 800, NULL, 60, 45, '加厚帆布，装得下教材和电脑，也装得下周末。', 4, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
+INSERT INTO `learning_shop_product` VALUES (5, 2, 'POINTS', '中性笔书写礼盒', NULL, 600, NULL, 100, 320, '0.5mm 顺滑速干，四色套装，考前刷题不断墨。', 5, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
+INSERT INTO `learning_shop_product` VALUES (6, 2, 'POINTS', '皮面笔记本套装', NULL, 980, NULL, 50, 180, 'A5 皮面本 + 书签，记录课程重点与灵感。', 6, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
+INSERT INTO `learning_shop_product` VALUES (7, 4, 'POINTS', '经典书单盲盒', NULL, 1500, NULL, 30, 60, '从平台推荐书单里随机发一本，拆开才知道的惊喜。', 7, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
+INSERT INTO `learning_shop_product` VALUES (8, 1, 'POINTS', '蓝牙迷你音箱', NULL, 3000, NULL, 10, 25, '掌心大小，宿舍听歌与网课外放都合适。', 8, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
+INSERT INTO `learning_shop_product` VALUES (9, 3, 'POINTS', '桌面收纳盒', NULL, 700, NULL, 80, 96, '分层收纳数据线与文具，桌面瞬间清爽。', 9, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
+INSERT INTO `learning_shop_product` VALUES (10, 1, 'POINTS', '电子阅读器保护套', NULL, 1800, NULL, 25, 33, '磁吸休眠，轻薄防摔，通勤路上安心看。', 10, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
+INSERT INTO `learning_shop_product` VALUES (11, 4, 'POINTS', '精品咖啡兑换券', NULL, 1000, NULL, 200, 260, '校内合作咖啡店中杯任选，提神不将就。', 11, '0', '0', 'admin', '2026-11-18 10:49:22', '', NULL, NULL);
+INSERT INTO `learning_shop_product` VALUES (12, 2, 'POINTS', '平台限定贴纸包', NULL, 5, NULL, 498, 1001, '课程梗贴纸 6 枚装，积分即可带走。', 12, '0', '0', 'admin', '2026-11-18 10:49:22', '', '2026-11-18 14:29:12', NULL);
+INSERT INTO `learning_shop_product` VALUES (13, 1, 'POINTS', '测试商品A改', '', 120, NULL, 8, 0, NULL, 99, '0', '2', 'admin', '2026-11-18 14:25:24', 'admin', '2026-11-18 14:25:44', '自动化测试-已修改');
 
 -- ----------------------------
 -- Table structure for learning_short_video
@@ -2078,7 +2283,7 @@ CREATE TABLE `learning_short_video`  (
   INDEX `idx_video_status`(`status` ASC, `del_flag` ASC) USING BTREE,
   CONSTRAINT `chk_video_favorite_count` CHECK (`favorite_count` >= 0),
   CONSTRAINT `chk_video_like_count` CHECK (`like_count` >= 0)
-) ENGINE = InnoDB AUTO_INCREMENT = 219 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台短视频表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 219 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '学习平台短视频表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_short_video
@@ -2123,7 +2328,7 @@ CREATE TABLE `learning_study_record`  (
   PRIMARY KEY (`record_id`) USING BTREE,
   UNIQUE INDEX `uk_study_user_date`(`user_id` ASC, `study_date` ASC) USING BTREE,
   INDEX `idx_study_date`(`study_date` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 17213 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '学习时长按天汇总' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 17309 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '学习时长按天汇总' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_study_record
@@ -2145,6 +2350,9 @@ INSERT INTO `learning_study_record` VALUES (10887, 111, '2026-11-19', 23819, '20
 INSERT INTO `learning_study_record` VALUES (15644, 111, '2026-11-20', 7325, '2026-11-20 00:07:20', '2026-11-20 11:15:53', 0, 0);
 INSERT INTO `learning_study_record` VALUES (17109, 111, '2026-11-23', 461, '2026-11-23 09:29:58', '2026-11-23 14:48:43', 0, 0);
 INSERT INTO `learning_study_record` VALUES (17193, 112, '2026-11-23', 147, '2026-11-23 11:28:12', '2026-11-23 15:59:36', 0, 121);
+INSERT INTO `learning_study_record` VALUES (17213, 112, '2026-11-25', 557, '2026-11-25 15:01:43', '2026-11-25 17:57:46', 0, 557);
+INSERT INTO `learning_study_record` VALUES (17247, 112, '2026-11-26', 1142, '2026-11-26 09:11:17', '2026-11-26 14:17:29', 0, 871);
+INSERT INTO `learning_study_record` VALUES (17308, 112, '2026-12-09', 20, '2026-12-09 14:54:40', '2026-12-09 14:54:40', 0, 20);
 
 -- ----------------------------
 -- Table structure for learning_topic
@@ -2162,12 +2370,12 @@ CREATE TABLE `learning_topic`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`topic_id`) USING BTREE,
   INDEX `idx_topic_name`(`topic_name` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '话题表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '话题表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_topic
 -- ----------------------------
-INSERT INTO `learning_topic` VALUES (1, 'Android', 'Android 开发相关', '0', '0', 'admin', '2026-11-02 15:48:25', '', NULL);
+INSERT INTO `learning_topic` VALUES (1, 'Android', 'Android 开发相关', '0', '0', 'admin', '2026-11-02 15:48:25', 'admin', '2026-12-04 11:41:47');
 INSERT INTO `learning_topic` VALUES (2, 'Kotlin', 'Kotlin 语言与协程', '0', '0', 'admin', '2026-11-02 15:48:25', '', NULL);
 INSERT INTO `learning_topic` VALUES (3, 'Compose', 'Jetpack Compose', '0', '0', 'admin', '2026-11-02 15:48:25', '', NULL);
 INSERT INTO `learning_topic` VALUES (4, 'Java', 'Java 基础与进阶', '0', '0', 'admin', '2026-11-02 15:48:25', '', NULL);
@@ -2179,6 +2387,55 @@ INSERT INTO `learning_topic` VALUES (9, '后台测试话题', '重建', '0', '2'
 INSERT INTO `learning_topic` VALUES (10, 'Jenkens', '自动化部署相关', '0', '2', 'admin', '2026-11-11 14:23:44', 'admin', '2026-11-11 14:24:02');
 
 -- ----------------------------
+-- Table structure for learning_user_account
+-- ----------------------------
+DROP TABLE IF EXISTS `learning_user_account`;
+CREATE TABLE `learning_user_account`  (
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `balance` decimal(12, 2) NOT NULL DEFAULT 0.00 COMMENT '可提现/收益余额（本轮只记账）',
+  `total_income` decimal(12, 2) NOT NULL DEFAULT 0.00 COMMENT '累计收入',
+  `create_time` datetime NULL DEFAULT NULL,
+  `update_time` datetime NULL DEFAULT NULL,
+  PRIMARY KEY (`user_id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户收益账户' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of learning_user_account
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for learning_user_flow
+-- ----------------------------
+DROP TABLE IF EXISTS `learning_user_flow`;
+CREATE TABLE `learning_user_flow`  (
+  `flow_id` bigint NOT NULL AUTO_INCREMENT,
+  `flow_no` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '流水号',
+  `user_id` bigint NOT NULL COMMENT '流水所属用户',
+  `order_id` bigint NULL DEFAULT NULL COMMENT '关联订单',
+  `biz_type` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'COURSE_PURCHASE/COURSE_INCOME',
+  `direction` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'OUT/IN',
+  `amount` decimal(10, 2) NOT NULL DEFAULT 0.00 COMMENT '金额',
+  `balance_before` decimal(12, 2) NULL DEFAULT NULL COMMENT '余额前（卖家收入）',
+  `balance_after` decimal(12, 2) NULL DEFAULT NULL COMMENT '余额后（卖家收入）',
+  `course_id` bigint NULL DEFAULT NULL,
+  `course_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
+  `counterparty_user_id` bigint NULL DEFAULT NULL COMMENT '对方用户',
+  `payment_method` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'MOCK/OFFLINE',
+  `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'SUCCESS',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
+  `create_time` datetime NULL DEFAULT NULL,
+  PRIMARY KEY (`flow_id`) USING BTREE,
+  UNIQUE INDEX `uk_flow_no`(`flow_no` ASC) USING BTREE,
+  UNIQUE INDEX `uk_flow_order_user_type`(`order_id` ASC, `user_id` ASC, `biz_type` ASC) USING BTREE,
+  INDEX `idx_flow_user`(`user_id` ASC, `flow_id` ASC) USING BTREE,
+  INDEX `idx_flow_course`(`course_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户资金流水' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of learning_user_flow
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for learning_user_profile
 -- ----------------------------
 DROP TABLE IF EXISTS `learning_user_profile`;
@@ -2188,11 +2445,12 @@ CREATE TABLE `learning_user_profile`  (
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`user_id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户扩展资料（个人简介）' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户扩展资料（个人简介）' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_user_profile
 -- ----------------------------
+INSERT INTO `learning_user_profile` VALUES (1, '学习平台官方账号', '2026-12-03 14:15:22', '2026-12-03 14:15:22');
 INSERT INTO `learning_user_profile` VALUES (111, NULL, '2026-10-21 10:29:31', '2026-10-30 15:37:55');
 INSERT INTO `learning_user_profile` VALUES (112, 'the first user', '2026-10-29 11:41:50', '2026-11-19 11:39:05');
 INSERT INTO `learning_user_profile` VALUES (115, 'Ly', '2026-10-29 00:41:30', '2026-11-11 17:55:46');
@@ -2217,7 +2475,7 @@ CREATE TABLE `learning_watch_history`  (
   PRIMARY KEY (`history_id`) USING BTREE,
   UNIQUE INDEX `uk_history_user_target`(`user_id` ASC, `target_type` ASC, `target_id` ASC) USING BTREE,
   INDEX `idx_history_user_time`(`user_id` ASC, `last_view_time` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 35690 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '观看历史（短视频/课程/文章）' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 35845 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '观看历史（短视频/课程/文章）' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of learning_watch_history
@@ -2234,42 +2492,42 @@ INSERT INTO `learning_watch_history` VALUES (893, 111, 'shortVideo', 203, NULL, 
 INSERT INTO `learning_watch_history` VALUES (1246, 115, 'shortVideo', 202, NULL, 47, 52, '2026-11-11 17:36:09', '2026-11-05 16:15:16');
 INSERT INTO `learning_watch_history` VALUES (1247, 115, 'course', 205, NULL, NULL, NULL, '2026-11-05 16:15:44', '2026-11-05 16:15:44');
 INSERT INTO `learning_watch_history` VALUES (1268, 115, 'post', 223, NULL, NULL, NULL, '2026-11-11 16:06:37', '2026-11-05 17:20:55');
-INSERT INTO `learning_watch_history` VALUES (1961, 112, 'course', 204, NULL, NULL, NULL, '2026-11-13 14:10:04', '2026-11-06 14:56:14');
+INSERT INTO `learning_watch_history` VALUES (1961, 112, 'course', 204, NULL, NULL, NULL, '2026-12-09 14:57:41', '2026-11-06 14:56:14');
 INSERT INTO `learning_watch_history` VALUES (1962, 112, 'post', 101, NULL, NULL, NULL, '2026-11-06 15:20:31', '2026-11-06 14:56:27');
-INSERT INTO `learning_watch_history` VALUES (1965, 112, 'course', 202, NULL, NULL, NULL, '2026-11-23 15:36:25', '2026-11-06 15:06:51');
-INSERT INTO `learning_watch_history` VALUES (1967, 112, 'course', 203, NULL, NULL, NULL, '2026-11-23 15:37:16', '2026-11-06 15:12:31');
-INSERT INTO `learning_watch_history` VALUES (1969, 112, 'course', 205, NULL, NULL, NULL, '2026-11-23 15:36:42', '2026-11-06 15:12:54');
-INSERT INTO `learning_watch_history` VALUES (1970, 112, 'shortVideo', 203, NULL, NULL, 52, '2026-11-18 16:16:15', '2026-11-06 15:19:03');
-INSERT INTO `learning_watch_history` VALUES (1972, 112, 'post', 201, NULL, NULL, NULL, '2026-11-06 15:19:36', '2026-11-06 15:19:36');
+INSERT INTO `learning_watch_history` VALUES (1965, 112, 'course', 202, NULL, NULL, NULL, '2026-12-09 14:47:52', '2026-11-06 15:06:51');
+INSERT INTO `learning_watch_history` VALUES (1967, 112, 'course', 203, NULL, NULL, NULL, '2026-12-09 14:57:56', '2026-11-06 15:12:31');
+INSERT INTO `learning_watch_history` VALUES (1969, 112, 'course', 205, NULL, NULL, NULL, '2026-12-09 14:50:35', '2026-11-06 15:12:54');
+INSERT INTO `learning_watch_history` VALUES (1970, 112, 'shortVideo', 203, NULL, NULL, 52, '2026-11-26 09:26:17', '2026-11-06 15:19:03');
+INSERT INTO `learning_watch_history` VALUES (1972, 112, 'post', 201, NULL, NULL, NULL, '2026-11-26 14:17:10', '2026-11-06 15:19:36');
 INSERT INTO `learning_watch_history` VALUES (1976, 112, 'post', 211, NULL, NULL, NULL, '2026-11-18 16:04:17', '2026-11-06 15:30:01');
-INSERT INTO `learning_watch_history` VALUES (1982, 112, 'shortVideo', 202, NULL, NULL, 52, '2026-11-18 16:15:24', '2026-11-06 15:39:54');
-INSERT INTO `learning_watch_history` VALUES (1983, 112, 'shortVideo', 201, NULL, NULL, 52, '2026-11-18 15:00:25', '2026-11-06 15:40:10');
-INSERT INTO `learning_watch_history` VALUES (1984, 112, 'post', 223, NULL, NULL, NULL, '2026-11-18 17:50:07', '2026-11-06 15:40:59');
+INSERT INTO `learning_watch_history` VALUES (1982, 112, 'shortVideo', 202, NULL, NULL, 52, '2026-11-26 09:26:16', '2026-11-06 15:39:54');
+INSERT INTO `learning_watch_history` VALUES (1983, 112, 'shortVideo', 201, NULL, NULL, 52, '2026-11-26 09:25:54', '2026-11-06 15:40:10');
+INSERT INTO `learning_watch_history` VALUES (1984, 112, 'post', 223, NULL, NULL, NULL, '2026-12-09 14:54:20', '2026-11-06 15:40:59');
 INSERT INTO `learning_watch_history` VALUES (1985, 112, 'post', 214, NULL, NULL, NULL, '2026-11-19 09:49:35', '2026-11-06 15:41:20');
 INSERT INTO `learning_watch_history` VALUES (1989, 115, 'post', 205, NULL, NULL, NULL, '2026-11-11 16:06:46', '2026-11-06 15:58:52');
 INSERT INTO `learning_watch_history` VALUES (1995, 112, 'post', 204, NULL, NULL, NULL, '2026-11-18 14:40:11', '2026-11-06 16:11:40');
 INSERT INTO `learning_watch_history` VALUES (1998, 112, 'post', 203, NULL, NULL, NULL, '2026-11-23 15:25:58', '2026-11-06 16:17:41');
-INSERT INTO `learning_watch_history` VALUES (2001, 112, 'post', 205, NULL, NULL, NULL, '2026-11-18 17:46:53', '2026-11-06 16:20:12');
+INSERT INTO `learning_watch_history` VALUES (2001, 112, 'post', 205, NULL, NULL, NULL, '2026-11-26 14:16:48', '2026-11-06 16:20:12');
 INSERT INTO `learning_watch_history` VALUES (2050, 115, 'post', 211, NULL, NULL, NULL, '2026-11-06 22:32:41', '2026-11-06 22:32:41');
-INSERT INTO `learning_watch_history` VALUES (2059, 112, 'course', 201, NULL, NULL, NULL, '2026-11-23 15:33:02', '2026-11-09 09:08:33');
+INSERT INTO `learning_watch_history` VALUES (2059, 112, 'course', 201, NULL, NULL, NULL, '2026-12-09 14:44:31', '2026-11-09 09:08:33');
 INSERT INTO `learning_watch_history` VALUES (2077, 115, 'course', 204, NULL, NULL, NULL, '2026-11-09 11:06:24', '2026-11-09 11:06:24');
 INSERT INTO `learning_watch_history` VALUES (2080, 111, 'shortVideo', 202, NULL, 1, 52, '2026-11-23 09:46:34', '2026-11-10 15:55:33');
 INSERT INTO `learning_watch_history` VALUES (2081, 111, 'post', 223, NULL, NULL, NULL, '2026-11-23 15:49:05', '2026-11-10 16:01:57');
 INSERT INTO `learning_watch_history` VALUES (2096, 115, 'course', 203, NULL, NULL, NULL, '2026-11-11 14:48:17', '2026-11-11 14:48:17');
 INSERT INTO `learning_watch_history` VALUES (2099, 115, 'post', 214, NULL, NULL, NULL, '2026-11-11 16:06:31', '2026-11-11 16:06:31');
-INSERT INTO `learning_watch_history` VALUES (2479, 112, 'shortVideo', 210, NULL, NULL, 5, '2026-11-19 14:48:25', '2026-11-13 14:09:35');
-INSERT INTO `learning_watch_history` VALUES (2480, 112, 'shortVideo', 209, NULL, NULL, 4, '2026-11-19 14:48:26', '2026-11-13 14:09:36');
-INSERT INTO `learning_watch_history` VALUES (2481, 112, 'shortVideo', 208, NULL, NULL, 6, '2026-11-19 14:48:27', '2026-11-13 14:09:37');
-INSERT INTO `learning_watch_history` VALUES (2482, 112, 'shortVideo', 207, NULL, NULL, 5, '2026-11-18 16:16:12', '2026-11-13 14:09:38');
-INSERT INTO `learning_watch_history` VALUES (2483, 112, 'shortVideo', 206, NULL, NULL, 4, '2026-11-18 16:16:13', '2026-11-13 14:09:38');
-INSERT INTO `learning_watch_history` VALUES (2484, 112, 'shortVideo', 205, NULL, NULL, 6, '2026-11-18 16:16:13', '2026-11-13 14:09:39');
-INSERT INTO `learning_watch_history` VALUES (2485, 112, 'shortVideo', 204, NULL, NULL, 5, '2026-11-18 16:16:28', '2026-11-13 14:09:39');
-INSERT INTO `learning_watch_history` VALUES (2509, 112, 'shortVideo', 211, NULL, NULL, 6, '2026-11-19 14:48:24', '2026-11-13 14:10:22');
-INSERT INTO `learning_watch_history` VALUES (2510, 112, 'shortVideo', 218, NULL, NULL, 4, '2026-11-24 15:21:17', '2026-11-13 14:14:55');
-INSERT INTO `learning_watch_history` VALUES (2511, 112, 'shortVideo', 217, NULL, NULL, 6, '2026-11-19 14:48:19', '2026-11-13 14:15:03');
-INSERT INTO `learning_watch_history` VALUES (2512, 112, 'shortVideo', 216, NULL, NULL, 5, '2026-11-19 14:48:19', '2026-11-13 14:15:04');
-INSERT INTO `learning_watch_history` VALUES (2517, 112, 'shortVideo', 215, NULL, NULL, 4, '2026-11-19 14:48:20', '2026-11-13 14:15:10');
-INSERT INTO `learning_watch_history` VALUES (2518, 112, 'shortVideo', 214, NULL, NULL, 6, '2026-11-19 14:48:21', '2026-11-13 14:23:28');
+INSERT INTO `learning_watch_history` VALUES (2479, 112, 'shortVideo', 210, NULL, NULL, 5, '2026-12-08 17:01:28', '2026-11-13 14:09:35');
+INSERT INTO `learning_watch_history` VALUES (2480, 112, 'shortVideo', 209, NULL, NULL, 4, '2026-12-08 17:01:28', '2026-11-13 14:09:36');
+INSERT INTO `learning_watch_history` VALUES (2481, 112, 'shortVideo', 208, NULL, NULL, 6, '2026-11-30 17:35:03', '2026-11-13 14:09:37');
+INSERT INTO `learning_watch_history` VALUES (2482, 112, 'shortVideo', 207, NULL, NULL, 5, '2026-11-30 17:35:03', '2026-11-13 14:09:38');
+INSERT INTO `learning_watch_history` VALUES (2483, 112, 'shortVideo', 206, NULL, NULL, 4, '2026-11-26 09:26:20', '2026-11-13 14:09:38');
+INSERT INTO `learning_watch_history` VALUES (2484, 112, 'shortVideo', 205, NULL, NULL, 6, '2026-11-26 09:26:19', '2026-11-13 14:09:39');
+INSERT INTO `learning_watch_history` VALUES (2485, 112, 'shortVideo', 204, NULL, NULL, 5, '2026-11-26 09:26:19', '2026-11-13 14:09:39');
+INSERT INTO `learning_watch_history` VALUES (2509, 112, 'shortVideo', 211, NULL, NULL, 6, '2026-12-08 17:01:27', '2026-11-13 14:10:22');
+INSERT INTO `learning_watch_history` VALUES (2510, 112, 'shortVideo', 218, NULL, NULL, 4, '2026-12-09 14:53:20', '2026-11-13 14:14:55');
+INSERT INTO `learning_watch_history` VALUES (2511, 112, 'shortVideo', 217, NULL, NULL, 6, '2026-12-09 14:53:21', '2026-11-13 14:15:03');
+INSERT INTO `learning_watch_history` VALUES (2512, 112, 'shortVideo', 216, NULL, NULL, 5, '2026-12-08 16:57:48', '2026-11-13 14:15:04');
+INSERT INTO `learning_watch_history` VALUES (2517, 112, 'shortVideo', 215, NULL, NULL, 4, '2026-12-08 16:57:49', '2026-11-13 14:15:10');
+INSERT INTO `learning_watch_history` VALUES (2518, 112, 'shortVideo', 214, NULL, NULL, 6, '2026-12-08 16:57:52', '2026-11-13 14:23:28');
 INSERT INTO `learning_watch_history` VALUES (2521, 111, 'shortVideo', 218, NULL, 0, 4, '2026-11-23 14:38:18', '2026-11-17 09:12:25');
 INSERT INTO `learning_watch_history` VALUES (2526, 111, 'shortVideo', 215, NULL, NULL, 4, '2026-11-23 14:32:04', '2026-11-17 09:12:43');
 INSERT INTO `learning_watch_history` VALUES (2527, 111, 'shortVideo', 212, NULL, 3, 4, '2026-11-19 10:22:15', '2026-11-17 09:12:46');
@@ -2304,8 +2562,8 @@ INSERT INTO `learning_watch_history` VALUES (2653, 126, 'shortVideo', 202, NULL,
 INSERT INTO `learning_watch_history` VALUES (2660, 111, 'post', 214, NULL, NULL, NULL, '2026-11-17 16:12:57', '2026-11-17 16:12:57');
 INSERT INTO `learning_watch_history` VALUES (2678, 126, 'shortVideo', 201, NULL, NULL, 52, '2026-11-18 11:14:52', '2026-11-17 16:16:23');
 INSERT INTO `learning_watch_history` VALUES (2722, 126, 'course', 204, NULL, NULL, NULL, '2026-11-18 11:43:55', '2026-11-18 11:10:32');
-INSERT INTO `learning_watch_history` VALUES (2750, 112, 'shortVideo', 213, NULL, NULL, 5, '2026-11-19 14:48:23', '2026-11-18 11:18:09');
-INSERT INTO `learning_watch_history` VALUES (2751, 112, 'shortVideo', 212, NULL, NULL, 4, '2026-11-19 14:48:24', '2026-11-18 11:18:10');
+INSERT INTO `learning_watch_history` VALUES (2750, 112, 'shortVideo', 213, NULL, NULL, 5, '2026-12-08 16:58:11', '2026-11-18 11:18:09');
+INSERT INTO `learning_watch_history` VALUES (2751, 112, 'shortVideo', 212, NULL, NULL, 4, '2026-12-08 17:01:28', '2026-11-18 11:18:10');
 INSERT INTO `learning_watch_history` VALUES (2763, 126, 'course', 202, NULL, NULL, NULL, '2026-11-18 11:43:16', '2026-11-18 11:43:16');
 INSERT INTO `learning_watch_history` VALUES (2766, 126, 'post', 223, NULL, NULL, NULL, '2026-11-19 11:19:42', '2026-11-18 11:47:13');
 INSERT INTO `learning_watch_history` VALUES (2847, 115, 'shortVideo', 216, NULL, 2, 5, '2026-11-18 15:16:58', '2026-11-18 14:50:31');
@@ -2332,9 +2590,42 @@ INSERT INTO `learning_watch_history` VALUES (35441, 111, 'post', 236, NULL, NULL
 INSERT INTO `learning_watch_history` VALUES (35647, 111, 'course', 204, NULL, NULL, NULL, '2026-11-23 14:27:06', '2026-11-23 14:13:28');
 INSERT INTO `learning_watch_history` VALUES (35659, 111, 'post', 201, NULL, NULL, NULL, '2026-11-23 14:32:52', '2026-11-23 14:32:52');
 INSERT INTO `learning_watch_history` VALUES (35665, 111, 'post', 232, NULL, NULL, NULL, '2026-11-23 14:43:41', '2026-11-23 14:43:41');
-INSERT INTO `learning_watch_history` VALUES (35672, 112, 'post', 236, NULL, NULL, NULL, '2026-11-23 15:25:48', '2026-11-23 15:25:48');
+INSERT INTO `learning_watch_history` VALUES (35672, 112, 'post', 236, NULL, NULL, NULL, '2026-11-26 10:47:30', '2026-11-23 15:25:48');
 INSERT INTO `learning_watch_history` VALUES (35681, 112, 'post', 233, NULL, NULL, NULL, '2026-11-23 15:58:44', '2026-11-23 15:38:09');
 INSERT INTO `learning_watch_history` VALUES (35688, 111, 'post', 235, NULL, NULL, NULL, '2026-11-23 17:32:44', '2026-11-23 17:32:44');
+INSERT INTO `learning_watch_history` VALUES (35698, 112, 'post', 232, NULL, NULL, NULL, '2026-11-25 15:01:34', '2026-11-25 15:01:34');
+INSERT INTO `learning_watch_history` VALUES (35708, 112, 'post', 235, NULL, NULL, NULL, '2026-11-25 17:57:39', '2026-11-25 15:55:37');
+INSERT INTO `learning_watch_history` VALUES (35828, 112, 'course', 9993, NULL, NULL, NULL, '2026-12-09 14:49:25', '2026-12-09 14:44:46');
+INSERT INTO `learning_watch_history` VALUES (35831, 112, 'course', 9994, NULL, NULL, NULL, '2026-12-09 14:51:19', '2026-12-09 14:45:57');
+
+-- ----------------------------
+-- Table structure for sys_agent_config
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_agent_config`;
+CREATE TABLE `sys_agent_config`  (
+  `agent_id` bigint NOT NULL AUTO_INCREMENT COMMENT '智能体ID',
+  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '智能体名称',
+  `agent_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '智能体标识',
+  `model_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '模型名称',
+  `base_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '模型基础URL',
+  `api_key` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'API Key，仅后端使用',
+  `context_window` int NULL DEFAULT 32768 COMMENT '上下文长度（tokens）',
+  `max_tokens` int NULL DEFAULT 1200 COMMENT '单次回复最大tokens',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '0' COMMENT '状态（0正常 1停用）',
+  `is_default` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '0' COMMENT '是否默认（1是 0否）',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '创建者',
+  `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT '' COMMENT '更新者',
+  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+  PRIMARY KEY (`agent_id`) USING BTREE,
+  UNIQUE INDEX `uk_agent_code`(`agent_code` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '智能体基础配置表' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of sys_agent_config
+-- ----------------------------
+INSERT INTO `sys_agent_config` VALUES (1, '默认智能体', 'default', 'deepseek-flash', 'https://api.deepseek.com/v1', 'sk-4353ba827b6f42b28dde076f71c7f403', 32768, 1200, '0', '1', '系统默认对话模型', 'admin', '2026-12-04 16:51:14', '', '2026-12-04 17:05:03');
 
 -- ----------------------------
 -- Table structure for sys_config
@@ -2352,7 +2643,7 @@ CREATE TABLE `sys_config`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`config_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 102 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '参数配置表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 102 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '参数配置表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_config
@@ -2364,7 +2655,7 @@ INSERT INTO `sys_config` VALUES (4, '账号自助-是否开启用户注册功能
 INSERT INTO `sys_config` VALUES (5, '用户管理-密码字符范围', 'sys.account.chrtype', '0', 'Y', 'admin', '2026-10-13 09:00:52', '', NULL, '默认任意字符范围，0任意（密码可以输入任意字符），1数字（密码只能为0-9数字），2英文字母（密码只能为a-z和A-Z字母），3字母和数字（密码必须包含字母，数字）,4字母数字和特殊字符（目前支持的特殊字符包括：~!@#$%^&*()-=_+）');
 INSERT INTO `sys_config` VALUES (6, '用户管理-初始密码修改策略', 'sys.account.initPasswordModify', '1', 'Y', 'admin', '2026-10-13 09:00:52', '', NULL, '0：初始密码修改策略关闭，没有任何提示，1：提醒用户，如果未修改初始密码，则在登录时就会提醒修改密码对话框');
 INSERT INTO `sys_config` VALUES (7, '用户管理-账号密码更新周期', 'sys.account.passwordValidateDays', '0', 'Y', 'admin', '2026-10-13 09:00:52', '', NULL, '密码更新周期（填写数字，数据初始化值为0不限制，若修改必须为大于0小于365的正整数），如果超过这个周期登录系统时，则在登录时就会提醒修改密码对话框');
-INSERT INTO `sys_config` VALUES (8, '主框架页-菜单导航显示风格', 'sys.index.menuStyle', 'default', 'Y', 'admin', '2026-10-13 09:00:52', '', NULL, '菜单导航显示风格（default为左侧导航菜单，topnav为顶部导航菜单）');
+INSERT INTO `sys_config` VALUES (8, '主框架页-菜单导航显示风格', 'sys.index.menuStyle', 'topnav', 'Y', 'admin', '2026-10-13 09:00:52', '', NULL, '菜单导航显示风格（default为左侧导航菜单，topnav为顶部导航菜单）');
 INSERT INTO `sys_config` VALUES (9, '主框架页-是否开启页脚', 'sys.index.footer', 'true', 'Y', 'admin', '2026-10-13 09:00:52', '', NULL, '是否开启底部页脚显示（true显示，false隐藏）');
 INSERT INTO `sys_config` VALUES (10, '主框架页-是否开启页签', 'sys.index.tagsView', 'true', 'Y', 'admin', '2026-10-13 09:00:52', '', NULL, '是否开启菜单多页签显示（true显示，false隐藏）');
 INSERT INTO `sys_config` VALUES (11, '用户登录-黑名单列表', 'sys.login.blackIPList', '', 'Y', 'admin', '2026-10-13 09:00:52', '', NULL, '设置登录IP黑名单限制，多个匹配项以;分隔，支持匹配（*通配、网段）');
@@ -2390,7 +2681,7 @@ CREATE TABLE `sys_dept`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`dept_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '部门表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '部门表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_dept
@@ -2426,7 +2717,7 @@ CREATE TABLE `sys_dict_data`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`dict_code`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 114 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '字典数据表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 114 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '字典数据表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_dict_data
@@ -2491,7 +2782,7 @@ CREATE TABLE `sys_dict_type`  (
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`dict_id`) USING BTREE,
   UNIQUE INDEX `dict_type`(`dict_type` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 105 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '字典类型表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 105 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '字典类型表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_dict_type
@@ -2531,7 +2822,7 @@ CREATE TABLE `sys_job`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '备注信息',
   PRIMARY KEY (`job_id`, `job_name`, `job_group`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 100 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '定时任务调度表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 100 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '定时任务调度表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_job
@@ -2556,7 +2847,7 @@ CREATE TABLE `sys_job_log`  (
   `end_time` datetime NULL DEFAULT NULL COMMENT '执行结束时间',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   PRIMARY KEY (`job_log_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '定时任务调度日志表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '定时任务调度日志表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_job_log
@@ -2579,7 +2870,7 @@ CREATE TABLE `sys_logininfor`  (
   PRIMARY KEY (`info_id`) USING BTREE,
   INDEX `idx_sys_logininfor_s`(`status` ASC) USING BTREE,
   INDEX `idx_sys_logininfor_lt`(`login_time` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 965 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '系统访问记录' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 1125 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '系统访问记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_logininfor
@@ -3449,6 +3740,166 @@ INSERT INTO `sys_logininfor` VALUES (961, '13900000001', '127.0.0.1', '内网IP'
 INSERT INTO `sys_logininfor` VALUES (962, '13900000001', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-11-24 11:21:28');
 INSERT INTO `sys_logininfor` VALUES (963, '13900000001', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-11-24 11:22:11');
 INSERT INTO `sys_logininfor` VALUES (964, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-11-24 14:12:48');
+INSERT INTO `sys_logininfor` VALUES (965, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-11-24 15:58:31');
+INSERT INTO `sys_logininfor` VALUES (966, 'admin', '176.65.148.94', 'XX XX', 'Chrome 106', 'Windows10', '1', '验证码错误', '2026-11-25 01:53:46');
+INSERT INTO `sys_logininfor` VALUES (967, NULL, '162.251.92.145', 'XX XX', 'Hacker', 'Hacker', '1', '验证码错误', '2026-11-25 14:29:13');
+INSERT INTO `sys_logininfor` VALUES (968, '13900139001', '127.0.0.1', '内网IP', 'Okhttp 4.12.0', '', '0', '登录成功', '2026-11-26 14:18:59');
+INSERT INTO `sys_logininfor` VALUES (969, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-11-27 10:02:45');
+INSERT INTO `sys_logininfor` VALUES (970, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-11-27 10:03:58');
+INSERT INTO `sys_logininfor` VALUES (971, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-11-27 10:04:59');
+INSERT INTO `sys_logininfor` VALUES (972, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-11-27 10:06:02');
+INSERT INTO `sys_logininfor` VALUES (973, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-11-27 10:07:17');
+INSERT INTO `sys_logininfor` VALUES (974, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-11-27 10:09:58');
+INSERT INTO `sys_logininfor` VALUES (975, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-11-27 10:12:25');
+INSERT INTO `sys_logininfor` VALUES (976, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-11-27 10:15:34');
+INSERT INTO `sys_logininfor` VALUES (977, 'admin', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-11-27 10:20:54');
+INSERT INTO `sys_logininfor` VALUES (978, '13800001234', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '用户不存在/密码错误', '2026-11-27 16:46:17');
+INSERT INTO `sys_logininfor` VALUES (979, '13800001234', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '验证码错误', '2026-11-27 16:47:08');
+INSERT INTO `sys_logininfor` VALUES (980, 'admin', '172.18.0.1', '内网IP', 'Curl 7.81.0', '', '1', '验证码错误', '2026-11-27 16:47:26');
+INSERT INTO `sys_logininfor` VALUES (981, '13900000001', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '密码输入错误1次', '2026-11-27 16:47:57');
+INSERT INTO `sys_logininfor` VALUES (982, '13900000002', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '用户不存在/密码错误', '2026-11-27 16:47:57');
+INSERT INTO `sys_logininfor` VALUES (983, 'eduadmin', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '密码输入错误1次', '2026-11-27 16:47:57');
+INSERT INTO `sys_logininfor` VALUES (984, '13800001234', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '用户不存在/密码错误', '2026-11-27 16:47:58');
+INSERT INTO `sys_logininfor` VALUES (985, '13729316392', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '0', '注册成功', '2026-11-27 16:48:09');
+INSERT INTO `sys_logininfor` VALUES (986, '13729316392', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '0', '登录成功', '2026-11-27 16:48:11');
+INSERT INTO `sys_logininfor` VALUES (987, '13729316392', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '0', '登录成功', '2026-11-27 16:48:24');
+INSERT INTO `sys_logininfor` VALUES (988, '13729316392', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '0', '登录成功', '2026-11-27 16:49:34');
+INSERT INTO `sys_logininfor` VALUES (989, '13729316392', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '0', '登录成功', '2026-11-27 16:50:33');
+INSERT INTO `sys_logininfor` VALUES (990, '13729316392', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '0', '登录成功', '2026-11-27 16:50:49');
+INSERT INTO `sys_logininfor` VALUES (991, '13729316392', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '0', '登录成功', '2026-11-27 16:51:03');
+INSERT INTO `sys_logininfor` VALUES (992, 'admin', '58.16.41.98', 'XX XX', 'Edge 142', 'Windows >=10', '1', '验证码错误', '2026-11-30 17:15:05');
+INSERT INTO `sys_logininfor` VALUES (993, 'admin', '58.16.41.98', 'XX XX', 'Edge 142', 'Windows >=10', '0', '登录成功', '2026-11-30 17:15:08');
+INSERT INTO `sys_logininfor` VALUES (994, '13800138000', '127.0.0.1', '内网IP', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '用户不存在/密码错误', '2026-11-30 17:15:48');
+INSERT INTO `sys_logininfor` VALUES (995, '13900000001', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-11-30 17:16:07');
+INSERT INTO `sys_logininfor` VALUES (996, '13900000001', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-11-30 17:16:25');
+INSERT INTO `sys_logininfor` VALUES (997, '13900000001', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-11-30 17:16:33');
+INSERT INTO `sys_logininfor` VALUES (998, '13900000001', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-11-30 17:17:13');
+INSERT INTO `sys_logininfor` VALUES (999, '13900000001', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-11-30 17:17:39');
+INSERT INTO `sys_logininfor` VALUES (1000, '13800138000', '192.168.101.11', '内网IP', 'Okhttp 4.12.0', '', '1', '用户不存在/密码错误', '2026-11-30 17:24:23');
+INSERT INTO `sys_logininfor` VALUES (1001, '13900139001', '192.168.101.11', '内网IP', 'Okhttp 4.12.0', '', '0', '登录成功', '2026-11-30 17:25:19');
+INSERT INTO `sys_logininfor` VALUES (1002, '13900139001', '192.168.100.35', '内网IP', 'Okhttp 4.12.0', '', '0', '登录成功', '2026-11-30 17:28:19');
+INSERT INTO `sys_logininfor` VALUES (1003, '13800001234', '127.0.0.1', '内网IP', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '用户不存在/密码错误', '2026-11-30 17:29:13');
+INSERT INTO `sys_logininfor` VALUES (1004, 'eduadmin', '127.0.0.1', '内网IP', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '密码输入错误1次', '2026-11-30 17:29:47');
+INSERT INTO `sys_logininfor` VALUES (1005, '13800001234', '127.0.0.1', '内网IP', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '用户不存在/密码错误', '2026-11-30 17:29:48');
+INSERT INTO `sys_logininfor` VALUES (1006, 'eduadmin', '127.0.0.1', '内网IP', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '密码输入错误2次', '2026-11-30 17:29:51');
+INSERT INTO `sys_logininfor` VALUES (1007, '13800001234', '127.0.0.1', '内网IP', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '用户不存在/密码错误', '2026-11-30 17:29:52');
+INSERT INTO `sys_logininfor` VALUES (1008, '13800001234', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '用户不存在/密码错误', '2026-11-30 17:39:28');
+INSERT INTO `sys_logininfor` VALUES (1009, 'admin', '83.168.69.7', 'XX XX', 'Netscape 5.0', '', '1', '验证码错误', '2026-12-01 00:15:03');
+INSERT INTO `sys_logininfor` VALUES (1010, 'admin', '127.0.0.1', '内网IP', 'Edge 158.0.0.0', 'Windows >=10', '0', '登录成功', '2026-12-01 15:47:50');
+INSERT INTO `sys_logininfor` VALUES (1011, 'admin', '127.0.0.1', '内网IP', 'Edge 158.0.0.0', 'Windows >=10', '0', '登录成功', '2026-12-01 15:48:20');
+INSERT INTO `sys_logininfor` VALUES (1012, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-01 15:49:40');
+INSERT INTO `sys_logininfor` VALUES (1013, 'admin', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-02 10:14:28');
+INSERT INTO `sys_logininfor` VALUES (1014, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:22:59');
+INSERT INTO `sys_logininfor` VALUES (1015, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:23:13');
+INSERT INTO `sys_logininfor` VALUES (1016, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:23:19');
+INSERT INTO `sys_logininfor` VALUES (1017, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:23:25');
+INSERT INTO `sys_logininfor` VALUES (1018, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:23:32');
+INSERT INTO `sys_logininfor` VALUES (1019, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:23:44');
+INSERT INTO `sys_logininfor` VALUES (1020, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:23:50');
+INSERT INTO `sys_logininfor` VALUES (1021, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:24:52');
+INSERT INTO `sys_logininfor` VALUES (1022, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:24:54');
+INSERT INTO `sys_logininfor` VALUES (1023, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:25:11');
+INSERT INTO `sys_logininfor` VALUES (1024, 'admin', '127.0.0.1', '内网IP', 'Edge 158.0.0.0', 'Windows >=10', '0', '登录成功', '2026-12-02 10:25:28');
+INSERT INTO `sys_logininfor` VALUES (1025, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 10:30:55');
+INSERT INTO `sys_logininfor` VALUES (1026, 'admin', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-02 10:35:31');
+INSERT INTO `sys_logininfor` VALUES (1027, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 11:39:52');
+INSERT INTO `sys_logininfor` VALUES (1028, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 11:39:54');
+INSERT INTO `sys_logininfor` VALUES (1029, '13900139002', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 11:39:55');
+INSERT INTO `sys_logininfor` VALUES (1030, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 11:40:03');
+INSERT INTO `sys_logininfor` VALUES (1031, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 11:40:15');
+INSERT INTO `sys_logininfor` VALUES (1032, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 11:40:22');
+INSERT INTO `sys_logininfor` VALUES (1033, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 11:40:23');
+INSERT INTO `sys_logininfor` VALUES (1034, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 11:40:29');
+INSERT INTO `sys_logininfor` VALUES (1035, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:45:04');
+INSERT INTO `sys_logininfor` VALUES (1036, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:45:14');
+INSERT INTO `sys_logininfor` VALUES (1037, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:45:19');
+INSERT INTO `sys_logininfor` VALUES (1038, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:45:20');
+INSERT INTO `sys_logininfor` VALUES (1039, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:45:24');
+INSERT INTO `sys_logininfor` VALUES (1040, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:46:18');
+INSERT INTO `sys_logininfor` VALUES (1041, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:46:27');
+INSERT INTO `sys_logininfor` VALUES (1042, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:46:35');
+INSERT INTO `sys_logininfor` VALUES (1043, '13900139001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:46:41');
+INSERT INTO `sys_logininfor` VALUES (1044, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:46:45');
+INSERT INTO `sys_logininfor` VALUES (1045, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:48:00');
+INSERT INTO `sys_logininfor` VALUES (1046, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:48:12');
+INSERT INTO `sys_logininfor` VALUES (1047, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:48:13');
+INSERT INTO `sys_logininfor` VALUES (1048, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:49:25');
+INSERT INTO `sys_logininfor` VALUES (1049, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 15:50:57');
+INSERT INTO `sys_logininfor` VALUES (1050, 'admin', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-02 16:14:50');
+INSERT INTO `sys_logininfor` VALUES (1051, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:16:50');
+INSERT INTO `sys_logininfor` VALUES (1052, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:20:32');
+INSERT INTO `sys_logininfor` VALUES (1053, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:20:48');
+INSERT INTO `sys_logininfor` VALUES (1054, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:20:49');
+INSERT INTO `sys_logininfor` VALUES (1055, '13900000001', '58.16.41.98', 'XX XX', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:21:10');
+INSERT INTO `sys_logininfor` VALUES (1056, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:22:23');
+INSERT INTO `sys_logininfor` VALUES (1057, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:23:45');
+INSERT INTO `sys_logininfor` VALUES (1058, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:24:32');
+INSERT INTO `sys_logininfor` VALUES (1059, '13900000001', '58.16.41.98', 'XX XX', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:32:43');
+INSERT INTO `sys_logininfor` VALUES (1060, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:34:53');
+INSERT INTO `sys_logininfor` VALUES (1061, '13900000001', '58.16.41.98', 'XX XX', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:34:55');
+INSERT INTO `sys_logininfor` VALUES (1062, 'admin', '58.16.41.98', 'XX XX', 'Curl 8.23.0', '', '1', '验证码错误', '2026-12-02 16:37:50');
+INSERT INTO `sys_logininfor` VALUES (1063, '13911112222', '58.16.41.98', 'XX XX', 'Curl 8.23.0', '', '1', '密码输入错误1次', '2026-12-02 16:38:00');
+INSERT INTO `sys_logininfor` VALUES (1064, '13900000001', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-02 16:41:26');
+INSERT INTO `sys_logininfor` VALUES (1065, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:03:11');
+INSERT INTO `sys_logininfor` VALUES (1066, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:03:16');
+INSERT INTO `sys_logininfor` VALUES (1067, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:08:01');
+INSERT INTO `sys_logininfor` VALUES (1068, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:08:04');
+INSERT INTO `sys_logininfor` VALUES (1069, 'nacos', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '1', '用户不存在/密码错误', '2026-12-03 10:09:54');
+INSERT INTO `sys_logininfor` VALUES (1070, '13900000001', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '1', '密码输入错误1次', '2026-12-03 10:11:33');
+INSERT INTO `sys_logininfor` VALUES (1071, '13900000001', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-03 10:11:36');
+INSERT INTO `sys_logininfor` VALUES (1072, '13900000001', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '退出成功', '2026-12-03 10:13:01');
+INSERT INTO `sys_logininfor` VALUES (1073, 'admin', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-03 10:13:05');
+INSERT INTO `sys_logininfor` VALUES (1074, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:48:32');
+INSERT INTO `sys_logininfor` VALUES (1075, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:48:43');
+INSERT INTO `sys_logininfor` VALUES (1076, 'admin', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '退出成功', '2026-12-03 10:49:30');
+INSERT INTO `sys_logininfor` VALUES (1077, '13900007777', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-03 10:50:01');
+INSERT INTO `sys_logininfor` VALUES (1078, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:53:08');
+INSERT INTO `sys_logininfor` VALUES (1079, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:53:09');
+INSERT INTO `sys_logininfor` VALUES (1080, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:56:17');
+INSERT INTO `sys_logininfor` VALUES (1081, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:56:19');
+INSERT INTO `sys_logininfor` VALUES (1082, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 10:58:27');
+INSERT INTO `sys_logininfor` VALUES (1083, '13900007777', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '退出成功', '2026-12-03 10:59:08');
+INSERT INTO `sys_logininfor` VALUES (1084, 'admin', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-03 10:59:12');
+INSERT INTO `sys_logininfor` VALUES (1085, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 11:00:02');
+INSERT INTO `sys_logininfor` VALUES (1086, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 11:00:02');
+INSERT INTO `sys_logininfor` VALUES (1087, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 11:00:13');
+INSERT INTO `sys_logininfor` VALUES (1088, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 11:00:54');
+INSERT INTO `sys_logininfor` VALUES (1089, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 11:00:55');
+INSERT INTO `sys_logininfor` VALUES (1090, 'admin', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 11:01:05');
+INSERT INTO `sys_logininfor` VALUES (1091, 'admin', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '退出成功', '2026-12-03 11:01:31');
+INSERT INTO `sys_logininfor` VALUES (1092, '13900000001', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-03 11:02:01');
+INSERT INTO `sys_logininfor` VALUES (1093, '13900007777', '127.0.0.1', '内网IP', 'Curl 8.23.0', '', '0', '登录成功', '2026-12-03 11:04:14');
+INSERT INTO `sys_logininfor` VALUES (1094, 'admin', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '1', '验证码错误', '2026-12-03 14:02:53');
+INSERT INTO `sys_logininfor` VALUES (1095, '13900000001', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-12-03 14:15:28');
+INSERT INTO `sys_logininfor` VALUES (1096, 'admin', '127.0.0.1', '内网IP', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-03 15:49:36');
+INSERT INTO `sys_logininfor` VALUES (1097, 'admin', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '1', '验证码错误', '2026-12-03 16:10:13');
+INSERT INTO `sys_logininfor` VALUES (1098, 'admin', '58.16.41.98', 'XX XX', 'Curl 8.13.0', '', '0', '登录成功', '2026-12-03 16:11:04');
+INSERT INTO `sys_logininfor` VALUES (1099, '13900000001', '58.16.41.98', 'XX XX', 'Curl 8.13.0', '', '0', '登录成功', '2026-12-03 16:11:27');
+INSERT INTO `sys_logininfor` VALUES (1100, 'admin', '58.16.41.98', 'XX XX', 'Chrome 158', 'Windows10', '1', '验证码错误', '2026-12-03 17:14:04');
+INSERT INTO `sys_logininfor` VALUES (1101, 'admin', '58.16.41.98', 'XX XX', 'Chrome 158', 'Windows10', '0', '登录成功', '2026-12-03 17:15:21');
+INSERT INTO `sys_logininfor` VALUES (1102, '13900001111', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-12-04 09:21:45');
+INSERT INTO `sys_logininfor` VALUES (1103, '13900001111', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-12-04 11:00:00');
+INSERT INTO `sys_logininfor` VALUES (1104, '13900001111', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-12-04 11:00:24');
+INSERT INTO `sys_logininfor` VALUES (1105, '13900001111', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-12-04 11:00:48');
+INSERT INTO `sys_logininfor` VALUES (1106, '13900001111', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-12-04 11:00:59');
+INSERT INTO `sys_logininfor` VALUES (1107, 'admin', '58.16.41.98', 'XX XX', 'Chrome 158', 'Windows10', '1', '验证码错误', '2026-12-04 11:24:23');
+INSERT INTO `sys_logininfor` VALUES (1108, 'admin', '58.16.41.98', 'XX XX', 'Chrome 158', 'Windows10', '0', '登录成功', '2026-12-04 11:24:52');
+INSERT INTO `sys_logininfor` VALUES (1109, 'admin', '58.16.41.98', 'XX XX', 'Chrome 158', 'Windows10', '0', '登录成功', '2026-12-04 15:58:38');
+INSERT INTO `sys_logininfor` VALUES (1110, 'admin', '58.16.41.98', 'XX XX', 'Chrome 158', 'Windows10', '0', '登录成功', '2026-12-04 17:04:20');
+INSERT INTO `sys_logininfor` VALUES (1111, 'admin', '58.16.41.98', 'XX XX', 'Curl 8.13.0', '', '1', '验证码错误', '2026-12-04 17:32:20');
+INSERT INTO `sys_logininfor` VALUES (1112, 'admin', '58.16.41.98', 'XX XX', 'Curl 8.13.0', '', '0', '登录成功', '2026-12-04 17:32:33');
+INSERT INTO `sys_logininfor` VALUES (1113, 'admin', '58.16.41.98', 'XX XX', 'Chrome 158', 'Windows10', '1', '验证码错误', '2026-12-07 09:35:56');
+INSERT INTO `sys_logininfor` VALUES (1114, 'admin', '58.16.41.98', 'XX XX', 'Chrome 158', 'Windows10', '0', '登录成功', '2026-12-07 09:36:13');
+INSERT INTO `sys_logininfor` VALUES (1115, 'admin', '58.16.41.98', 'XX XX', 'Chrome 158', 'Windows10', '0', '登录成功', '2026-12-07 09:53:37');
+INSERT INTO `sys_logininfor` VALUES (1116, '13900001111', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '0', '登录成功', '2026-12-07 15:43:14');
+INSERT INTO `sys_logininfor` VALUES (1117, '13800000000', '58.16.41.98', 'XX XX', 'WindowsPowerShell 5.1.26100.6584', 'Windows 10.0', '1', '用户不存在/密码错误', '2026-12-09 13:32:22');
+INSERT INTO `sys_logininfor` VALUES (1118, 'eduadmin', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '1', '验证码错误', '2026-12-09 14:27:01');
+INSERT INTO `sys_logininfor` VALUES (1119, 'eduadmin', '58.16.41.98', 'XX XX', 'PowerShell 7.6.4', 'Windows 10.0', '1', '密码输入错误1次', '2026-12-09 14:28:28');
+INSERT INTO `sys_logininfor` VALUES (1120, '13900139001', '58.16.41.98', 'XX XX', 'Okhttp 4.12.0', '', '0', '登录成功', '2026-12-09 14:43:26');
+INSERT INTO `sys_logininfor` VALUES (1121, '13900139001', '58.16.41.98', 'XX XX', 'Okhttp 4.12.0', '', '0', '登录成功', '2026-12-09 14:56:28');
+INSERT INTO `sys_logininfor` VALUES (1122, '13900139001', '58.16.41.98', 'XX XX', 'Okhttp 4.12.0', '', '0', '登录成功', '2026-12-09 15:08:44');
+INSERT INTO `sys_logininfor` VALUES (1123, 'admin', '58.16.41.98', 'XX XX', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-09 16:07:22');
+INSERT INTO `sys_logininfor` VALUES (1124, 'admin', '58.16.41.98', 'XX XX', 'Edge 158', 'Windows >=10', '0', '登录成功', '2026-12-10 09:13:42');
 
 -- ----------------------------
 -- Table structure for sys_menu
@@ -3472,32 +3923,32 @@ CREATE TABLE `sys_menu`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`menu_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2133 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '菜单权限表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 2189 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_menu
 -- ----------------------------
-INSERT INTO `sys_menu` VALUES (1, '系统管理', 0, 1, '#', '', 'M', '0', '1', '', 'fa fa-gear', 'admin', '2026-10-13 09:00:51', '', NULL, '系统管理目录');
-INSERT INTO `sys_menu` VALUES (2, '系统监控', 0, 2, '#', '', 'M', '0', '1', '', 'fa fa-video-camera', 'admin', '2026-10-13 09:00:51', '', NULL, '系统监控目录');
-INSERT INTO `sys_menu` VALUES (3, '系统工具', 0, 3, '#', '', 'M', '0', '1', '', 'fa fa-bars', 'admin', '2026-10-13 09:00:51', '', NULL, '系统工具目录');
-INSERT INTO `sys_menu` VALUES (4, '若依官网', 0, 4, 'http://ruoyi.vip', 'menuBlank', 'C', '0', '1', '', 'fa fa-location-arrow', 'admin', '2026-10-13 09:00:51', '', NULL, '若依官网地址');
+INSERT INTO `sys_menu` VALUES (1, '系统管理', 0, 9, '#', '', 'M', '0', '1', '', 'fa fa-gear', 'admin', '2026-10-13 09:00:51', '', NULL, '系统管理目录');
+INSERT INTO `sys_menu` VALUES (2, '系统监控', 0, 2, '#', '', 'M', '1', '1', '', 'fa fa-video-camera', 'admin', '2026-10-13 09:00:51', '', NULL, '系统监控目录');
+INSERT INTO `sys_menu` VALUES (3, '系统工具', 0, 3, '#', '', 'M', '1', '1', '', 'fa fa-bars', 'admin', '2026-10-13 09:00:51', '', NULL, '系统工具目录');
+INSERT INTO `sys_menu` VALUES (4, '若依官网', 0, 4, 'http://ruoyi.vip', 'menuBlank', 'C', '1', '1', '', 'fa fa-location-arrow', 'admin', '2026-10-13 09:00:51', '', NULL, '若依官网地址');
 INSERT INTO `sys_menu` VALUES (100, '用户管理', 1, 1, '/system/user', '', 'C', '0', '1', 'system:user:view', 'fa fa-user-o', 'admin', '2026-10-13 09:00:51', '', NULL, '用户管理菜单');
 INSERT INTO `sys_menu` VALUES (101, '角色管理', 1, 2, '/system/role', '', 'C', '0', '1', 'system:role:view', 'fa fa-user-secret', 'admin', '2026-10-13 09:00:51', '', NULL, '角色管理菜单');
-INSERT INTO `sys_menu` VALUES (102, '菜单管理', 1, 3, '/system/menu', '', 'C', '0', '1', 'system:menu:view', 'fa fa-th-list', 'admin', '2026-10-13 09:00:51', '', NULL, '菜单管理菜单');
-INSERT INTO `sys_menu` VALUES (103, '部门管理', 1, 4, '/system/dept', '', 'C', '0', '1', 'system:dept:view', 'fa fa-outdent', 'admin', '2026-10-13 09:00:51', '', NULL, '部门管理菜单');
-INSERT INTO `sys_menu` VALUES (104, '岗位管理', 1, 5, '/system/post', '', 'C', '0', '1', 'system:post:view', 'fa fa-address-card-o', 'admin', '2026-10-13 09:00:51', '', NULL, '岗位管理菜单');
-INSERT INTO `sys_menu` VALUES (105, '字典管理', 1, 6, '/system/dict', '', 'C', '0', '1', 'system:dict:view', 'fa fa-bookmark-o', 'admin', '2026-10-13 09:00:51', '', NULL, '字典管理菜单');
-INSERT INTO `sys_menu` VALUES (106, '参数设置', 1, 7, '/system/config', '', 'C', '0', '1', 'system:config:view', 'fa fa-sun-o', 'admin', '2026-10-13 09:00:51', '', NULL, '参数设置菜单');
-INSERT INTO `sys_menu` VALUES (107, '通知公告', 1, 8, '/system/notice', '', 'C', '0', '1', 'system:notice:view', 'fa fa-bullhorn', 'admin', '2026-10-13 09:00:51', '', NULL, '通知公告菜单');
-INSERT INTO `sys_menu` VALUES (108, '日志管理', 1, 9, '#', '', 'M', '0', '1', '', 'fa fa-pencil-square-o', 'admin', '2026-10-13 09:00:51', '', NULL, '日志管理菜单');
-INSERT INTO `sys_menu` VALUES (109, '在线用户', 2, 1, '/monitor/online', '', 'C', '0', '1', 'monitor:online:view', 'fa fa-user-circle', 'admin', '2026-10-13 09:00:51', '', NULL, '在线用户菜单');
-INSERT INTO `sys_menu` VALUES (110, '定时任务', 2, 2, '/monitor/job', '', 'C', '0', '1', 'monitor:job:view', 'fa fa-tasks', 'admin', '2026-10-13 09:00:51', '', NULL, '定时任务菜单');
-INSERT INTO `sys_menu` VALUES (111, '数据监控', 2, 3, '/monitor/data', '', 'C', '0', '1', 'monitor:data:view', 'fa fa-bug', 'admin', '2026-10-13 09:00:51', '', NULL, '数据监控菜单');
-INSERT INTO `sys_menu` VALUES (112, '服务监控', 2, 4, '/monitor/server', '', 'C', '0', '1', 'monitor:server:view', 'fa fa-server', 'admin', '2026-10-13 09:00:51', '', NULL, '服务监控菜单');
-INSERT INTO `sys_menu` VALUES (113, '缓存监控', 2, 5, '/monitor/cache', '', 'C', '0', '1', 'monitor:cache:view', 'fa fa-cube', 'admin', '2026-10-13 09:00:51', '', NULL, '缓存监控菜单');
-INSERT INTO `sys_menu` VALUES (114, '表单构建', 3, 1, '/tool/build', '', 'C', '0', '1', 'tool:build:view', 'fa fa-wpforms', 'admin', '2026-10-13 09:00:51', '', NULL, '表单构建菜单');
-INSERT INTO `sys_menu` VALUES (115, '代码生成', 3, 2, '/tool/gen', '', 'C', '0', '1', 'tool:gen:view', 'fa fa-code', 'admin', '2026-10-13 09:00:51', '', NULL, '代码生成菜单');
-INSERT INTO `sys_menu` VALUES (116, '系统接口', 3, 3, '/tool/swagger', '', 'C', '0', '1', 'tool:swagger:view', 'fa fa-gg', 'admin', '2026-10-13 09:00:51', '', NULL, '系统接口菜单');
+INSERT INTO `sys_menu` VALUES (102, '菜单管理', 1, 3, '/system/menu', '', 'C', '1', '1', 'system:menu:view', 'fa fa-th-list', 'admin', '2026-10-13 09:00:51', '', NULL, '菜单管理菜单');
+INSERT INTO `sys_menu` VALUES (103, '部门管理', 1, 4, '/system/dept', '', 'C', '1', '1', 'system:dept:view', 'fa fa-outdent', 'admin', '2026-10-13 09:00:51', '', NULL, '部门管理菜单');
+INSERT INTO `sys_menu` VALUES (104, '岗位管理', 1, 5, '/system/post', '', 'C', '1', '1', 'system:post:view', 'fa fa-address-card-o', 'admin', '2026-10-13 09:00:51', '', NULL, '岗位管理菜单');
+INSERT INTO `sys_menu` VALUES (105, '字典管理', 1, 6, '/system/dict', '', 'C', '1', '1', 'system:dict:view', 'fa fa-bookmark-o', 'admin', '2026-10-13 09:00:51', '', NULL, '字典管理菜单');
+INSERT INTO `sys_menu` VALUES (106, '参数设置', 1, 7, '/system/config', '', 'C', '1', '1', 'system:config:view', 'fa fa-sun-o', 'admin', '2026-10-13 09:00:51', '', NULL, '参数设置菜单');
+INSERT INTO `sys_menu` VALUES (107, '通知公告', 1, 3, '/system/notice', '', 'C', '0', '1', 'system:notice:view', 'fa fa-bullhorn', 'admin', '2026-10-13 09:00:51', '', NULL, '通知公告菜单');
+INSERT INTO `sys_menu` VALUES (108, '日志管理', 1, 4, '#', '', 'M', '0', '1', '', 'fa fa-pencil-square-o', 'admin', '2026-10-13 09:00:51', '', NULL, '日志管理菜单');
+INSERT INTO `sys_menu` VALUES (109, '在线用户', 2, 1, '/monitor/online', '', 'C', '1', '1', 'monitor:online:view', 'fa fa-user-circle', 'admin', '2026-10-13 09:00:51', '', NULL, '在线用户菜单');
+INSERT INTO `sys_menu` VALUES (110, '定时任务', 2, 2, '/monitor/job', '', 'C', '1', '1', 'monitor:job:view', 'fa fa-tasks', 'admin', '2026-10-13 09:00:51', '', NULL, '定时任务菜单');
+INSERT INTO `sys_menu` VALUES (111, '数据监控', 2, 3, '/monitor/data', '', 'C', '1', '1', 'monitor:data:view', 'fa fa-bug', 'admin', '2026-10-13 09:00:51', '', NULL, '数据监控菜单');
+INSERT INTO `sys_menu` VALUES (112, '服务监控', 2, 4, '/monitor/server', '', 'C', '1', '1', 'monitor:server:view', 'fa fa-server', 'admin', '2026-10-13 09:00:51', '', NULL, '服务监控菜单');
+INSERT INTO `sys_menu` VALUES (113, '缓存监控', 2, 5, '/monitor/cache', '', 'C', '1', '1', 'monitor:cache:view', 'fa fa-cube', 'admin', '2026-10-13 09:00:51', '', NULL, '缓存监控菜单');
+INSERT INTO `sys_menu` VALUES (114, '表单构建', 3, 1, '/tool/build', '', 'C', '1', '1', 'tool:build:view', 'fa fa-wpforms', 'admin', '2026-10-13 09:00:51', '', NULL, '表单构建菜单');
+INSERT INTO `sys_menu` VALUES (115, '代码生成', 3, 2, '/tool/gen', '', 'C', '1', '1', 'tool:gen:view', 'fa fa-code', 'admin', '2026-10-13 09:00:51', '', NULL, '代码生成菜单');
+INSERT INTO `sys_menu` VALUES (116, '系统接口', 3, 3, '/tool/swagger', '', 'C', '1', '1', 'tool:swagger:view', 'fa fa-gg', 'admin', '2026-10-13 09:00:51', '', NULL, '系统接口菜单');
 INSERT INTO `sys_menu` VALUES (500, '操作日志', 108, 1, '/monitor/operlog', '', 'C', '0', '1', 'monitor:operlog:view', 'fa fa-address-book', 'admin', '2026-10-13 09:00:51', '', NULL, '操作日志菜单');
 INSERT INTO `sys_menu` VALUES (501, '登录日志', 108, 2, '/monitor/logininfor', '', 'C', '0', '1', 'monitor:logininfor:view', 'fa fa-file-image-o', 'admin', '2026-10-13 09:00:51', '', NULL, '登录日志菜单');
 INSERT INTO `sys_menu` VALUES (1000, '用户查询', 100, 1, '#', '', 'F', '0', '1', 'system:user:list', '#', 'admin', '2026-10-13 09:00:51', '', NULL, '');
@@ -3570,9 +4021,9 @@ INSERT INTO `sys_menu` VALUES (2022, '社区类别删除', 2028, 3, '#', 'menuIt
 INSERT INTO `sys_menu` VALUES (2023, '课程类别删除', 2027, 3, '#', 'menuItem', 'F', '0', '1', 'course:category:remove', '#', 'admin', '2026-10-13 11:25:48', '', NULL, '类别接口权限（无菜单）');
 INSERT INTO `sys_menu` VALUES (2024, '社区类别导出', 2028, 4, '#', 'menuItem', 'F', '0', '1', 'community:category:export', '#', 'admin', '2026-10-13 11:25:48', '', NULL, '类别接口权限（无菜单）');
 INSERT INTO `sys_menu` VALUES (2025, '课程类别导出', 2027, 4, '#', 'menuItem', 'F', '0', '1', 'course:category:export', '#', 'admin', '2026-10-13 11:25:48', '', NULL, '类别接口权限（无菜单）');
-INSERT INTO `sys_menu` VALUES (2026, '学习管理', 0, 5, '#', 'menuItem', 'M', '0', '1', '', 'fa fa-graduation-cap', 'admin', '2026-10-13 14:25:49', '', NULL, '学习平台管理目录');
+INSERT INTO `sys_menu` VALUES (2026, '学习管理', 0, 1, '#', 'menuItem', 'M', '0', '1', '', 'fa fa-graduation-cap', 'admin', '2026-10-13 14:25:49', '', NULL, '学习平台管理目录');
 INSERT INTO `sys_menu` VALUES (2027, '课程类别', 2026, 1, '/course/category', 'menuItem', 'C', '0', '1', 'course:category:view', '#', 'admin', '2026-10-13 14:25:50', '', NULL, '课程模块类别菜单');
-INSERT INTO `sys_menu` VALUES (2028, '社区类别', 2026, 2, '/community/category', 'menuItem', 'C', '0', '1', 'community:category:view', '#', 'admin', '2026-10-13 14:25:50', '', NULL, '社区文章模块类别菜单');
+INSERT INTO `sys_menu` VALUES (2028, '类别管理', 2026, 10, '/community/category', 'menuItem', 'C', '0', '1', 'community:category:view', 'fa fa-tags', 'admin', '2026-10-13 14:25:50', 'admin', '2026-12-04 11:55:08', '社区文章模块类别菜单');
 INSERT INTO `sys_menu` VALUES (2029, '社区类别查询', 2028, 1, '#', 'menuItem', 'F', '0', '1', 'community:category:list', '#', 'admin', '2026-10-13 14:25:50', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2030, '课程类别查询', 2027, 1, '#', 'menuItem', 'F', '0', '1', 'course:category:list', '#', 'admin', '2026-10-13 14:25:50', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2032, '课程管理', 2026, 3, '/course/course', 'menuItem', 'C', '0', '1', 'course:course:view', '#', 'admin', '2026-10-13 15:35:29', '', NULL, '课程模块菜单');
@@ -3592,20 +4043,20 @@ INSERT INTO `sys_menu` VALUES (2050, '短视频管理新增', 2048, 2, '#', 'men
 INSERT INTO `sys_menu` VALUES (2051, '短视频管理修改', 2048, 3, '#', 'menuItem', 'F', '0', '1', 'video:shortvideo:edit', '#', 'admin', '2026-10-14 11:35:59', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2052, '短视频管理删除', 2048, 4, '#', 'menuItem', 'F', '0', '1', 'video:shortvideo:remove', '#', 'admin', '2026-10-14 11:35:59', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2053, '短视频管理导出', 2048, 5, '#', 'menuItem', 'F', '0', '1', 'video:shortvideo:export', '#', 'admin', '2026-10-14 11:35:59', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2056, '帖子审核', 2026, 6, '/community/post/audit', 'menuItem', 'C', '0', '1', 'community:post:audit', '#', 'admin', '2026-10-15 15:02:32', '', NULL, '社区帖子审核菜单');
+INSERT INTO `sys_menu` VALUES (2056, '帖子审核', 2026, 6, '/community/post/audit', 'menuItem', 'C', '1', '1', 'community:post:audit', '#', 'admin', '2026-10-15 15:02:32', '', NULL, '社区帖子审核菜单');
 INSERT INTO `sys_menu` VALUES (2057, '轮播图管理', 2026, 7, '/course/banner', 'menuItem', 'C', '0', '1', 'course:banner:view', 'fa fa-picture-o', 'admin', '2026-10-15 17:46:59', '', NULL, '课程模块轮播图菜单');
 INSERT INTO `sys_menu` VALUES (2058, '轮播图管理新增', 2057, 1, '#', 'menuItem', 'F', '0', '1', 'course:banner:add', '#', 'admin', '2026-10-15 17:46:59', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2059, '轮播图管理修改', 2057, 2, '#', 'menuItem', 'F', '0', '1', 'course:banner:edit', '#', 'admin', '2026-10-15 17:46:59', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2060, '轮播图管理删除', 2057, 3, '#', 'menuItem', 'F', '0', '1', 'course:banner:remove', '#', 'admin', '2026-10-15 17:46:59', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2061, '轮播图管理导出', 2057, 4, '#', 'menuItem', 'F', '0', '1', 'course:banner:export', '#', 'admin', '2026-10-15 17:46:59', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2069, '话题管理', 2026, 8, '/community/topic', 'menuItem', 'C', '0', '1', 'community:topic:view', 'fa fa-tags', 'admin', '2026-11-02 16:16:41', '', NULL, '话题管理菜单');
+INSERT INTO `sys_menu` VALUES (2069, '话题管理', 2026, 20, '/community/topic', 'menuItem', 'C', '1', '1', 'community:topic:view', 'fa fa-tags', 'admin', '2026-11-02 16:16:41', 'admin', '2026-12-04 11:55:08', '话题管理菜单');
 INSERT INTO `sys_menu` VALUES (2070, '话题列表', 2069, 1, '#', 'menuItem', 'F', '0', '1', 'community:topic:list', '#', 'admin', '2026-11-02 16:16:41', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2071, '话题新增', 2069, 2, '#', 'menuItem', 'F', '0', '1', 'community:topic:add', '#', 'admin', '2026-11-02 16:16:41', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2072, '话题修改', 2069, 3, '#', 'menuItem', 'F', '0', '1', 'community:topic:edit', '#', 'admin', '2026-11-02 16:16:41', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2073, '话题删除', 2069, 4, '#', 'menuItem', 'F', '0', '1', 'community:topic:remove', '#', 'admin', '2026-11-02 16:16:41', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2084, '积分列表', 2088, 1, '#', 'menuItem', 'F', '0', '1', 'user:points:list', '#', 'admin', '2026-11-02 16:27:24', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2088, '积分记录', 2026, 9, '/user/points/records', 'menuItem', 'C', '0', '1', 'user:points:view', 'fa fa-diamond', 'admin', '2026-11-10 10:07:16', '', NULL, '积分记录（按用户查看积分来源与明细）');
-INSERT INTO `sys_menu` VALUES (2100, '积分商城', 0, 6, '#', 'menuItem', 'M', '0', '1', '', 'fa fa-shopping-bag', 'admin', '2026-11-17 15:37:48', '', NULL, '积分商城管理目录');
+INSERT INTO `sys_menu` VALUES (2100, '积分商城', 0, 2, '#', 'menuItem', 'M', '0', '1', '', 'fa fa-shopping-bag', 'admin', '2026-11-17 15:37:48', '', NULL, '积分商城管理目录');
 INSERT INTO `sys_menu` VALUES (2101, '商品分类', 2100, 1, '/shop/category', 'menuItem', 'C', '0', '1', 'shop:category:view', 'fa fa-tags', 'admin', '2026-11-17 15:37:50', '', NULL, '积分商城商品分类');
 INSERT INTO `sys_menu` VALUES (2102, '商品管理', 2100, 2, '/shop/product', 'menuItem', 'C', '0', '1', 'shop:product:view', 'fa fa-gift', 'admin', '2026-11-17 15:37:51', '', NULL, '积分商城商品管理');
 INSERT INTO `sys_menu` VALUES (2103, '兑换记录', 2100, 3, '/shop/order', 'menuItem', 'C', '0', '1', 'shop:order:view', 'fa fa-ticket', 'admin', '2026-11-17 15:37:51', '', NULL, '积分商城兑换记录（只读）');
@@ -3618,15 +4069,59 @@ INSERT INTO `sys_menu` VALUES (2109, '商品管理修改', 2102, 3, '#', 'menuIt
 INSERT INTO `sys_menu` VALUES (2110, '商品分类修改', 2101, 3, '#', 'menuItem', 'F', '0', '1', 'shop:category:edit', '#', 'admin', '2026-11-17 15:37:54', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2111, '商品管理删除', 2102, 4, '#', 'menuItem', 'F', '0', '1', 'shop:product:remove', '#', 'admin', '2026-11-17 15:37:54', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2112, '商品分类删除', 2101, 4, '#', 'menuItem', 'F', '0', '1', 'shop:category:remove', '#', 'admin', '2026-11-17 15:37:54', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2119, '协议管理', 2026, 10, '/user/agreement', 'menuItem', 'C', '0', '1', 'user:agreement:view', 'fa fa-file-text-o', 'admin', '2026-11-17 16:14:33', '', NULL, '用户协议/隐私政策/关于我们');
+INSERT INTO `sys_menu` VALUES (2119, '协议管理', 1, 11, '/user/agreement', 'menuItem', 'C', '0', '1', 'user:agreement:view', 'fa fa-file-text-o', 'admin', '2026-11-17 16:14:33', 'admin', '2026-12-04 11:55:08', '用户协议/隐私政策/关于我们');
 INSERT INTO `sys_menu` VALUES (2120, '协议新增', 2119, 1, '#', 'menuItem', 'F', '0', '1', 'user:agreement:add', '#', 'admin', '2026-11-17 16:14:34', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2121, '协议修改', 2119, 2, '#', 'menuItem', 'F', '0', '1', 'user:agreement:edit', '#', 'admin', '2026-11-17 16:14:34', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2122, '协议删除', 2119, 3, '#', 'menuItem', 'F', '0', '1', 'user:agreement:remove', '#', 'admin', '2026-11-17 16:14:34', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2128, '违禁词管理', 2026, 11, '/community/sensitive-word', 'menuItem', 'C', '0', '1', 'community:sensitive:view', 'fa fa-ban', 'admin', '2026-11-19 09:18:51', '', NULL, '帖子违禁词拦截词库');
+INSERT INTO `sys_menu` VALUES (2128, '违禁词管理', 1, 12, '/community/sensitive-word', 'menuItem', 'C', '0', '1', 'community:sensitive:view', 'fa fa-ban', 'admin', '2026-11-19 09:18:51', 'admin', '2026-12-04 11:55:08', '帖子违禁词拦截词库');
 INSERT INTO `sys_menu` VALUES (2129, '违禁词查询', 2128, 1, '#', 'menuItem', 'F', '0', '1', 'community:sensitive:list', '#', 'admin', '2026-11-19 09:18:51', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2130, '违禁词新增', 2128, 2, '#', 'menuItem', 'F', '0', '1', 'community:sensitive:add', '#', 'admin', '2026-11-19 09:18:51', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2131, '违禁词修改', 2128, 3, '#', 'menuItem', 'F', '0', '1', 'community:sensitive:edit', '#', 'admin', '2026-11-19 09:18:51', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2132, '违禁词删除', 2128, 4, '#', 'menuItem', 'F', '0', '1', 'community:sensitive:remove', '#', 'admin', '2026-11-19 09:18:51', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2133, '课程商城', 0, 10, '#', 'menuItem', 'M', '0', '1', '', 'fa fa-graduation-cap', 'admin', '2026-12-02 10:18:36', '', NULL, '课程商城（课程订单/收益流水）');
+INSERT INTO `sys_menu` VALUES (2134, '商品分类', 2133, 1, '/shop/category', 'menuItem', 'C', '1', '1', 'shop:category:view', 'fa fa-tags', 'admin', '2026-12-02 10:18:36', '', NULL, '付费商城商品分类（共用分类表）');
+INSERT INTO `sys_menu` VALUES (2135, '商品管理', 2133, 2, '/mall/product', 'menuItem', 'C', '1', '1', 'mall:product:view', 'fa fa-gift', 'admin', '2026-12-02 10:18:36', '', NULL, '付费商城现金商品');
+INSERT INTO `sys_menu` VALUES (2136, '课程订单', 2133, 3, '/mall/courseorder', 'menuItem', 'C', '0', '1', 'mall:order:view', 'fa fa-ticket', 'admin', '2026-12-02 10:18:36', '', NULL, '课程商城订单');
+INSERT INTO `sys_menu` VALUES (2137, '付费订单管理查询', 2136, 1, '#', 'menuItem', 'F', '0', '1', 'mall:order:list', '#', 'admin', '2026-12-02 10:18:36', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2138, '付费商品管理查询', 2135, 1, '#', 'menuItem', 'F', '0', '1', 'mall:product:list', '#', 'admin', '2026-12-02 10:18:36', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2139, '付费商品管理新增', 2135, 2, '#', 'menuItem', 'F', '0', '1', 'mall:product:add', '#', 'admin', '2026-12-02 10:18:36', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2140, '付费商品管理修改', 2135, 3, '#', 'menuItem', 'F', '0', '1', 'mall:product:edit', '#', 'admin', '2026-12-02 10:18:36', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2141, '付费商品管理删除', 2135, 4, '#', 'menuItem', 'F', '0', '1', 'mall:product:remove', '#', 'admin', '2026-12-02 10:18:36', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2142, '付费订单管理确认收款', 2136, 5, '#', 'menuItem', 'F', '0', '1', 'mall:order:pay', '#', 'admin', '2026-12-02 10:18:36', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2143, '付费订单管理发货', 2136, 6, '#', 'menuItem', 'F', '0', '1', 'mall:order:ship', '#', 'admin', '2026-12-02 10:18:36', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2144, '付费订单管理完成', 2136, 7, '#', 'menuItem', 'F', '0', '1', 'mall:order:complete', '#', 'admin', '2026-12-02 10:18:36', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2145, '付费订单管理取消', 2136, 8, '#', 'menuItem', 'F', '0', '1', 'mall:order:cancel', '#', 'admin', '2026-12-02 10:18:36', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2152, '课程审核', 2026, 4, '/course/audit', 'menuItem', 'C', '1', '1', 'course:audit:view', 'fa fa-check-square-o', 'admin', '2026-12-02 15:36:18', '', NULL, '管理员审核用户上传的课程');
+INSERT INTO `sys_menu` VALUES (2153, '课程审核查询', 2152, 1, '#', 'menuItem', 'F', '0', '1', 'course:audit:list', '#', 'admin', '2026-12-02 15:36:18', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2154, '课程审核通过', 2152, 2, '#', 'menuItem', 'F', '0', '1', 'course:audit:approve', '#', 'admin', '2026-12-02 15:36:18', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2155, '课程审核驳回', 2152, 3, '#', 'menuItem', 'F', '0', '1', 'course:audit:reject', '#', 'admin', '2026-12-02 15:36:18', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2156, '收益流水', 2133, 4, '/mall/flow', 'menuItem', 'C', '0', '1', 'mall:flow:view', 'fa fa-list-alt', 'admin', '2026-12-02 15:36:19', '', NULL, '课程收入/购买流水');
+INSERT INTO `sys_menu` VALUES (2157, '收益流水查询', 2156, 1, '#', 'menuItem', 'F', '0', '1', 'mall:flow:list', '#', 'admin', '2026-12-02 15:36:19', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2158, '创作者中心', 0, 11, '#', 'menuItem', 'M', '0', '1', '', 'fa fa-pencil-square-o', 'admin', '2026-12-03 10:01:30', '', NULL, '普通用户创作者中心');
+INSERT INTO `sys_menu` VALUES (2159, '我的课程', 2158, 1, '/course/course', 'menuItem', 'C', '0', '1', 'course:course:view', 'fa fa-book', 'admin', '2026-12-03 10:01:30', '', NULL, '我的课程（仅本人）');
+INSERT INTO `sys_menu` VALUES (2160, '我的学习', 2158, 2, '/creator/learning', 'menuItem', 'C', '0', '1', 'creator:learning:view', 'fa fa-graduation-cap', 'admin', '2026-12-03 10:01:30', '', NULL, '已购/已加入课程');
+INSERT INTO `sys_menu` VALUES (2161, '我的订单', 2158, 3, '/creator/order', 'menuItem', 'C', '0', '1', 'creator:order:view', 'fa fa-file-text-o', 'admin', '2026-12-03 10:01:30', '', NULL, '我的课程订单');
+INSERT INTO `sys_menu` VALUES (2162, '我的收益', 2158, 4, '/creator/income', 'menuItem', 'C', '0', '1', 'creator:income:view', 'fa fa-money', 'admin', '2026-12-03 10:01:31', '', NULL, '我的卖课收入与流水');
+INSERT INTO `sys_menu` VALUES (2163, '个人资料', 2158, 5, '/system/user/profile', 'menuItem', 'C', '0', '1', '', 'fa fa-user', 'admin', '2026-12-03 10:01:31', '', NULL, '个人资料');
+INSERT INTO `sys_menu` VALUES (2164, '我的学习查询', 2160, 1, '#', 'menuItem', 'F', '0', '1', 'creator:learning:list', '#', 'admin', '2026-12-03 10:01:31', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2165, '我的订单查询', 2161, 1, '#', 'menuItem', 'F', '0', '1', 'creator:order:list', '#', 'admin', '2026-12-03 10:01:31', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2166, '我的收益查询', 2162, 1, '#', 'menuItem', 'F', '0', '1', 'creator:income:list', '#', 'admin', '2026-12-03 10:01:31', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2167, '审核', 2026, 4, '/audit', 'menuItem', 'C', '0', '1', 'audit:center:view', 'fa fa-check-square-o', 'admin', '2026-12-03 17:11:36', '', NULL, '课程与帖子统一审核入口');
+INSERT INTO `sys_menu` VALUES (2168, '审核查询', 2167, 1, '#', 'menuItem', 'F', '0', '1', 'audit:center:list', '#', 'admin', '2026-12-03 17:11:36', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2170, '智能体管理', 1, 10, '/system/agent', 'menuItem', 'C', '0', '1', 'system:agent:view', ' fa fa-cogs ', 'admin', '2026-12-04 16:51:14', '', NULL, '维护智能体模型、基础URL、API Key与上下文');
+INSERT INTO `sys_menu` VALUES (2171, '智能体新增', 2170, 1, '#', '', 'F', '0', '1', 'system:agent:add', '#', 'admin', '2026-12-04 16:51:14', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2172, '智能体修改', 2170, 2, '#', '', 'F', '0', '1', 'system:agent:edit', '#', 'admin', '2026-12-04 16:51:14', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2173, '智能体删除', 2170, 3, '#', '', 'F', '0', '1', 'system:agent:remove', '#', 'admin', '2026-12-04 16:51:14', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2174, '课程类别删除申请', 2027, 10, '#', 'menuItem', 'F', '0', '1', 'course:category:remove:request', '#', 'admin', '2026-12-07 09:52:15', '', NULL, '非管理员提交类别删除申请');
+INSERT INTO `sys_menu` VALUES (2175, '课程类别删除审核', 2027, 11, '#', 'menuItem', 'F', '0', '1', 'course:category:remove:audit', '#', 'admin', '2026-12-07 09:52:15', '', NULL, '管理员在审核中心通过或驳回类别删除申请');
+INSERT INTO `sys_menu` VALUES (2180, '广告管理', 1, 9, '#', '', 'M', '0', '1', '', 'fa fa-bullseye', 'admin', '2026-12-07 10:20:45', '', NULL, '广告配置与广告位');
+INSERT INTO `sys_menu` VALUES (2181, '广告配置', 2180, 1, '/ad/config', '', 'C', '0', '1', 'ad:config:view', 'fa fa-sliders', 'admin', '2026-12-07 10:20:45', '', NULL, '全局开关、频控、灰度、版本发布');
+INSERT INTO `sys_menu` VALUES (2182, '广告位管理', 2180, 2, '/ad/slot', '', 'C', '0', '1', 'ad:slot:view', 'fa fa-th-large', 'admin', '2026-12-07 10:20:45', '', NULL, '广告位与 placementId');
+INSERT INTO `sys_menu` VALUES (2183, '广告位新增', 2182, 1, '#', '', 'F', '0', '1', 'ad:slot:add', '#', 'admin', '2026-12-07 10:20:45', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2184, '广告位修改', 2182, 2, '#', '', 'F', '0', '1', 'ad:slot:edit', '#', 'admin', '2026-12-07 10:20:45', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2185, '广告位删除', 2182, 3, '#', '', 'F', '0', '1', 'ad:slot:remove', '#', 'admin', '2026-12-07 10:20:45', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2187, '广告配置修改', 2181, 1, '#', '', 'F', '0', '1', 'ad:config:edit', '#', 'admin', '2026-12-07 10:20:45', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2188, '广告配置发布', 2181, 2, '#', '', 'F', '0', '1', 'ad:config:publish', '#', 'admin', '2026-12-07 10:20:45', '', NULL, '');
 
 -- ----------------------------
 -- Table structure for sys_notice
@@ -3644,7 +4139,7 @@ CREATE TABLE `sys_notice`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`notice_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '通知公告表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '通知公告表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_notice
@@ -3664,7 +4159,7 @@ CREATE TABLE `sys_notice_read`  (
   `read_time` datetime NOT NULL COMMENT '阅读时间',
   PRIMARY KEY (`read_id`) USING BTREE,
   UNIQUE INDEX `uk_user_notice`(`user_id` ASC, `notice_id` ASC) USING BTREE COMMENT '同一用户同一公告只记录一次'
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '公告已读记录表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '公告已读记录表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_notice_read
@@ -3696,7 +4191,7 @@ CREATE TABLE `sys_oper_log`  (
   INDEX `idx_sys_oper_log_bt`(`business_type` ASC) USING BTREE,
   INDEX `idx_sys_oper_log_s`(`status` ASC) USING BTREE,
   INDEX `idx_sys_oper_log_ot`(`oper_time` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 387 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '操作日志记录' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 403 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '操作日志记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_oper_log
@@ -3988,6 +4483,22 @@ INSERT INTO `sys_oper_log` VALUES (383, '社区帖子', 1, 'com.ruoyi.community.
 INSERT INTO `sys_oper_log` VALUES (384, '违禁词', 3, 'com.ruoyi.community.controller.SensitiveWordController.remove()', 'POST', 1, 'admin', '研发部门', '/community/sensitive-word/remove', '54.169.49.130', 'XX XX', '{\"ids\":[\"47\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-11-19 11:45:00', 11);
 INSERT INTO `sys_oper_log` VALUES (385, '社区帖子', 1, 'com.ruoyi.community.controller.PostController.addSave()', 'POST', 1, 'admin', '研发部门', '/community/post/add', '54.169.49.130', 'XX XX', '{\"postTitle\":[\"删除后发帖测试违禁词A\"],\"content\":[\"正文没问题\"],\"status\":[\"0\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-11-19 11:45:01', 8);
 INSERT INTO `sys_oper_log` VALUES (386, '课程视频', 2, 'com.ruoyi.course.controller.CourseVideoController.editSave()', 'POST', 1, 'admin', '研发部门', '/course/video/edit', '58.16.41.98', 'XX XX', '{\"videoId\":[\"201\"],\"courseId\":[\"201\"],\"videoTitle\":[\"01-环境搭建与第一个程序\"],\"chapterId\":[\"201\"],\"videoUrl\":[\"http://43.142.9.214/oss-preview/upload/2026/11/24/第1章-入门篇-01-初始Java_20261124111308A001.mp4\"],\"duration\":[\"615\"],\"orderNum\":[\"1\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-11-24 11:13:44', 66);
+INSERT INTO `sys_oper_log` VALUES (387, '课程视频', 1, 'com.ruoyi.course.controller.CourseVideoController.addSave()', 'POST', 1, 'admin', '研发部门', '/course/video/add', '127.0.0.1', '内网IP', '{\"courseId\":[\"201\"],\"videoTitle\":[\"测试时长自动\"],\"videoUrl\":[\"https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/11/27/course-video_20261127101020A002.mp4\"],\"orderNum\":[\"99\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-11-27 10:10:34', 2213);
+INSERT INTO `sys_oper_log` VALUES (388, '课程视频', 2, 'com.ruoyi.course.controller.CourseVideoController.refreshDuration()', 'POST', 1, 'admin', '研发部门', '/course/video/refreshDuration', '127.0.0.1', '内网IP', '', '{\"msg\":\"操作成功\",\"code\":0,\"updated\":3}', 0, NULL, '2026-11-27 10:12:38', 4466);
+INSERT INTO `sys_oper_log` VALUES (389, '课程视频', 2, 'com.ruoyi.course.controller.CourseVideoController.refreshDuration()', 'POST', 1, 'admin', '研发部门', '/course/video/refreshDuration', '127.0.0.1', '内网IP', '', '{\"msg\":\"操作成功\",\"code\":0,\"updated\":1}', 0, NULL, '2026-11-27 10:15:39', 4739);
+INSERT INTO `sys_oper_log` VALUES (390, '课程视频', 1, 'com.ruoyi.course.controller.CourseVideoController.addSave()', 'POST', 1, 'admin', '研发部门', '/course/video/add', '127.0.0.1', '内网IP', '{\"courseId\":[\"201\"],\"videoTitle\":[\"123123\"],\"chapterId\":[\"201\"],\"videoUrl\":[\"https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/11/27/tl2oe7campasxadlak9r8bbf_20261127102357A001.mp4\"],\"duration\":[\"37\"],\"orderNum\":[\"0\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-11-27 10:24:13', 413);
+INSERT INTO `sys_oper_log` VALUES (391, '课程视频', 3, 'com.ruoyi.course.controller.CourseVideoController.remove()', 'POST', 1, 'admin', '研发部门', '/course/video/remove', '127.0.0.1', '内网IP', '{\"ids\":[\"208\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-11-27 10:24:22', 1300);
+INSERT INTO `sys_oper_log` VALUES (392, '付费商城商品', 1, 'com.ruoyi.shopping.mall.controller.MallProductController.addSave()', 'POST', 1, 'admin', '研发部门', '/mall/product/add', '127.0.0.1', '内网IP', '{\"categoryId\":[\"1\"],\"productName\":[\"测试付费商品\"],\"coverUrl\":[\"https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/30/avatar_20261030153752A017.jpg\"],\"cashPrice\":[\"99.00\"],\"stock\":[\"5\"],\"status\":[\"0\"],\"description\":[\"测试现金商品\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-12-02 10:23:09', 239);
+INSERT INTO `sys_oper_log` VALUES (393, '付费商城订单', 2, 'com.ruoyi.shopping.mall.controller.MallOrderController.ship()', 'POST', 1, 'admin', '研发部门', '/mall/order/ship', '127.0.0.1', '内网IP', '{\"orderId\":[\"3\"],\"shippingCompany\":[\"顺丰\"],\"trackingNo\":[\"SF123456789\"]}', '{\"msg\":\"已发货\",\"code\":0}', 0, NULL, '2026-12-02 10:23:33', 272);
+INSERT INTO `sys_oper_log` VALUES (394, '付费商城订单', 2, 'com.ruoyi.shopping.mall.controller.MallOrderController.complete()', 'POST', 1, 'admin', '研发部门', '/mall/order/complete', '127.0.0.1', '内网IP', '{\"orderId\":[\"3\"]}', '{\"msg\":\"订单已完成\",\"code\":0}', 0, NULL, '2026-12-02 10:23:33', 219);
+INSERT INTO `sys_oper_log` VALUES (395, '付费商城订单', 2, 'com.ruoyi.shopping.mall.controller.MallOrderController.pay()', 'POST', 1, 'admin', '研发部门', '/mall/order/pay', '127.0.0.1', '内网IP', '{\"orderId\":[\"5\"]}', '{\"msg\":\"已确认收款\",\"code\":0}', 0, NULL, '2026-12-02 10:25:13', 403);
+INSERT INTO `sys_oper_log` VALUES (396, '课程评价', 3, 'com.ruoyi.course.controller.CourseRatingController.remove()', 'POST', 1, 'admin', '研发部门', '/course/rating/remove', '127.0.0.1', '内网IP', '{\"ratingId\":[\"133\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-12-02 11:40:30', 638);
+INSERT INTO `sys_oper_log` VALUES (397, '课程', 1, 'com.ruoyi.course.controller.CourseController.addSave()', 'POST', 1, '13900007777', NULL, '/course/course/add', '127.0.0.1', '内网IP', '{\"courseName\":[\"测试课程商城\"],\"categoryId\":[\"1\"],\"price\":[\"9.90\"],\"intro\":[\"课程商城测试\"],\"status\":[\"0\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-12-02 15:45:15', 253);
+INSERT INTO `sys_oper_log` VALUES (398, '课程审核', 2, 'com.ruoyi.course.controller.CourseAuditController.approve()', 'POST', 1, 'admin', '研发部门', '/course/audit/approve', '127.0.0.1', '内网IP', '{\"courseId\":[\"206\"]}', '{\"msg\":\"审核通过\",\"code\":0}', 0, NULL, '2026-12-02 15:45:20', 180);
+INSERT INTO `sys_oper_log` VALUES (399, '社区类别', 2, 'com.ruoyi.community.controller.CommunityCategoryController.editSave()', 'POST', 1, 'admin', '研发部门', '/community/category/edit', '58.16.41.98', 'XX XX', '{\"categoryId\":[\"100\"],\"categoryType\":[\"article\"],\"categoryName\":[\"java\"],\"orderNum\":[\"1\"],\"status\":[\"0\"],\"remark\":[\"类别初始化数据\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-12-04 11:41:45', 68);
+INSERT INTO `sys_oper_log` VALUES (400, '话题管理', 2, 'com.ruoyi.community.controller.TopicController.editSave()', 'POST', 1, 'admin', '研发部门', '/community/topic/edit', '58.16.41.98', 'XX XX', '{\"topicId\":[\"1\"],\"topicName\":[\"Android\"],\"topicDesc\":[\"Android 开发相关\"],\"status\":[\"0\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-12-04 11:41:47', 26);
+INSERT INTO `sys_oper_log` VALUES (401, '智能体管理', 3, 'com.ruoyi.web.controller.system.AgentConfigController.remove()', 'POST', 1, 'admin', '研发部门', '/system/agent/remove', '58.16.41.98', 'XX XX', '{\"ids\":[\"2\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-12-04 17:08:00', 63);
+INSERT INTO `sys_oper_log` VALUES (402, '课程', 2, 'com.ruoyi.course.controller.CourseController.editSave()', 'POST', 1, 'admin', '研发部门', '/course/course/edit', '58.16.41.98', 'XX XX', '{\"courseId\":[\"201\"],\"courseName\":[\"Java 从入门到实战\"],\"categoryId\":[\"101\"],\"coverUrl\":[\"https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/27/3_20261027203937A003.jpg\"],\"intro\":[\"面向初学者的 Java 系统课程：环境搭建、语法基础、面向对象与集合框架\"],\"price\":[\"10000000\"],\"likeCount\":[\"2\"],\"favoriteCount\":[\"3\"],\"commentCount\":[\"3\"],\"status\":[\"0\"],\"remark\":[\"测试数据-前端调试\"]}', '{\"msg\":\"操作成功\",\"code\":0}', 0, NULL, '2026-12-09 16:08:04', 26);
 
 -- ----------------------------
 -- Table structure for sys_post
@@ -4005,7 +4516,7 @@ CREATE TABLE `sys_post`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`post_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '岗位信息表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '岗位信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_post
@@ -4033,7 +4544,7 @@ CREATE TABLE `sys_role`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`role_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 100 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '角色信息表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 100 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '角色信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_role
@@ -4049,7 +4560,7 @@ CREATE TABLE `sys_role_dept`  (
   `role_id` bigint NOT NULL COMMENT '角色ID',
   `dept_id` bigint NOT NULL COMMENT '部门ID',
   PRIMARY KEY (`role_id`, `dept_id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '角色和部门关联表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '角色和部门关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_role_dept
@@ -4066,7 +4577,7 @@ CREATE TABLE `sys_role_menu`  (
   `role_id` bigint NOT NULL COMMENT '角色ID',
   `menu_id` bigint NOT NULL COMMENT '菜单ID',
   PRIMARY KEY (`role_id`, `menu_id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '角色和菜单关联表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '角色和菜单关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_role_menu
@@ -4221,27 +4732,56 @@ INSERT INTO `sys_role_menu` VALUES (1, 2129);
 INSERT INTO `sys_role_menu` VALUES (1, 2130);
 INSERT INTO `sys_role_menu` VALUES (1, 2131);
 INSERT INTO `sys_role_menu` VALUES (1, 2132);
-INSERT INTO `sys_role_menu` VALUES (2, 4);
+INSERT INTO `sys_role_menu` VALUES (1, 2133);
+INSERT INTO `sys_role_menu` VALUES (1, 2134);
+INSERT INTO `sys_role_menu` VALUES (1, 2135);
+INSERT INTO `sys_role_menu` VALUES (1, 2136);
+INSERT INTO `sys_role_menu` VALUES (1, 2137);
+INSERT INTO `sys_role_menu` VALUES (1, 2138);
+INSERT INTO `sys_role_menu` VALUES (1, 2139);
+INSERT INTO `sys_role_menu` VALUES (1, 2140);
+INSERT INTO `sys_role_menu` VALUES (1, 2141);
+INSERT INTO `sys_role_menu` VALUES (1, 2142);
+INSERT INTO `sys_role_menu` VALUES (1, 2143);
+INSERT INTO `sys_role_menu` VALUES (1, 2144);
+INSERT INTO `sys_role_menu` VALUES (1, 2145);
+INSERT INTO `sys_role_menu` VALUES (1, 2152);
+INSERT INTO `sys_role_menu` VALUES (1, 2153);
+INSERT INTO `sys_role_menu` VALUES (1, 2154);
+INSERT INTO `sys_role_menu` VALUES (1, 2155);
+INSERT INTO `sys_role_menu` VALUES (1, 2156);
+INSERT INTO `sys_role_menu` VALUES (1, 2157);
+INSERT INTO `sys_role_menu` VALUES (1, 2167);
+INSERT INTO `sys_role_menu` VALUES (1, 2168);
+INSERT INTO `sys_role_menu` VALUES (1, 2170);
+INSERT INTO `sys_role_menu` VALUES (1, 2171);
+INSERT INTO `sys_role_menu` VALUES (1, 2172);
+INSERT INTO `sys_role_menu` VALUES (1, 2173);
+INSERT INTO `sys_role_menu` VALUES (1, 2175);
+INSERT INTO `sys_role_menu` VALUES (1, 2180);
+INSERT INTO `sys_role_menu` VALUES (1, 2181);
+INSERT INTO `sys_role_menu` VALUES (1, 2182);
+INSERT INTO `sys_role_menu` VALUES (1, 2183);
+INSERT INTO `sys_role_menu` VALUES (1, 2184);
+INSERT INTO `sys_role_menu` VALUES (1, 2185);
+INSERT INTO `sys_role_menu` VALUES (1, 2187);
+INSERT INTO `sys_role_menu` VALUES (1, 2188);
 INSERT INTO `sys_role_menu` VALUES (2, 2026);
 INSERT INTO `sys_role_menu` VALUES (2, 2027);
-INSERT INTO `sys_role_menu` VALUES (2, 2028);
-INSERT INTO `sys_role_menu` VALUES (2, 2029);
-INSERT INTO `sys_role_menu` VALUES (2, 2030);
-INSERT INTO `sys_role_menu` VALUES (2, 2032);
 INSERT INTO `sys_role_menu` VALUES (2, 2033);
-INSERT INTO `sys_role_menu` VALUES (2, 2040);
-INSERT INTO `sys_role_menu` VALUES (2, 2041);
-INSERT INTO `sys_role_menu` VALUES (2, 2042);
-INSERT INTO `sys_role_menu` VALUES (2, 2043);
-INSERT INTO `sys_role_menu` VALUES (2, 2048);
-INSERT INTO `sys_role_menu` VALUES (2, 2049);
-INSERT INTO `sys_role_menu` VALUES (2, 2057);
-INSERT INTO `sys_role_menu` VALUES (2, 2100);
-INSERT INTO `sys_role_menu` VALUES (2, 2101);
-INSERT INTO `sys_role_menu` VALUES (2, 2102);
-INSERT INTO `sys_role_menu` VALUES (2, 2105);
-INSERT INTO `sys_role_menu` VALUES (2, 2106);
-INSERT INTO `sys_role_menu` VALUES (2, 2119);
+INSERT INTO `sys_role_menu` VALUES (2, 2034);
+INSERT INTO `sys_role_menu` VALUES (2, 2035);
+INSERT INTO `sys_role_menu` VALUES (2, 2036);
+INSERT INTO `sys_role_menu` VALUES (2, 2158);
+INSERT INTO `sys_role_menu` VALUES (2, 2159);
+INSERT INTO `sys_role_menu` VALUES (2, 2160);
+INSERT INTO `sys_role_menu` VALUES (2, 2161);
+INSERT INTO `sys_role_menu` VALUES (2, 2162);
+INSERT INTO `sys_role_menu` VALUES (2, 2163);
+INSERT INTO `sys_role_menu` VALUES (2, 2164);
+INSERT INTO `sys_role_menu` VALUES (2, 2165);
+INSERT INTO `sys_role_menu` VALUES (2, 2166);
+INSERT INTO `sys_role_menu` VALUES (2, 2174);
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -4270,21 +4810,21 @@ CREATE TABLE `sys_user`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`user_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 131 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户信息表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 132 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_user
 -- ----------------------------
-INSERT INTO `sys_user` VALUES (1, 103, 'admin', '若依', '00', 'ry@163.com', '15888888888', '1', '', '29c67a30398638269fe600f73a054934', '111111', '0', '0', '58.16.41.98', '2026-11-24 10:45:57', NULL, 'admin', '2026-10-13 09:00:51', '', NULL, '管理员');
+INSERT INTO `sys_user` VALUES (1, 103, 'admin', '官方管理员', '00', 'ry@163.com', '15888888888', '1', '', '29c67a30398638269fe600f73a054934', '111111', '0', '0', '58.16.41.98', '2026-12-10 09:13:43', NULL, 'admin', '2026-10-13 09:00:51', '', '2026-12-03 14:15:22', '管理员');
 INSERT INTO `sys_user` VALUES (104, 103, 'eduadmin', '平台管理员', '00', 'eduadmin@qq.com', '13800000000', '0', '', 'b7c399189dc25b1f4b61243c6c401997', '30c671', '0', '0', '127.0.0.1', '2026-11-10 11:58:41', '2026-10-14 14:16:39', 'admin', '2026-10-13 11:25:49', '', '2026-10-14 14:16:39', '平台管理员账号');
-INSERT INTO `sys_user` VALUES (106, NULL, '13900001111', '13900001111', '01', '', '13900001111', '0', '', '1c3a3325d5951de1ea6648c6854d67a0', 'af4b7a', '0', '0', '18.140.50.255', '2026-11-02 10:53:18', '2026-10-13 15:04:08', '', '2026-10-13 15:04:07', '', '2026-10-14 14:01:19', NULL);
+INSERT INTO `sys_user` VALUES (106, NULL, '13900001111', '13900001111', '01', '', '13900001111', '0', '', '1c3a3325d5951de1ea6648c6854d67a0', 'af4b7a', '0', '0', '58.16.41.98', '2026-12-07 15:43:14', '2026-10-13 15:04:08', '', '2026-10-13 15:04:07', '', '2026-10-14 14:01:19', NULL);
 INSERT INTO `sys_user` VALUES (107, NULL, '18085885945', '18085885945', '01', '', '18085885945', '0', '', 'ad563769c7626e452287599a4de61ff3', '839e82', '0', '0', '', NULL, '2026-10-13 15:51:33', '', '2026-10-13 15:51:32', '', NULL, NULL);
 INSERT INTO `sys_user` VALUES (108, NULL, '19000000001', '19000000001', '01', '', '19000000001', '0', '', '81054861b6f7e8117d7c498993bd4619', '344e5a', '0', '0', '', NULL, '2026-10-13 16:30:27', '', '2026-10-13 16:30:27', '', NULL, NULL);
-INSERT INTO `sys_user` VALUES (109, NULL, '13900007777', '13900007777', '01', '', '13900007777', '0', '', '709d9e7ec87780d9e935ff2f7e9ff034', '47e27a', '0', '0', '56.10.179.194', '2026-10-30 10:06:29', '2026-10-13 17:04:42', '', '2026-10-13 17:04:42', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (109, NULL, '13900007777', '13900007777', '01', '', '13900007777', '0', '', '709d9e7ec87780d9e935ff2f7e9ff034', '47e27a', '0', '0', '127.0.0.1', '2026-12-03 11:04:14', '2026-10-13 17:04:42', '', '2026-10-13 17:04:42', '', NULL, NULL);
 INSERT INTO `sys_user` VALUES (110, 103, 'testuser02', '测试用户02改', '00', '', '', '0', '', 'ed65d632bc4600b7f4e273fa1f72a62f', '5fe557', '0', '2', '', NULL, '2026-10-14 11:57:57', 'admin', '2026-10-14 11:57:57', 'admin', '2026-10-14 13:57:29', NULL);
-INSERT INTO `sys_user` VALUES (111, NULL, '13900000001', '13900000001', '01', '', '13900000001', '0', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/30/avatar_20261030153752A017.jpg', '9dc511c637ca92e582593e6aabda5f33', '97751c', '0', '0', '127.0.0.1', '2026-11-24 14:12:47', '2026-10-27 14:19:20', '', '2026-10-14 15:45:53', '', '2026-10-30 15:37:55', NULL);
-INSERT INTO `sys_user` VALUES (112, NULL, '13900139001', 'First', '01', '', '13900139001', '0', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/11/19/upload_1795059541928_20261119113903A002.jpg', '349bb6d8622239a1438da865046f7b55', 'c283f6', '0', '0', '127.0.0.1', '2026-11-23 15:11:01', '2026-10-14 17:07:00', '', '2026-10-14 17:06:57', '', '2026-11-19 11:39:05', NULL);
-INSERT INTO `sys_user` VALUES (113, NULL, '13900139002', '13900139002', '01', '', '13900139002', '0', '', '3ac2f99d5f3a3477588218b207bed117', '9ebc90', '0', '0', '127.0.0.1', '2026-10-16 14:42:25', '2026-10-16 14:42:08', '', '2026-10-16 14:42:09', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (111, NULL, '13900000001', '13900000001', '01', '', '13900000001', '0', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/10/30/avatar_20261030153752A017.jpg', '9dc511c637ca92e582593e6aabda5f33', '97751c', '0', '0', '58.16.41.98', '2026-12-03 16:11:27', '2026-10-27 14:19:20', '', '2026-10-14 15:45:53', '', '2026-10-30 15:37:55', NULL);
+INSERT INTO `sys_user` VALUES (112, NULL, '13900139001', 'First', '01', '', '13900139001', '0', 'https://zhinengguanggaopingtai.oss-cn-shanghai.aliyuncs.com/upload/2026/11/19/upload_1795059541928_20261119113903A002.jpg', '349bb6d8622239a1438da865046f7b55', 'c283f6', '0', '0', '58.16.41.98', '2026-12-09 15:08:44', '2026-10-14 17:07:00', '', '2026-10-14 17:06:57', '', '2026-11-19 11:39:05', NULL);
+INSERT INTO `sys_user` VALUES (113, NULL, '13900139002', '13900139002', '01', '', '13900139002', '0', '', '3ac2f99d5f3a3477588218b207bed117', '9ebc90', '0', '0', '127.0.0.1', '2026-12-02 11:39:54', '2026-10-16 14:42:08', '', '2026-10-16 14:42:09', '', NULL, NULL);
 INSERT INTO `sys_user` VALUES (114, NULL, '19885323438', '19885323438', '01', '', '19885323438', '0', '', '3c74f47c609987fd2a4c818a57c42833', 'ff76b4', '0', '0', '127.0.0.1', '2026-10-16 15:52:07', '2026-10-16 15:51:48', '', '2026-10-16 15:51:49', '', NULL, NULL);
 INSERT INTO `sys_user` VALUES (115, NULL, '13911112222', 'Ly', '01', '', '13911112222', '1', 'http://192.168.101.194:8081/profile/upload/2026/11/11/avatar_20261111155212A007.jpg', '411e7ca295bd45b25eb9a718fb6488f5', 'adaa18', '0', '0', '127.0.0.1', '2026-11-18 14:11:04', '2026-10-23 10:14:38', '', '2026-10-23 10:14:33', '', '2026-11-11 17:55:46', NULL);
 INSERT INTO `sys_user` VALUES (116, NULL, '13888888888', '13888888888', '01', '', '13888888888', '0', NULL, 'dd4e030697fb73aac2a06b040550004b', 'e09f4a', '0', '0', '192.168.170.128', '2026-10-23 10:46:08', '2026-10-23 10:45:51', '', '2026-10-23 10:45:46', '', NULL, NULL);
@@ -4302,6 +4842,7 @@ INSERT INTO `sys_user` VALUES (127, NULL, '18785365697', '18785365697', '01', ''
 INSERT INTO `sys_user` VALUES (128, NULL, '13638010667', '13638010667', '01', '', '13638010667', '0', NULL, '1ac3fa685d9feca97446177f642f2c4e', 'f58ee0', '0', '0', '114.138.157.27', '2026-11-18 16:09:38', '2026-11-18 16:09:04', '', '2026-11-18 16:09:03', '', '2026-11-18 16:13:30', NULL);
 INSERT INTO `sys_user` VALUES (129, NULL, '13339620617', '13339620617', '01', '', '13339620617', '0', NULL, '13488fab2d26ddc46a7d67c4d495dc61', '1f3262', '0', '0', '', NULL, '2026-11-18 16:22:34', '', '2026-11-18 16:22:34', '', NULL, NULL);
 INSERT INTO `sys_user` VALUES (130, NULL, '15585102712', '15585102712', '01', '', '15585102712', '0', NULL, 'bbd3b749ea8cc8cea8cb87c6d353dc31', 'ba88de', '0', '0', '', NULL, '2026-11-18 16:24:50', '', '2026-11-18 16:24:49', '', NULL, NULL);
+INSERT INTO `sys_user` VALUES (131, NULL, '13729316392', '13729316392', '01', '', '13729316392', '0', NULL, '4dad0b6aa63df33680cefbe8dde9da4f', '2931d7', '0', '0', '58.16.41.98', '2026-11-27 16:51:03', '2026-11-27 16:48:10', '', '2026-11-27 16:48:09', '', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_user_online
@@ -4321,7 +4862,7 @@ CREATE TABLE `sys_user_online`  (
   `expire_time` int NULL DEFAULT 0 COMMENT '超时时间，单位为分钟',
   `session_data` blob NULL COMMENT '序列化的Session数据，用于服务重启后恢复会话',
   PRIMARY KEY (`sessionId`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '在线用户记录' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '在线用户记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_user_online
@@ -4335,7 +4876,7 @@ CREATE TABLE `sys_user_post`  (
   `user_id` bigint NOT NULL COMMENT '用户ID',
   `post_id` bigint NOT NULL COMMENT '岗位ID',
   PRIMARY KEY (`user_id`, `post_id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户与岗位关联表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户与岗位关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_user_post
@@ -4351,7 +4892,7 @@ CREATE TABLE `sys_user_role`  (
   `user_id` bigint NOT NULL COMMENT '用户ID',
   `role_id` bigint NOT NULL COMMENT '角色ID',
   PRIMARY KEY (`user_id`, `role_id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户和角色关联表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户和角色关联表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_user_role
@@ -4382,6 +4923,7 @@ INSERT INTO `sys_user_role` VALUES (127, 2);
 INSERT INTO `sys_user_role` VALUES (128, 2);
 INSERT INTO `sys_user_role` VALUES (129, 2);
 INSERT INTO `sys_user_role` VALUES (130, 2);
+INSERT INTO `sys_user_role` VALUES (131, 2);
 
 -- ----------------------------
 -- View structure for v_agent_author
@@ -4430,6 +4972,12 @@ CREATE ALGORITHM = UNDEFINED SQL SECURITY DEFINER VIEW `v_agent_course_video` AS
 -- ----------------------------
 DROP VIEW IF EXISTS `v_agent_post`;
 CREATE ALGORITHM = UNDEFINED SQL SECURITY DEFINER VIEW `v_agent_post` AS select `p`.`post_id` AS `post_id`,`p`.`post_title` AS `post_title`,`p`.`category_id` AS `category_id`,`cat`.`category_name` AS `category_name`,`p`.`user_id` AS `user_id`,`u`.`user_name` AS `author_nickname`,left(`p`.`content`,500) AS `content_preview`,`p`.`like_count` AS `like_count`,`p`.`favorite_count` AS `favorite_count`,`p`.`comment_count` AS `comment_count`,`p`.`view_count` AS `view_count`,`p`.`is_featured` AS `is_featured`,(case `p`.`status` when '0' then '已发布' when '1' then '草稿' when '2' then '已下架' when '3' then '待审核' when '4' then '已驳回' else '未知' end) AS `status_name`,`p`.`create_time` AS `create_time`,`p`.`update_time` AS `update_time` from ((`learning_post` `p` left join `learning_category` `cat` on(((`cat`.`category_id` = `p`.`category_id`) and (`cat`.`del_flag` = '0')))) left join `sys_user` `u` on(((`u`.`user_id` = `p`.`user_id`) and (`u`.`del_flag` = '0')))) where (`p`.`del_flag` = '0');
+
+-- ----------------------------
+-- View structure for v_agent_post_content
+-- ----------------------------
+DROP VIEW IF EXISTS `v_agent_post_content`;
+CREATE ALGORITHM = UNDEFINED SQL SECURITY DEFINER VIEW `v_agent_post_content` AS select `p`.`post_id` AS `post_id`,`p`.`post_title` AS `post_title`,`p`.`category_id` AS `category_id`,`cat`.`category_name` AS `category_name`,`p`.`user_id` AS `user_id`,`u`.`user_name` AS `author_nickname`,left(`p`.`content`,4000) AS `content`,`p`.`like_count` AS `like_count`,`p`.`comment_count` AS `comment_count`,`p`.`view_count` AS `view_count`,(case `p`.`status` when '0' then '已发布' when '1' then '草稿' when '2' then '已下架' when '3' then '待审核' when '4' then '已驳回' else '未知' end) AS `status_name`,`p`.`create_time` AS `create_time` from ((`learning_post` `p` left join `learning_category` `cat` on(((`cat`.`category_id` = `p`.`category_id`) and (`cat`.`del_flag` = '0')))) left join `sys_user` `u` on(((`u`.`user_id` = `p`.`user_id`) and (`u`.`del_flag` = '0')))) where (`p`.`del_flag` = '0');
 
 -- ----------------------------
 -- View structure for v_agent_study_stat

@@ -22,7 +22,7 @@ export const AD_REWARDED_VIDEO = ''     // 激励视频（看广告得积分）
 
 // 激励视频来源：'wx' = 微信原生流量主(adUnitId)；'uniad' = uni-ad(adpid)
 // 有自建后端做 SSV 回调 → 用 'wx'；要 App+小程序统一聚合 → 用 'uniad'
-export const AD_REWARDED_PROVIDER = 'uniad'   // 'wx' | 'uniad'
+export const AD_REWARDED_PROVIDER: 'wx' | 'uniad' = 'uniad'   // 'wx' | 'uniad'
 export const AD_PID_REWARDED = '1819020042'   // uni-ad 激励视频 adpid
 export const AD_PID_BANNER = ''               // uni-ad Banner 类 adpid（待填）
 

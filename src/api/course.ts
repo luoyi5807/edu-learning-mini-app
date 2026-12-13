@@ -55,6 +55,12 @@ export interface CourseListParams {
     authorId?: number
 }
 
+/** 课程分页结果（/course/list 返回 { list, total }） */
+export interface CoursePageResult {
+    list: Course[]
+    total: number
+}
+
 /** 后端 learning_course 返回的行结构（列名已 as 驼峰） */
 export interface BackendCourse {
     courseId: number
@@ -256,7 +262,6 @@ export async function getCourseListApi(params: CourseListParams = {}): Promise<C
 
     const body: any = await get(v1('/course/list'), query)
     const rows: BackendCourse[] = (body && Array.isArray(body.rows)) ? body.rows : []
-    console.log('[DEBUG course/list rows] =', JSON.stringify(rows.map(r => ({ id: r.courseId, name: r.courseName, coverUrl: r.coverUrl }))))
     const total = (body && typeof body.total !== 'undefined') ? Number(body.total) : rows.length
     return { list: rows.map(normalizeCourse), total }
 }
@@ -364,16 +369,16 @@ export function getPlayInfoApi(courseId: number, lessonId?: number): Promise<Pla
     return get(v1('/courses/' + courseId + '/play-info'), { lessonId })
 }
 
-/** POST user/courses/{courseId} —— 加入学习 */
+/** 加入学习：POST /api/v1/course/{courseId}/join（仅免费课；付费课需走下单/购物车） */
 export function joinCourseApi(courseId: number): Promise<{ isJoined: boolean }> {
     if (!API_READY.joinCourse) { joinedIds.add(courseId); return Promise.resolve({ isJoined: true }) }
-    return post(v1('/user/courses/' + courseId))
+    return post(v1('/course/' + courseId + '/join')).then(() => ({ isJoined: true }))
 }
 
-/** DELETE user/courses/{courseId} —— 退出学习 */
+/** 退出学习：POST /api/v1/course/{courseId}/quit（幂等，只删选课关系；付费已购课程后端拒绝） */
 export function leaveCourseApi(courseId: number): Promise<void> {
     if (!API_READY.joinCourse) { joinedIds.delete(courseId); return Promise.resolve() }
-    return del(v1('/user/courses/' + courseId))
+    return post(v1('/course/' + courseId + '/quit')).then(() => undefined)
 }
 
 /** 评分信息 GET /api/v1/rating/info?courseId= → {myScore, avgScore, ratingCount}（未评/无人评为 null） */

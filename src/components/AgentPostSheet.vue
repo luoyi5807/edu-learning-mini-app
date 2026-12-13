@@ -63,6 +63,7 @@
 import { ref, computed, nextTick, watch } from 'vue'
 import { API_READY } from '@/config/apiStatus'
 import { communityAskApi } from '@/api/agent'
+import { errorMessage } from '@/utils/error'
 
 interface Cite { title: string; excerpt: string; postId?: number; category?: string }
 interface SheetMsg { id: number; role: 'user' | 'agent'; text: string; cites?: Cite[] }
@@ -104,8 +105,8 @@ async function ask(preset: string) {
     communitySessionId = res.sessionId
     const cites: Cite[] = (res.refs || []).map((r) => ({ title: r.postTitle || '', excerpt: r.excerpt || '', postId: r.postId, category: r.category }))
     messages.value.push({ id: uid(), role: 'agent', text: res.answer || '（社区帖子中没有找到相关内容）', cites })
-  } catch (e: any) {
-    messages.value.push({ id: uid(), role: 'agent', text: (e && (e.msg || e.message)) || '问答服务暂不可用', cites: [] })
+  } catch (e) {
+    messages.value.push({ id: uid(), role: 'agent', text: errorMessage(e, '问答服务暂不可用'), cites: [] })
   } finally {
     sending.value = false
     scrollBottom()

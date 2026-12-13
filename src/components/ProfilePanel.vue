@@ -42,6 +42,7 @@
         >
           <view class="grid-icon" :class="'grid-icon-' + item.color">
             <text class="grid-emoji">{{ item.icon }}</text>
+            <text v-if="item.key === 'cart' && cartCount > 0" class="grid-badge">{{ cartCount > 99 ? '99+' : cartCount }}</text>
           </view>
           <text class="grid-label" :class="{ 'grid-label-logout': item.key === 'logout' }">{{ item.label }}</text>
         </view>
@@ -54,11 +55,13 @@
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { getSignCalendarApi, getUserHomeApi, resolveFileUrl } from '@/api/user'
+import { getCartListApi } from '@/api/cart'
 import { todayKey } from '@/config/apiStatus'
 import { getToken } from '@/utils/request'
 
 const auth = useAuthStore()
 const profileLoading = ref<boolean>(false)
+const cartCount = ref<number>(0)
 
 const user = reactive({
 	nickname: '',
@@ -101,13 +104,14 @@ async function loadProfile() {
 		}
 		await loadSignInfo()
 		await loadHomeStats()
-	} catch (e: any) {
+	} catch (e) {
+		const err = e as { code?: number }
 		// 蓝本 4.7：错误文案需区分「未登录」与「网络问题」
 		if (!getToken()) {
 			user.nickname = '未登录'
 			user.avatarChar = '客'
 			user.bio = '登录后可查看学习进度与签到记录'
-		} else if (e && (e.code === 401 || e.code === 403)) {
+		} else if (err.code === 401 || err.code === 403) {
 			user.nickname = '登录已过期'
 			user.avatarChar = '客'
 			user.bio = '请重新登录后再试'
@@ -150,32 +154,43 @@ async function loadHomeStats() {
 	}
 }
 
+async function loadCartCount() {
+	if (!getToken()) { cartCount.value = 0; return }
+	try { const d = await getCartListApi(); cartCount.value = d.count || 0 } catch (e) { /* 未登录/失败维持 0 */ }
+}
+
 onMounted(() => {
 	loadProfile()
+	loadCartCount()
 	uni.$on('profile:updated', loadProfile)
 	uni.$on('panel:refresh', handlePanelRefresh)
+	uni.$on('cart:changed', loadCartCount)
 })
 
 onUnmounted(() => {
 	uni.$off('profile:updated', loadProfile)
 	uni.$off('panel:refresh', handlePanelRefresh)
+	uni.$off('cart:changed', loadCartCount)
 })
 
 /** 从签到页返回时 Tab 不会重建，靠事件主动刷新签到状态 */
 function handlePanelRefresh() {
 	loadSignInfo()
 	loadHomeStats()
+	loadCartCount()
 }
 
 interface MenuItem { key: string; label: string; icon: string; color: string }
 const menuItems: MenuItem[] = [
   { key: 'task', label: '任务中心', icon: '✅', color: 'green' },
   { key: 'stats', label: '学习数据', icon: '📅', color: 'blue' },
+  { key: 'courses', label: '我的课程', icon: '📚', color: 'blue' },
   { key: 'history', label: '观看历史', icon: '🕐', color: 'orange' },
   { key: 'favorites', label: '我的收藏', icon: '⭐', color: 'yellow' },
   { key: 'likes', label: '我的点赞', icon: '❤️', color: 'pink' },
   { key: 'notes', label: '笔记本', icon: '📖', color: 'purple' },
   { key: 'articles', label: '我的发布', icon: '📝', color: 'blue' },
+  { key: 'cart', label: '购物车', icon: '🛒', color: 'pink' },
   { key: 'orders', label: '我的订单', icon: '🧾', color: 'orange' },
   { key: 'settings', label: '设置', icon: '⚙️', color: 'gray' },
   { key: 'logout', label: '退出登录', icon: '🚪', color: 'gray' }
@@ -205,6 +220,10 @@ function handleMenuTap(item: MenuItem) {
   }
   if (item.key === 'articles') {
     uni.navigateTo({ url: '/pages-sub/article/my' })
+    return
+  }
+  if (item.key === 'cart') {
+    uni.navigateTo({ url: '/pages-sub/course/cart' })
     return
   }
   if (item.key === 'orders') {
@@ -285,10 +304,15 @@ function handleGoBlogHome() { uni.navigateTo({ url: '/pages-sub/mine/blog-home' 
 }
 .grid-item-pressed { opacity: 0.7; }
 .grid-icon {
+  position: relative;
   width: 108rpx; height: 108rpx; border-radius: 28rpx;
   display: flex; align-items: center; justify-content: center;
 }
-.grid-emoji { font-size: 52rpx; }
+.grid-badge {
+  position: absolute; top: -8rpx; right: -8rpx; min-width: 36rpx; height: 36rpx;
+  padding: 0 8rpx; border-radius: 18rpx; background-color: $edu-accent-coral;
+  color: #FFFFFF; font-size: 22rpx; font-weight: 700; line-height: 36rpx; text-align: center;
+}
 .grid-label { margin-top: 16rpx; font-size: 26rpx; color: $edu-text-primary; }
 .grid-label-logout { color: $edu-accent-coral; }
 /* 宫格图标底色（对齐设计图各功能主题色：浅底 + 彩色图标） */

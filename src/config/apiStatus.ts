@@ -49,8 +49,8 @@ export const API_READY = {
     courseDetail: true,
     /** GET courses/{id}/play-info（播放凭证） */
     playInfo: false,
-    /** POST/DELETE user/courses/{id}（加入 / 退出学习） */
-    joinCourse: false,
+    /** 加入 / 退出学习：POST /api/v1/course/{id}/join（仅免费课）、POST /api/v1/course/{id}/quit（幂等，付费已购拒绝）（后端已就绪） */
+    joinCourse: true,
     /** 课程评分 POST/GET courses/{id}/rating(s) */
     courseRating: true,
     /** GET user/download-records */
@@ -81,7 +81,15 @@ export const API_READY = {
     /** 学习时长上报 POST /api/v1/learn/report（后端已就绪：courseVideo 心跳，记学习时长并内部结算积分；短视频不上报） */
     learnReport: true,
     /** 积分商城 /api/v1/shop/*（product/category/order/exchange/address，后端已就绪：兑换当场返回兑换码；地址为独立地址簿，不随兑换提交、无配送状态） */
-    mall: true
+    mall: true,
+    /** 课程购物车 /api/v1/mall/course/cart/*（list/add/remove/clear/confirm/checkout/mock-pay，后端已就绪，learning_cart 表已建） */
+    courseCart: true,
+    /** 举报 /api/v1/report/*（reasons 字典 + post/comment 提交，后端已就绪，learning_report 表；重复举报由后端唯一键拦截） */
+    report: true,
+    /** 通用广告位配置 */
+    adConfig: true,
+    // 我的选课列表（按选课关系返回全部，含已购未学）
+    courseMy: true,
 }
 
 function pad(n: number): string {

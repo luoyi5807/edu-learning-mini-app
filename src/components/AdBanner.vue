@@ -1,31 +1,59 @@
 <template>
-  <!-- App 端真实 uni-ad：包进 APP-PLUS，微信小程序编译时整块剔除，避免触发 DCloud 登录 -->
-  <!-- #ifdef APP-PLUS -->
-  <view class="ad-banner" v-if="adpid && !simulate">
-    <ad :adpid="adpid" class="ad-real" />
-  </view>
-  <!-- #endif -->
-  <!-- 模拟广告：无真实投放时渲染高仿真广告卡（演示/答辩用）；独立 v-if，与真实分支互斥 -->
-  <view class="ad-banner ad-sim" v-if="simulate">
-    <view class="sim-card">
-      <view class="sim-media">
-        <text class="sim-brand">{{ creative.brand }}</text>
-        <text class="sim-slogan">{{ creative.slogan }}</text>
-      </view>
-      <view class="sim-bar">
-        <view class="sim-cta"><text class="sim-cta-text">{{ creative.cta }}</text></view>
-        <text class="sim-tag">广告</text>
+  <!-- 后端关闭广告时整块隐藏 -->
+  <view class="ad-banner" v-if="visible">
+    <!-- App 端真实 uni-ad -->
+    <!-- #ifdef APP-PLUS -->
+    <view v-if="adpid && !simulate">
+      <ad :adpid="adpid" class="ad-real" />
+    </view>
+    <!-- #endif -->
+    <!-- 微信小程序真实流量主 Banner -->
+    <!-- #ifdef MP-WEIXIN -->
+    <view v-if="wxAdUnitId && !simulate">
+      <ad :ad-unit-id="wxAdUnitId" class="ad-real" />
+    </view>
+    <!-- #endif -->
+    <!-- 模拟广告 -->
+    <view class="ad-sim" v-if="simulate || (!adpid && !wxAdUnitId)">
+      <view class="sim-card">
+        <view class="sim-media">
+          <text class="sim-brand">{{ creative.brand }}</text>
+          <text class="sim-slogan">{{ creative.slogan }}</text>
+        </view>
+        <view class="sim-bar">
+          <view class="sim-cta"><text class="sim-cta-text">{{ creative.cta }}</text></view>
+          <text class="sim-tag">广告</text>
+        </view>
       </view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { AD_SIMULATE } from '@/config/env'
+import { fetchAdConfig, isAdEnabledForScene, canShowAd, recordAdShow } from '@/api/ad'
 
-const props = defineProps<{ unitId?: string; scene?: string; adpid?: string }>()
+const props = defineProps<{
+  unitId?: string
+  scene?: string
+  sceneCode?: string
+  adpid?: string
+}>()
+
 const simulate = AD_SIMULATE
+const serverOn = ref<boolean>(true)
+
+onMounted(async () => {
+  await fetchAdConfig()
+  const code = props.sceneCode || 'global'
+  serverOn.value = isAdEnabledForScene(code) && canShowAd()
+  if (serverOn.value) recordAdShow()
+})
+
+const visible = computed(() => serverOn.value)
+
+const wxAdUnitId = computed(() => props.unitId || '')
 
 const CREATIVES = [
   { brand: '网易云课堂', slogan: '限时秒杀 · 好课 1 折起', cta: '立即抢购' },
@@ -34,7 +62,7 @@ const CREATIVES = [
   { brand: '菜鸟教程', slogan: '零基础入门，边学边练', cta: '开始学习' },
 ]
 const creative = computed(() => {
-  const key = props.scene || ''
+  const key = props.scene || props.sceneCode || ''
   let idx = 0
   for (let i = 0; i < key.length; i++) idx += key.charCodeAt(i)
   return CREATIVES[idx % CREATIVES.length]

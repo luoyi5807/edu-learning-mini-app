@@ -18,7 +18,7 @@
     <ErrorState v-else-if="state === 'error'" text="加载失败" @retry="loadDetail" />
     <block v-else-if="article">
       <scroll-view class="content-scroll" scroll-y :show-scrollbar="false" :scroll-into-view="scrollInto" scroll-with-animation>
-        <text class="article-title">{{ article.title }}</text>
+        <text class="article-title" @longpress="openReportPost">{{ article.title }}</text>
 
         <view class="author-row">
           <view class="author-left" @tap="goAuthor">
@@ -50,7 +50,7 @@
           <text class="pn-item pn-right" v-if="article.nextArticle" @tap="goArticle(article.nextArticle!.articleId)">{{ article.nextArticle.title }} ›</text>
         </view>
 
-        <AdBanner :adpid="AD_PID_BANNER" :unit-id="AD_BANNER_ARTICLE" scene="文章" />
+        <AdBanner :adpid="AD_PID_BANNER" :unit-id="AD_BANNER_ARTICLE" scene="文章" scene-code="global" />
 
         <view class="comment-section">
           <text class="comment-header">评论 {{ article.commentCount }}</text>
@@ -62,7 +62,7 @@
             </view>
             <view class="comment-body">
               <text class="comment-name" @tap="goUser(c.userId)">{{ c.nickName }}</text>
-              <text class="comment-content">{{ c.content }}</text>
+              <text class="comment-content" @longpress="openReportComment(c.commentId)">{{ c.content }}</text>
               <view class="comment-foot">
                 <text class="comment-time">{{ c.createTime }}</text>
                 <text class="comment-reply-btn" @tap="startReply(c)">回复</text>
@@ -76,7 +76,7 @@
                     <text class="reply-name" @tap="goUser(r.userId)">{{ r.nickName }}</text>
                     <text v-if="r.replyToUserName" class="reply-to" @tap="goUser(r.replyToUserId || 0)"> 回复 {{ r.replyToUserName }}</text>
                     <text class="reply-colon">：</text>
-                    <text class="reply-content">{{ r.content }}</text>
+                    <text class="reply-content" @longpress="openReportComment(r.commentId)">{{ r.content }}</text>
                   </view>
                   <view class="reply-actions">
                     <text class="reply-btn" @tap="startReply(r, c)">回复</text>
@@ -86,6 +86,9 @@
               <text class="view-replies" v-if="(c.replyCount || 0) > 2" @tap="toggleReplies(c)">{{ isReplyExpanded(c) ? '收起 ⌃' : '展开 ' + c.replyCount + ' 条回复 ⌄' }}</text>
             </view>
           </view>
+        </view>
+        <view class="load-more" v-if="commentHasMore" @tap="loadMoreComments">
+          <text class="load-more-text">{{ commentLoading ? '加载中…' : '加载更多评论' }}</text>
         </view>
         <view class="bottom-space"></view>
       </scroll-view>
@@ -144,6 +147,9 @@
 
       <!-- 问阿星：帖子内半屏问答弹层（图11/12）-->
       <AgentPostSheet :visible="askVisible" :title="article.title" :post-id="articleId" @close="askVisible = false" />
+
+      <!-- 举报弹层：帖子 / 评论 -->
+      <ReportDialog :visible="reportVisible" :target-type="reportTargetType" :target-id="reportTargetId" @close="reportVisible = false" />
     </block>
   </view>
 </template>
@@ -155,11 +161,11 @@ import LoadingState from '@/components/LoadingState.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import AdBanner from '@/components/AdBanner.vue'
-import { AD_BANNER_ARTICLE } from '@/config/env'
+import { AD_BANNER_ARTICLE, AD_PID_BANNER } from '@/config/env'
 import { useAuthStore } from '@/store/auth'
 import { getArticleDetailApi } from '@/api/article'
 import { getCommentsApi, getRepliesApi, addCommentApi, likeCommentApi, locateCommentApi } from '@/api/comment'
-import { toggleLikeApi, toggleFavoriteApi, reportShareApi } from '@/api/interaction'
+import { toggleLikeApi, toggleFavoriteApi, getInteractionStatusApi, reportShareApi } from '@/api/interaction'
 import { addNoteApi } from '@/api/notes'
 import { followUserApi, unfollowUserApi, getFollowStatusApi } from '@/api/user'
 import { reportWatchApi } from '@/api/points'
@@ -167,6 +173,7 @@ import { reportHistoryApi } from '@/api/interaction'
 import { CONTENT_MIN_SECONDS } from '@/composables/pointsRule'
 import { useTheme } from '@/composables/useTheme'
 import AgentPostSheet from '@/components/AgentPostSheet.vue'
+import ReportDialog from '@/components/ReportDialog.vue'
 import type { ArticleDetailDto, ArticleTag, CommentDto } from '@/types/article'
 
 const auth = useAuthStore()
@@ -196,6 +203,22 @@ const locateComment = ref<number>(0)
 const highlightComment = ref<number>(0)
 const scrollInto = ref<string>('')
 let locatedDone = false
+
+/* ===== 举报 ===== */
+const reportVisible = ref<boolean>(false)
+const reportTargetType = ref<'post' | 'comment'>('post')
+const reportTargetId = ref<number>(0)
+function openReportPost() {
+  if (!article.value) return
+  reportTargetType.value = 'post'
+  reportTargetId.value = articleId.value
+  reportVisible.value = true
+}
+function openReportComment(id: number) {
+  reportTargetType.value = 'comment'
+  reportTargetId.value = id
+  reportVisible.value = true
+}
 
 const draft = ref<string>('')
 const sending = ref<boolean>(false)
@@ -273,6 +296,7 @@ async function loadDetail() {
   try {
     article.value = await getArticleDetailApi(articleId.value)
     state.value = 'ready'
+    backfillInteraction()
     loadFollowState()
     loadComments()
     startReadTimer()
@@ -283,10 +307,27 @@ async function loadDetail() {
   }
 }
 
-async function loadComments(page = 1) {
+const commentPage = ref<number>(1)
+const commentHasMore = ref<boolean>(false)
+const commentLoading = ref<boolean>(false)
+
+async function loadComments(page = 1, append = false) {
   const res = await getCommentsApi(1, articleId.value, undefined, 20, page)
-  comments.value = (res as any).list || []
-  if (article.value) article.value = { ...article.value, commentCount: comments.value.length }
+  const list = res.list || []
+  comments.value = append ? comments.value.concat(list) : list
+  commentPage.value = page
+  const total = typeof res.total === 'number' ? res.total : comments.value.length
+  commentHasMore.value = comments.value.length < total
+  // 评论数用服务端口径，不能覆盖成当前页条数
+  if (article.value) article.value = { ...article.value, commentCount: total }
+}
+
+async function loadMoreComments() {
+  if (commentLoading.value || !commentHasMore.value) return
+  commentLoading.value = true
+  try { await loadComments(commentPage.value + 1, true) }
+  catch (e) { uni.showToast({ title: '加载更多评论失败', icon: 'none' }) }
+  finally { commentLoading.value = false }
 }
 
 /** GET /comment/locate：拿目标评论所在页码/所属一级评论，翻页加载后滚动高亮 */
@@ -320,20 +361,39 @@ async function refreshCommentReplies(rootId: number) {
   if (idx >= 0) comments.value[idx] = { ...comments.value[idx], replies: list, replyCount: list.length }
 }
 
+/** 回填当前用户对本文的点赞/收藏状态：接口是服务端 toggle，状态不对会被"取消" */
+async function backfillInteraction() {
+  const a = article.value
+  if (!a) return
+  try {
+    const [likedIds, favIds] = await Promise.all([
+      getInteractionStatusApi(1, 1, [a.articleId]),
+      getInteractionStatusApi(1, 2, [a.articleId])
+    ])
+    if (!article.value) return
+    article.value = {
+      ...article.value,
+      isLiked: likedIds.includes(Number(a.articleId)),
+      isFavorited: favIds.includes(Number(a.articleId))
+    }
+  } catch (e) { /* 回填失败不阻塞阅读，按钮保持默认未操作态 */ }
+}
+
 async function handleLike() {
   if (!article.value) return
   const before = article.value
-  article.value = { ...before, isLiked: !before.isLiked, likeCount: before.likeCount + (before.isLiked ? -1 : 1) }
-  try { await toggleLikeApi(1, before.articleId, before.isLiked) }
-  catch (e) { article.value = before; uni.showToast({ title: '操作失败', icon: 'none' }) }
+  try {
+    const res = await toggleLikeApi(1, before.articleId, before.isLiked)
+    article.value = { ...before, isLiked: !!res.isLiked, likeCount: Number(res.likeCount ?? before.likeCount) }
+  } catch (e) { article.value = before; uni.showToast({ title: '操作失败', icon: 'none' }) }
 }
 
 async function handleFavorite() {
   if (!article.value) return
   const before = article.value
-  article.value = { ...before, isFavorited: !before.isFavorited }
   try {
-    await toggleFavoriteApi(1, before.articleId, before.isFavorited)
+    const res = await toggleFavoriteApi(1, before.articleId, before.isFavorited)
+    article.value = { ...before, isFavorited: !!res.isFavorited, favoriteCount: Number(res.favoriteCount ?? before.favoriteCount) }
     uni.showToast({ title: article.value.isFavorited ? '已收藏' : '已取消收藏', icon: 'none' })
   } catch (e) { article.value = before }
 }
@@ -558,4 +618,6 @@ onUnload(stopReadTimer)
 .note-btn { font-size: 30rpx; padding: 16rpx 48rpx; border-radius: 44rpx; margin-left: 24rpx; }
 .note-cancel { color: $edu-text-secondary; background-color: $edu-surface-variant; }
 .note-save { color: #FFFFFF; font-weight: 600; @include eduBrandGradient; }
+.load-more { padding: 20rpx 0 8rpx; display: flex; justify-content: center; }
+.load-more-text { font-size: 26rpx; color: $edu-primary; }
 </style>

@@ -24,6 +24,7 @@
 <script setup lang="ts">
 import { reactive, computed } from 'vue'
 import { addMemoryApi } from '@/api/agent'
+import { errorMessage } from '@/utils/error'
 
 interface Cand { candidateId: string; content: string; reason?: string }
 const props = defineProps<{ candidates: Cand[] }>()
@@ -39,9 +40,9 @@ async function save(c: Cand) {
     await addMemoryApi(c.content, 'app')
     states[c.candidateId] = 'saved'
     uni.showToast({ title: '已记住', icon: 'none' })
-  } catch (e: any) {
+  } catch (e) {
     states[c.candidateId] = 'pending'
-    uni.showToast({ title: (e && (e.msg || e.message)) || '保存失败', icon: 'none' })
+    uni.showToast({ title: errorMessage(e, '保存失败'), icon: 'none' })
   }
 }
 function ignore(c: Cand) { states[c.candidateId] = 'ignored' }

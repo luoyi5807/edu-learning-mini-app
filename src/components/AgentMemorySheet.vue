@@ -48,6 +48,7 @@ import LoadingState from '@/components/LoadingState.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { API_READY } from '@/config/apiStatus'
 import { listMemoriesApi, addMemoryApi, updateMemoryApi, deleteMemoryApi, type AgentMemoryRow } from '@/api/agent'
+import { errorMessage } from '@/utils/error'
 
 const props = defineProps<{ visible: boolean }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -75,7 +76,7 @@ async function add() {
   if (c.length > 500) { uni.showToast({ title: '单条最多 500 字', icon: 'none' }); return }
   saving.value = true
   try { await addMemoryApi(c, 'app'); draft.value = ''; await load() }
-  catch (e: any) { uni.showToast({ title: (e && (e.msg || e.message)) || '添加失败', icon: 'none' }) }
+  catch (e) { uni.showToast({ title: errorMessage(e, '添加失败'), icon: 'none' }) }
   finally { saving.value = false }
 }
 
@@ -84,7 +85,7 @@ async function saveEdit(r: AgentMemoryRow) {
   const c = editText.value.trim()
   if (!c) return
   try { await updateMemoryApi(r.memoryId, c); editingId.value = 0; await load() }
-  catch (e: any) { uni.showToast({ title: (e && (e.msg || e.message)) || '更新失败', icon: 'none' }) }
+  catch (e) { uni.showToast({ title: errorMessage(e, '更新失败'), icon: 'none' }) }
 }
 function remove(r: AgentMemoryRow) {
   uni.showModal({
@@ -92,7 +93,7 @@ function remove(r: AgentMemoryRow) {
     success: async (m) => {
       if (!m.confirm) return
       try { await deleteMemoryApi(r.memoryId); await load() }
-      catch (e: any) { uni.showToast({ title: (e && (e.msg || e.message)) || '删除失败', icon: 'none' }) }
+      catch (e) { uni.showToast({ title: errorMessage(e, '删除失败'), icon: 'none' }) }
     }
   })
 }

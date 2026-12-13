@@ -424,12 +424,13 @@ async function sendStream(text: string, cap: string, courseId?: number, imageUrl
     currentRequestId = res.requestId || ''
     currentSessionId.value = res.sessionId
     currentId.value = res.sessionId
+    // 注意：不在这里 clearTimeout(guard)。提交成功只代表服务端已受理，
+    // 若 WS 中途断开且 done 丢失，60s 后由 guard 收敛气泡并复位 sending，避免永久卡死。
   } catch (e) {
+    clearTimeout(guard)
     if (currentStream === msg) { currentStream = null; currentRequestId = ''; sending.value = false }
     msg.streaming = false
     await sendSync(text, cap, courseId, msg, imageUrls)
-  } finally {
-    clearTimeout(guard)
   }
 }
 

@@ -231,6 +231,8 @@ const cells = computed<DayCell[]>(() => {
 interface MonthRecord { dateKey: string; label: string; points: number }
 
 const weekdayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+/** 日历表头（模板 weekLabels 使用，单字更紧凑） */
+const weekLabels = ['日', '一', '二', '三', '四', '五', '六']
 
 /** 后端记录映射：dateKey(yyyy-MM-dd) → 当日积分 */
 const pointsByDate = ref<Record<string, number>>({})

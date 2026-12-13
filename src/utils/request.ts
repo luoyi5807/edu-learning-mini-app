@@ -46,6 +46,8 @@ interface RequestOptions {
     showError?: boolean
     /** 401 时不弹提示、不跳登录页（观看历史上报/查断点这类后台尽力型请求用），默认 false */
     silentAuth?: boolean
+    /** 写操作幂等键：调用方在同一业务操作的重试中复用同一个值；不传则每次随机 */
+    idempotencyKey?: string
 }
 
 function toLogin() {
@@ -63,20 +65,20 @@ function pruneEmpty(data: any): any {
     return out
 }
 
-export function request<T = any>(opts: RequestOptions): Promise<ApiResult<T>> {
-    const { url, method = 'GET', data, header = {}, auth = true, showError = true, silentAuth = false } = opts
+export function request<T = any>(opts: RequestOptions): Promise<T> {
+    const { url, method = 'GET', data, header = {}, auth = true, showError = true, silentAuth = false, idempotencyKey } = opts
     const sendData = method === 'GET' ? pruneEmpty(data) : data
     // 调用方传的多为 /api/v1/xxx 相对路径，统一在此拼 BASE_URL；已是完整 http(s) 地址则原样
     const fullUrl = /^https?:\/\//i.test(url) ? url : BASE_URL + (url.startsWith('/') ? url : '/' + url)
 
-    return new Promise<ApiResult<T>>((resolve, reject) => {
+    return new Promise<T>((resolve, reject) => {
         const headers: Record<string, string> = { 'Content-Type': 'application/json', ...header }
         if (auth) {
             const token = getToken()
             if (token) headers['Authorization'] = token.startsWith('Bearer ') ? token : 'Bearer ' + token
         }
         if (method === 'POST' || method === 'PUT') {
-            headers['X-Idempotent-Token'] = genIdempotentToken()
+            headers['X-Idempotent-Token'] = idempotencyKey || header['X-Idempotent-Token'] || genIdempotentToken()
         }
 
         uni.request({
@@ -123,7 +125,7 @@ export function request<T = any>(opts: RequestOptions): Promise<ApiResult<T>> {
                     if (typeof r.message === 'undefined' && typeof r.msg !== 'undefined') r.message = r.msg
                     if (typeof r.msg === 'undefined' && typeof r.message !== 'undefined') r.msg = r.message
                 }
-                resolve(r)
+                resolve(r as unknown as T)
             },
             fail: (err: any) => {
                 if (showError) uni.showToast({ title: '网络请求失败', icon: 'none' })

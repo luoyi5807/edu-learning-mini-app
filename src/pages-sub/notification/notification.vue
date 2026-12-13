@@ -128,13 +128,22 @@ function handleTab(v: number) {
 async function handleOpen(n: NotificationDto) {
   if (!n.isRead) {
     n.isRead = true
-    await markNoticeReadApi(n.noticeId)
-    unreadMap.value = { ...unreadMap.value, [n.type]: Math.max(0, (unreadMap.value[n.type] || 0) - 1) }
-    refreshUnread()
+    try {
+      await markNoticeReadApi(n.noticeId)
+      unreadMap.value = { ...unreadMap.value, [n.type]: Math.max(0, (unreadMap.value[n.type] || 0) - 1) }
+      refreshUnread()
+    } catch (e) { /* 标记已读失败不阻塞跳转，未读数下次进入会重新拉取 */ }
   }
   if (n.type === 4) {
     // 关注：跳对方主页
     if (n.actorUserId) uni.navigateTo({ url: `/pages-sub/mine/blog-home?userId=${n.actorUserId}` })
+    return
+  }
+  if (n.type === 6) {
+    // 审核结果：课程/文章详情（后端 type=6，targetType 2=课程 1=帖子）
+    if (n.targetType === 2 && n.targetId) uni.navigateTo({ url: `/pages-sub/course/detail?courseId=${n.targetId}` })
+    else if (n.targetType === 1 && n.targetId) uni.navigateTo({ url: `/pages-sub/article/detail?articleId=${n.targetId}` })
+    else uni.showToast({ title: '审核内容已不存在', icon: 'none' })
     return
   }
   // 评论/回复且携带 commentId：先调 locate 拿真实目标与页码，精准跳到那条评论
@@ -160,7 +169,8 @@ async function handleOpen(n: NotificationDto) {
   if (n.targetType === 1 && n.targetId) {
     uni.navigateTo({ url: `/pages-sub/article/detail?articleId=${n.targetId}` })
   } else if (n.targetType === 3) {
-    uni.reLaunch({ url: '/pages/index/index?tab=video' })
+    // 短视频点赞/收藏：带上 videoId，首页视频 Tab 会定位到目标视频
+    uni.reLaunch({ url: `/pages/index/index?tab=video&videoId=${n.targetId}` })
   }
 }
 

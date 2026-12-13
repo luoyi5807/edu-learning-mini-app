@@ -62,7 +62,7 @@
     </view>
 
     <!-- 广告位：真实流量主 Banner 或演示占位（AdBanner 内部判断） -->
-    <AdBanner :adpid="AD_PID_BANNER" :unit-id="AD_BANNER_HOME" scene="首页" />
+    <AdBanner :adpid="AD_PID_BANNER" :unit-id="AD_BANNER_HOME" scene="首页" scene-code="home" />
 
     <!-- 排序标签：高分 / 热门 / 最新 -->
     <view class="sort-tabs">
@@ -107,14 +107,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { Course, CourseCategory } from '@/types/course'
 import { getCourseListApi } from '@/api/course'
 import { getBannerListApi, type Banner } from '@/api/banner'
 import { getCourseCategoryListApi, leafCategories } from '@/api/category'
 import { useNotification } from '@/composables/useNotification'
 import AdBanner from '@/components/AdBanner.vue'
-import { AD_BANNER_HOME } from '@/config/env'
+import { AD_BANNER_HOME, AD_PID_BANNER } from '@/config/env'
+import { errorMessage } from '@/utils/error'
 
 const { hasUnread } = useNotification()
 
@@ -222,8 +223,8 @@ async function loadCourses(reset: boolean) {
     courses.value = reset ? res.list : courses.value.concat(res.list)
     total.value = res.total
     pageNum.value = page
-  } catch (e: any) {
-    if (reset) error.value = (e && (e.msg || e.message)) || '课程加载失败'
+  } catch (e) {
+    if (reset) error.value = errorMessage(e, '课程加载失败')
     else uni.showToast({ title: '加载失败，请重试', icon: 'none' })
   } finally {
     loading.value = false
@@ -245,7 +246,19 @@ function selectSort(key: 'avgScore' | 'likeCount' | 'createTime') {
 function handleLoadMore() { loadCourses(false) }
 function retry() { loadBanners(); loadCourses(true) }
 
-onMounted(() => { loadCategories(); loadBanners(); loadCourses(true) })
+/** 首页下拉刷新：重新拉分类、轮播与第一页课程（由 index.vue 的 refresher 触发） */
+function refreshFromPull() {
+  loadCategories()
+  loadBanners()
+  if (loading.value) return
+  loadCourses(true)
+}
+
+onMounted(() => {
+  loadCategories(); loadBanners(); loadCourses(true)
+  uni.$on('home:refresh', refreshFromPull)
+})
+onUnmounted(() => { uni.$off('home:refresh', refreshFromPull) })
 
 function formatCount(n: number): string {
   if (n >= 10000) return (n / 10000).toFixed(1) + '万'

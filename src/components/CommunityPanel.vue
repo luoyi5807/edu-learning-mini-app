@@ -41,7 +41,7 @@
     </view>
 
     <!-- 广告位：真实流量主 Banner 或演示占位（AdBanner 内部判断） -->
-    <AdBanner :adpid="AD_PID_BANNER" :unit-id="AD_BANNER_COMMUNITY" scene="社区" />
+    <AdBanner :adpid="AD_PID_BANNER" :unit-id="AD_BANNER_COMMUNITY" scene="社区" scene-code="community" />
 
     <LoadingState v-if="state === 'loading'" text="正在加载文章…" />
     <ErrorState v-else-if="state === 'error'" text="文章加载失败" @retry="loadArticles" />
@@ -49,7 +49,7 @@
     <view class="article-list" v-else>
       <block v-for="(it, idx) in feedItems" :key="it.kind === 'a' ? 'a-' + it.a.articleId : 'ad-' + idx">
         <!-- 信息流广告卡：每 5 篇文章插 1 条 -->
-        <AdBanner v-if="it.kind === 'ad'" :adpid="AD_PID_BANNER" :unit-id="AD_BANNER_COMMUNITY" scene="社区" />
+        <AdBanner v-if="it.kind === 'ad'" :adpid="AD_PID_BANNER" :unit-id="AD_BANNER_COMMUNITY" scene="社区" scene-code="community" />
         <view v-else class="article-card" hover-class="article-card-pressed" @tap="handleOpen(it.a)">
           <view class="article-title-row">
             <text class="essence-badge" v-if="it.a.essence === 1">精华</text>
@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import LoadingState from '@/components/LoadingState.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -90,7 +90,7 @@ import AdBanner from '@/components/AdBanner.vue'
 import { getArticleListApi } from '@/api/article'
 import { getArticleCategoryTreeApi, type CategoryNode } from '@/api/category'
 import type { ArticleDto } from '@/types/article'
-import { AD_BANNER_COMMUNITY } from '@/config/env'
+import { AD_BANNER_COMMUNITY, AD_PID_BANNER } from '@/config/env'
 
 const PAGE_SIZE = 20
 const sortTabs = [
@@ -176,6 +176,7 @@ function goPublish() { uni.navigateTo({ url: '/pages-sub/article/publish' }) }
 
 onMounted(async () => {
   loadArticles()
+  uni.$on('community:refresh', loadArticles)
   try {
     const cats = await getArticleCategoryTreeApi()
     if (cats.length > 0) {
@@ -185,6 +186,7 @@ onMounted(async () => {
     // 分类接口失败时只保留「全部」，列表本身仍可浏览
   }
 })
+onUnmounted(() => { uni.$off('community:refresh', loadArticles) })
 </script>
 
 <style lang="scss" scoped>

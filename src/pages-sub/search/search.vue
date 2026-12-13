@@ -20,6 +20,11 @@
       <view class="type-tab" :class="{ 'type-tab-active': type === 2 }" @tap="switchType(2)"><text class="type-tab-text">视频课程</text><view class="type-underline" v-if="type === 2"></view></view>
     </view>
 
+    <view class="filter-bar" v-if="categoryId > 0">
+      <text class="filter-label">已按分类筛选</text>
+      <text class="filter-clear" @tap="clearCategoryFilter">清除筛选</text>
+    </view>
+
     <!-- 未搜索：历史 + 热词 -->
     <block v-if="!searched">
       <view class="section" v-if="history.length">
@@ -42,6 +47,7 @@
     <!-- 搜索结果 -->
     <block v-else>
       <LoadingState v-if="state === 'loading'" text="搜索中…" />
+      <ErrorState v-else-if="state === 'error'" text="加载失败，请重试" @retry="doSearch" />
       <EmptyState v-else-if="resultCount === 0" text="没有找到相关内容" />
       <view class="result-list" v-else-if="type === 1">
         <view v-for="a in articles" :key="a.articleId" class="result-card" @tap="openArticle(a)">
@@ -65,6 +71,7 @@ import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import LoadingState from '@/components/LoadingState.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import ErrorState from '@/components/ErrorState.vue'
 import { getHotWordsApi, searchArticlesApi, getSearchHistory, addSearchHistory, clearSearchHistory as clearHistoryApi } from '@/api/search'
 import { searchCoursesApi, getCourseListApi } from '@/api/course'
 import { useTheme } from '@/composables/useTheme'
@@ -89,8 +96,9 @@ const autoFocus = ref<boolean>(true)
 const keyword = ref<string>('')
 const type = ref<number>(1)          // 1 文章  2 课程
 const categoryId = ref<number>(0)    // 从分类页带入：无关键词时按分类浏览课程
+const browse = ref<boolean>(false)   // 分类页"全部课程"入口：无关键词、无分类时浏览全部课程
 const searched = ref<boolean>(false)
-const state = ref<'loading' | 'ready'>('ready')
+const state = ref<'loading' | 'ready' | 'error'>('ready')
 
 const history = ref<string[]>([])
 const hotWords = ref<string[]>([])
@@ -100,7 +108,7 @@ const resultCount = computed<number>(() => (type.value === 1 ? articles.value.le
 
 async function doSearch() {
   const kw = keyword.value.trim()
-  if (!kw && !(categoryId.value && type.value === 2)) { uni.showToast({ title: '请输入关键词', icon: 'none' }); return }
+  if (!kw && !browse.value && !(categoryId.value && type.value === 2)) { uni.showToast({ title: '请输入关键词', icon: 'none' }); return }
   if (kw) addSearchHistory(kw)
   history.value = getSearchHistory()
   searched.value = true
@@ -109,11 +117,19 @@ async function doSearch() {
     if (type.value === 1) articles.value = await searchArticlesApi(kw)
     else if (kw) courses.value = await searchCoursesApi(kw)
     else {
-      const res = await getCourseListApi({ pageNum: 1, pageSize: 20, sortBy: 'likeCount', categoryId: categoryId.value })
+      const res = await getCourseListApi({ pageNum: 1, pageSize: 20, sortBy: 'likeCount', categoryId: categoryId.value || undefined })
       courses.value = res.list
     }
     state.value = 'ready'
-  } catch (e) { state.value = 'ready' }
+  } catch (e) { state.value = 'error' }
+}
+
+/** 清空分类筛选，回到全部课程 */
+function clearCategoryFilter() {
+  categoryId.value = 0
+  browse.value = true
+  type.value = 2
+  doSearch()
 }
 
 function switchType(t: number) {
@@ -133,8 +149,14 @@ function goBack() {
 
 onLoad(async (query) => {
   if (query && query.type) type.value = Number(query.type) === 2 ? 2 : 1
+  if (query && query.browse) {
+    browse.value = true
+    type.value = 2
+    doSearch()
+  }
   if (query && query.categoryId) {
     categoryId.value = Number(query.categoryId) || 0
+    browse.value = false
     if (categoryId.value > 0) { type.value = 2; doSearch() }
   }
   if (query && query.keyword) { keyword.value = query.keyword; doSearch() }
@@ -162,6 +184,10 @@ onLoad(async (query) => {
 .type-tab-text { font-size: 30rpx; color: $edu-text-secondary; }
 .type-tab-active .type-tab-text { font-size: 32rpx; font-weight: 700; color: $edu-primary; }
 .type-underline { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 96rpx; height: 6rpx; border-radius: 3rpx; background: $edu-primary; }
+
+.filter-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 20rpx; padding: 18rpx 24rpx; border-radius: 16rpx; @include eduSurfaceWash; }
+.filter-label { font-size: 26rpx; color: $edu-text-secondary; }
+.filter-clear { font-size: 26rpx; font-weight: 600; color: $edu-primary; }
 
 .section { margin-top: 40rpx; }
 .section-head { display: flex; align-items: center; justify-content: space-between; }

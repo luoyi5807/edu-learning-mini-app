@@ -33,7 +33,16 @@
     </view>
 
     <!-- 内容面板：各自独立滚动，v-show 常驻不销毁 -->
-    <scroll-view class="panel" scroll-y :style="{ top: panelTop }" :hidden="activeTab !== 'home'" @scroll="onScroll">
+    <scroll-view
+      class="panel"
+      scroll-y
+      :style="{ top: panelTop }"
+      :hidden="activeTab !== 'home'"
+      refresher-enabled
+      :refresher-triggered="refreshing"
+      @refresherrefresh="onRefresh"
+      @scroll="onScroll"
+    >
       <HomePanel />
     </scroll-view>
     <scroll-view class="panel" scroll-y :style="{ top: panelTop }" :hidden="activeTab !== 'profile'" @scroll="onScroll">
@@ -131,6 +140,7 @@ const currentTabLabel = computed<string>(() => tabs.find((t) => t.key === active
 
 function handleTabChange(tab: TabItem) {
   if (tab.key === activeTab.value) return
+  if (activeTab.value === 'video') uni.$emit('video:hide')
   activeTab.value = tab.key
   // 面板常驻不销毁，真实滚动位置仍在原位：不重置 scrollTop，交给 @scroll 反映
   if (tab.key === 'profile') uni.$emit('panel:refresh')
@@ -139,6 +149,13 @@ function handleTabChange(tab: TabItem) {
 
 /* ===== 顶栏滚动变白 ===== */
 const scrollTop = ref<number>(0)
+const refreshing = ref<boolean>(false)
+/** 首页下拉刷新：通知 HomePanel 重新拉分类/轮播/课程，完成后收起刷新状态 */
+function onRefresh() {
+  refreshing.value = true
+  uni.$emit('home:refresh')
+  setTimeout(() => { refreshing.value = false }, 900)
+}
 const navBarOpaque = computed<boolean>(() => activeTab.value !== 'video' && scrollTop.value > 40)
 function onScroll(e: any) { scrollTop.value = e.detail.scrollTop }
 
@@ -159,8 +176,11 @@ const { hasUnread, refreshUnread } = useNotification()
 function handleNotification() { uni.navigateTo({ url: '/pages-sub/notification/notification' }) }
 function goVideoSearch() { uni.navigateTo({ url: '/pages-sub/search/search?type=2' }) }
 
-// 从通知页返回时刷新未读，红点随真实未读数显隐（非固定）
-onShow(() => { refreshUnread() })
+// 从通知页/发布页返回时刷新未读与社区列表，红点随真实未读数显隐
+onShow(() => {
+  refreshUnread()
+  if (activeTab.value === 'community') uni.$emit('community:refresh')
+})
 
 /* ===== 深链入口：/pages/index/index?tab=video[&locateComment=xx][&videoId=xx]（通知/历史精准跳转用） ===== */
 onLoad((query) => {

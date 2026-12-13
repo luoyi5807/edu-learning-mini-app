@@ -16,6 +16,8 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+
 const props = defineProps({
   title: { type: String, default: '' },
   /** 顶栏是否已滚动变白（由页面 onPageScroll 传入） */

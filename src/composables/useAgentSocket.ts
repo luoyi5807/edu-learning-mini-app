@@ -1,6 +1,7 @@
 import { BASE_URL } from '@/config/env'
 import { getToken } from '@/utils/request'
 import { useAuthStore } from '@/store/auth'
+import { logWarn } from '@/utils/logger'
 
 /**
  * 智能体 WebSocket 通道（微信小程序 uni.connectSocket）。
@@ -46,7 +47,7 @@ export function connectAgentSocket(): void {
     try { msg = JSON.parse(res.data) } catch (e) { return }
     if (!msg || typeof msg.type !== 'string') return
     const set = listeners[msg.type]
-    if (set) set.forEach((h) => { try { h(msg.data) } catch (e) {} })
+    if (set) set.forEach((h) => { try { h(msg.data) } catch (e) { logWarn('agent.handler', e) } })
   })
   task.onClose(() => { open = false; scheduleReconnect() })
   task.onError(() => { open = false; scheduleReconnect() })
@@ -65,7 +66,7 @@ export function isAgentSocketOpen(): boolean { return open }
 export function closeAgentSocket(): void {
   wantOpen = false
   if (retryTimer) { clearTimeout(retryTimer); retryTimer = null }
-  if (task) { try { task.close({}) } catch (e) {} }
+  if (task) { try { task.close({}) } catch (e) { logWarn('agent.close', e) } }
   task = null
   open = false
 }

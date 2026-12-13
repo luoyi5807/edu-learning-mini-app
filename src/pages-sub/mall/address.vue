@@ -29,7 +29,7 @@
       </view>
       <view class="field-switch">
         <text class="field-label">设为默认地址</text>
-        <switch :checked="!!form.isDefault" color="#3677EF" @change="form.isDefault = $event.detail.value" />
+        <switch :checked="!!form.isDefault" color="#3677EF" @change="onDefaultChange" />
       </view>
     </view>
 
@@ -59,6 +59,11 @@ if (menuButton) navContentHeight.value = (menuButton.top - statusBarHeight.value
 // #endif
 
 const form = ref<MallAddress>({ receiverName: '', receiverPhone: '', detailAddress: '', isDefault: true })
+
+/** switch 的 change 事件是 uni 专用事件对象，避免模板里直接对 Event 取 detail 报类型错 */
+function onDefaultChange(e: any) {
+  form.value.isDefault = !!e?.detail?.value
+}
 const saving = ref<boolean>(false)
 
 /** 编辑已有地址：取默认/第一条回填（addressId 决定 add 还是 edit） */

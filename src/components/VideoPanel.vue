@@ -46,6 +46,10 @@
               @timeupdate="onTimeUpdate(s.item, $event)"
               @error="onVideoError(s.item, $event)"
           />
+          <view v-if="videoErrorMap[s.item.courseId]" class="video-error-layer" @tap.stop="retryVideo(s.item)">
+            <text class="video-error-title">视频加载失败</text>
+            <text class="video-error-tip">点击重试</text>
+          </view>
           <view
               class="video-tap-layer"
               @tap="togglePlay(s.item)"
@@ -87,11 +91,11 @@
                 <text v-else class="instructor-char">{{ charOf(s.item.instructorName) }}</text>
               </view>
               <text class="instructor-name" @tap.stop="goInstructor(s.item)">{{ s.item.instructorName }}</text>
-              <view v-if="!isSelfInstructor(s.item)" class="follow-pill" :class="{ 'follow-pill-done': followedMap[s.item.instructorId] }" @tap.stop="toggleFollowInstructor(s.item)">
-                <text class="follow-pill-text">{{ followedMap[s.item.instructorId] ? '已关注' : '＋ 关注' }}</text>
+              <view v-if="!isSelfInstructor(s.item)" class="follow-pill" :class="{ 'follow-pill-done': followedMap[s.item.instructorId || 0] }" @tap.stop="toggleFollowInstructor(s.item)">
+                <text class="follow-pill-text">{{ followedMap[s.item.instructorId || 0] ? '已关注' : '＋ 关注' }}</text>
               </view>
             </view>
-            <text class="video-title" @tap.stop="goDetail(s.item)">{{ s.item.title }}</text>
+            <text class="video-title" @tap.stop="noopTitle">{{ s.item.title }}</text>
             <view class="video-meta">
               <text class="video-duration">时长 {{ formatDuration(s.item.duration || 0) }}</text>
               <text class="video-views">{{ formatCount(s.item.viewCount || 0) }} 次播放</text>
@@ -137,6 +141,9 @@ const commentVisible = ref<boolean>(false)
 const commentTargetId = ref<number>(0)
 const locateCommentId = ref<number>(0)
 let loadingMore = false
+const pageNum = ref<number>(1)
+const PAGE_SIZE = 20
+const hasMore = ref<boolean>(true)
 
 /* ===== 每个视频的播放状态 ===== */
 const playUrlMap = reactive<Record<number, string>>({})
@@ -217,8 +224,10 @@ async function ensurePlayUrl(item: Course): Promise<string> {
 async function loadVideos() {
   state.value = 'loading'
   try {
-    const res = await getShortVideosApi()
+    const res = await getShortVideosApi({ pageNum: 1, pageSize: PAGE_SIZE })
     list.value = res || []
+    pageNum.value = 1
+    hasMore.value = (res || []).length >= PAGE_SIZE
     state.value = 'ready'
     backfillInteraction()
     backfillFollow()
@@ -243,20 +252,15 @@ async function onSwiperChange(e: any) {
   switchTo(e.detail.current)
 }
 
-/** 统一的切页逻辑：swiper 手势与手动滑动都走这里，用时间戳去重防双切 */
-let lastSwitchTs = 0
+/** 统一的切页逻辑：swiper 手势与手动滑动都走这里；以 swiper 的 current 为准，不再用时间戳丢事件 */
 function switchTo(next: number) {
   if (next < 0 || next >= slides.value.length) return
-  const now = Date.now()
-  if (now - lastSwitchTs < 350) return
-  lastSwitchTs = now
+  if (next === currentIndex.value) return
   const prev = currentIndex.value
-  if (prev !== next) {
-    const ps = slides.value[prev]
-    if (ps && ps.kind === 'video') {
-      const oldCtx = getCtx(ps.item.courseId)
-      if (oldCtx) oldCtx.pause()
-    }
+  const ps = slides.value[prev]
+  if (ps && ps.kind === 'video') {
+    const oldCtx = getCtx(ps.item.courseId)
+    if (oldCtx) oldCtx.pause()
   }
   currentIndex.value = next
   if (currentIndex.value >= slides.value.length - 2) loadMore()
@@ -358,9 +362,23 @@ function reportHistory(item: Course, position?: number) {
 }
 
 async function loadMore() {
-  if (loadingMore) return
+  if (loadingMore || !hasMore.value) return
   loadingMore = true
-  loadingMore = false
+  try {
+    const next = pageNum.value + 1
+    const res = await getShortVideosApi({ pageNum: next, pageSize: PAGE_SIZE })
+    if (res && res.length) {
+      list.value = list.value.concat(res)
+      pageNum.value = next
+      hasMore.value = res.length >= PAGE_SIZE
+      backfillInteraction()
+      backfillFollow()
+      res.slice(0, 3).forEach((it) => { ensurePlayUrl(it).catch(() => {}) })
+    } else {
+      hasMore.value = false
+    }
+  } catch (e) { /* 加载更多失败保留当前列表，下次触底再试 */ }
+  finally { loadingMore = false }
 }
 
 async function handleLike(item: Course) {
@@ -392,8 +410,41 @@ function handleShare(item: Course) {
   uni.showToast({ title: '已复制链接', icon: 'none' })
 }
 
-function openComments(item: Course) { commentTargetId.value = item.courseId; locateCommentId.value = 0; commentVisible.value = true }
-function goDetail(item: Course) { uni.navigateTo({ url: `/pages-sub/course/detail?courseId=${item.courseId}` }) }
+/** 标题只做展示，点击不响应；评论区仅由右侧评论图标打开 */
+function noopTitle() { /* no-op */ }
+
+function openComments(item: Course) {
+  pauseCurrent()
+  commentTargetId.value = item.courseId
+  locateCommentId.value = 0
+  commentVisible.value = true
+}
+
+/* 短视频不设详情页：点击标题/评论图标直接打开评论区 */
+/** 暂停当前视频（切 Tab、打开评论、页面隐藏时调用），避免隐藏容器里继续出声 */
+function pauseCurrent() {
+  const cur = currentVideo()
+  if (!cur) return
+  const ctx = getCtx(cur.courseId)
+  if (ctx) ctx.pause()
+}
+/** 视频加载失败：标记错误态、提示并提供"下一条"，避免黑屏无反馈 */
+const videoErrorMap = ref<Record<number, boolean>>({})
+function onVideoError(item: Course, _e: any) {
+  videoErrorMap.value = { ...videoErrorMap.value, [item.courseId]: true }
+  uni.showToast({ title: '视频加载失败，已为你切换下一条', icon: 'none' })
+  setTimeout(() => { switchTo(Math.min(currentIndex.value + 1, slides.value.length - 1)) }, 600)
+}
+
+/** 失败重试：清掉错误态与播放地址缓存，重新取地址并播放 */
+async function retryVideo(item: Course) {
+  const m = { ...videoErrorMap.value }
+  delete m[item.courseId]
+  videoErrorMap.value = m
+  delete playUrlMap[item.courseId]
+  await ensurePlayUrl(item)
+  await activateCurrent()
+}
 
 function goInstructor(item: Course) {
   const uid = item.instructorId
@@ -410,7 +461,7 @@ function isSelfInstructor(item: Course): boolean {
   return !!item.instructorId && Number(item.instructorId) === Number(myId)
 }
 async function backfillFollow() {
-  const ids = Array.from(new Set(list.value.map((x) => x.instructorId).filter((n) => !!n)))
+  const ids = Array.from(new Set(list.value.map((x) => x.instructorId).filter((n): n is number => !!n)))
   if (!ids.length) return
   try {
     const followed = await getFollowStatusApi(ids)
@@ -457,8 +508,8 @@ function maybeLoad() {
   loaded = true
   loadVideos()
 }
-onMounted(() => { uni.$on('video:show', maybeLoad) })
-onUnmounted(() => { uni.$off('video:show', maybeLoad) })
+onMounted(() => { uni.$on('video:show', maybeLoad); uni.$on('video:hide', pauseCurrent) })
+onUnmounted(() => { uni.$off('video:show', maybeLoad); uni.$off('video:hide', pauseCurrent) })
 
 /** 通知精准跳转：index 页收到 ?locateComment= 后派发；定位到短视频评论区并高亮 */
 async function onLocateFromNotification(commentId: number) {
@@ -485,6 +536,9 @@ onUnmounted(() => { uni.$off('video:locate', onLocateFromNotification) })
 .video-slide { position: relative; width: 100%; height: 100%; background-color: #000000; overflow: hidden; }
 
 .video-media { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 0; }
+.video-error-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.55); }
+.video-error-title { font-size: 32rpx; font-weight: 700; color: #FFFFFF; }
+.video-error-tip { font-size: 26rpx; color: rgba(255, 255, 255, 0.75); margin-top: 12rpx; }
 
 .video-tap-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; background: transparent; }
 

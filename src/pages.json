@@ -55,6 +55,13 @@
 					}
 				},
 				{
+					"path": "auth/forgot-password",
+					"style": {
+						"navigationBarTitleText": "找回密码",
+						"navigationStyle": "custom"
+					}
+				},
+				{
 					"path": "mine/favorites",
 					"style": {
 						"navigationBarTitleText": "我的收藏",
@@ -228,6 +235,20 @@
 					"path": "course/detail",
 					"style": {
 						"navigationBarTitleText": "课程详情",
+						"navigationStyle": "custom"
+					}
+				},
+				{
+					"path": "course/cart",
+					"style": {
+						"navigationBarTitleText": "购物车",
+						"navigationStyle": "custom"
+					}
+				},
+				{
+					"path": "course/order-confirm",
+					"style": {
+						"navigationBarTitleText": "确认订单",
 						"navigationStyle": "custom"
 					}
 				},

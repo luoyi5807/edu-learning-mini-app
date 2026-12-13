@@ -19,12 +19,26 @@
       </view>
     </view>
 
+    <view class="status-tabs" v-if="tab === 'course'">
+      <view
+        v-for="f in statusFilters"
+        :key="f.key"
+        class="status-tab"
+        :class="{ 'status-tab-active': status === f.key }"
+        @tap="status = f.key"
+      >
+        <text class="status-tab-text">{{ f.label }}</text>
+      </view>
+    </view>
+
     <scroll-view class="list-scroll" scroll-y :style="{ top: headerTotalPx + 'px' }">
       <!-- 课程订单 -->
       <block v-if="tab === 'course'">
-        <text class="list-count" v-if="courseOrders.length">共 {{ courseOrders.length }} 笔课程订单</text>
-        <EmptyState v-if="!loading && courseOrders.length === 0" text="还没有课程订单" />
-        <view class="order-card" v-for="o in courseOrders" :key="o.orderId">
+        <LoadingState v-if="loading && courseOrders.length === 0" text="加载订单…" />
+        <ErrorState v-else-if="error" :text="error" @retry="loadAll" />
+        <text class="list-count" v-if="filteredOrders.length">共 {{ filteredOrders.length }} 笔课程订单</text>
+        <EmptyState v-else-if="!loading && filteredOrders.length === 0" :text="emptyText" />
+        <view class="order-card" v-for="o in filteredOrders" :key="o.orderId">
           <view class="oc-head">
             <image v-if="o.coverUrl" class="oc-cover" :src="o.coverUrl" mode="aspectFill" />
             <view v-else class="oc-cover oc-cover-ph"></view>
@@ -42,6 +56,10 @@
             <view class="oc-meta-row"><text class="oc-meta-k">订单号</text><text class="oc-meta-v">{{ o.orderNo }}</text></view>
             <view class="oc-meta-row"><text class="oc-meta-k">下单时间</text><text class="oc-meta-v">{{ o.createTime }}</text></view>
             <view class="oc-meta-row"><text class="oc-meta-k">支付方式</text><text class="oc-meta-v">{{ payMethodText(o.paymentMethod) }}</text></view>
+          </view>
+          <view class="oc-actions" v-if="o.orderStatus === 'PENDING_PAYMENT'">
+            <view class="oc-btn oc-btn-ghost" @tap="cancelOrder(o)">取消订单</view>
+            <view class="oc-btn oc-btn-primary" @tap="payOrder(o)">继续支付</view>
           </view>
         </view>
       </block>
@@ -79,7 +97,9 @@
 import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import EmptyState from '@/components/EmptyState.vue'
-import { getCourseOrdersApi, orderStatusText, payMethodText, type CourseOrder } from '@/api/order'
+import LoadingState from '@/components/LoadingState.vue'
+import ErrorState from '@/components/ErrorState.vue'
+import { getCourseOrdersApi, orderStatusText, payMethodText, payCourseOrderApi, cancelCourseOrderApi, type CourseOrder } from '@/api/order'
 import { getExchangeRecordsApi, totalConsumed, type ExchangeRecord } from '@/api/mall'
 import { useTheme } from '@/composables/useTheme'
 
@@ -99,28 +119,81 @@ if (menuButton) {
 // #endif
 
 const tab = ref<'course' | 'points'>('course')
+const status = ref<string>('ALL')
+const statusFilters = [
+  { key: 'ALL', label: '全部' },
+  { key: 'PENDING_PAYMENT', label: '待支付' },
+  { key: 'PAID', label: '已支付' },
+  { key: 'CANCELLED', label: '已取消' }
+]
 const loading = ref<boolean>(false)
+const error = ref<string>('')
+const actingId = ref<number>(0)
 const courseOrders = ref<CourseOrder[]>([])
 const exRecords = ref<ExchangeRecord[]>([])
 const pointsConsumed = computed<number>(() => totalConsumed(exRecords.value))
+const filteredOrders = computed<CourseOrder[]>(() =>
+  status.value === 'ALL' ? courseOrders.value : courseOrders.value.filter((o) => o.orderStatus === status.value)
+)
+const emptyText = computed<string>(() => {
+  switch (status.value) {
+    case 'PENDING_PAYMENT': return '没有待支付订单'
+    case 'PAID': return '没有已支付订单'
+    case 'CANCELLED': return '没有已取消订单'
+    default: return '还没有课程订单'
+  }
+})
 
-/** 头部总高 = 状态栏 + 导航栏(px) + tabs 行(约 88rpx 转 px)，滚动区从此处起，避免与 tab 文字重叠 */
+/** 头部总高 = 状态栏 + 导航栏(px) + tabs 行(约 88rpx 转 px) + 状态筛选行(约 72rpx) */
 const headerTotalPx = computed<number>(() => {
   const rpxToPx = sysInfo.windowWidth / 750
-  return statusBarHeight.value + navContentHeight.value + Math.round(88 * rpxToPx)
+  return statusBarHeight.value + navContentHeight.value + Math.round(88 * rpxToPx) + (tab.value === 'course' ? Math.round(72 * rpxToPx) : 0)
 })
 
 async function loadAll() {
   loading.value = true
+  error.value = ''
+  const [co, ex] = await Promise.allSettled([
+    getCourseOrdersApi(1, 50),
+    getExchangeRecordsApi(1, 50)
+  ])
+  if (co.status === 'fulfilled') courseOrders.value = co.value.list
+  else error.value = '订单加载失败，请重试'
+  if (ex.status === 'fulfilled') exRecords.value = ex.value.list
+  loading.value = false
+}
+
+async function payOrder(o: CourseOrder) {
+  if (actingId.value) return
+  actingId.value = o.orderId
   try {
-    const [co, ex] = await Promise.all([
-      getCourseOrdersApi(1, 50),
-      getExchangeRecordsApi(1, 50)
-    ])
-    courseOrders.value = co.list
-    exRecords.value = ex.list
-  } catch (e) { /* 单个失败不影响另一 Tab */ }
-  finally { loading.value = false }
+    await payCourseOrderApi(o.orderId)
+    uni.showToast({ title: '支付成功', icon: 'success' })
+    await loadAll()
+  } catch (e) { /* request 已 toast */ }
+  finally { actingId.value = 0 }
+}
+
+async function cancelOrder(o: CourseOrder) {
+  if (actingId.value) return
+  const ok = await new Promise<boolean>((resolve) => {
+    uni.showModal({
+      title: '取消订单',
+      content: '取消后该订单不可恢复，确认取消？',
+      confirmText: '取消订单',
+      cancelText: '再想想',
+      success: (r) => resolve(!!r.confirm),
+      fail: () => resolve(false)
+    })
+  })
+  if (!ok) return
+  actingId.value = o.orderId
+  try {
+    await cancelCourseOrderApi(o.orderId)
+    uni.showToast({ title: '订单已取消', icon: 'none' })
+    await loadAll()
+  } catch (e) { /* request 已 toast */ }
+  finally { actingId.value = 0 }
 }
 
 onShow(() => { loadAll() })
@@ -146,6 +219,17 @@ function goBack() {
 .tab-text { font-size: 30rpx; color: $edu-text-secondary; }
 .tab-item-active .tab-text { font-size: 32rpx; font-weight: 700; color: $edu-primary; }
 .tab-underline { position: absolute; bottom: 0; width: 56rpx; height: 6rpx; border-radius: 3rpx; background: $edu-primary; }
+
+.status-tabs { display: flex; align-items: center; padding: 12rpx 24rpx; background-color: var(--edu-surface); border-bottom: 2rpx solid $edu-divider; }
+.status-tab { padding: 10rpx 26rpx; margin-right: 12rpx; border-radius: 24rpx; background-color: $edu-primary-container; }
+.status-tab-text { font-size: 26rpx; color: $edu-text-secondary; }
+.status-tab-active { background-color: $edu-primary; }
+.status-tab-active .status-tab-text { color: #FFFFFF; font-weight: 700; }
+
+.oc-actions { display: flex; justify-content: flex-end; margin-top: 20rpx; }
+.oc-btn { height: 64rpx; padding: 0 32rpx; border-radius: 32rpx; display: flex; align-items: center; justify-content: center; margin-left: 16rpx; font-size: 26rpx; }
+.oc-btn-ghost { border: 2rpx solid $edu-outline; color: $edu-text-secondary; }
+.oc-btn-primary { @include eduBrandGradient; color: #FFFFFF; font-weight: 700; }
 
 .list-scroll { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; }
 .list-count { display: block; font-size: 28rpx; color: $edu-text-secondary; margin: 16rpx 32rpx; }

@@ -19,7 +19,7 @@
             </view>
             <view class="c-body">
               <text class="c-name">{{ c.nickName }}</text>
-              <text class="c-content">{{ c.content }}</text>
+              <text class="c-content" @longpress="openReportComment(c.commentId)">{{ c.content }}</text>
               <view class="c-foot">
                 <text class="c-time">{{ c.createTime }}</text>
                 <text class="c-reply-btn" @tap="startReply(c)">回复</text>
@@ -35,7 +35,7 @@
                   </view>
                   <view class="r-body">
                     <text class="r-name">{{ r.nickName }}</text>
-                    <text class="r-content"><text v-if="r.replyToUserName" class="r-reply-to">回复 {{ r.replyToUserName }}：</text>{{ r.content }}</text>
+                    <text class="r-content" @longpress="openReportComment(r.commentId)"><text v-if="r.replyToUserName" class="r-reply-to">回复 {{ r.replyToUserName }}：</text>{{ r.content }}</text>
                     <view class="r-foot">
                       <text class="r-time">{{ r.createTime }}</text>
                       <text class="r-reply-btn" @tap="startReply(r, c)">回复</text>
@@ -74,6 +74,9 @@
         </view>
       </view>
     </view>
+
+    <!-- 举报评论弹层 -->
+    <ReportDialog :visible="reportVisible" target-type="comment" :target-id="reportCommentId" @close="reportVisible = false" />
   </view>
 </template>
 
@@ -82,6 +85,8 @@ import { ref, computed, watch, nextTick } from 'vue'
 import LoadingState from '@/components/LoadingState.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { getCommentsApi, addCommentApi, locateCommentApi, likeCommentApi, type CommentLocate } from '@/api/comment'
+import { logWarn } from '@/utils/logger'
+import ReportDialog from '@/components/ReportDialog.vue'
 import type { CommentDto } from '@/types/article'
 
 const props = defineProps<{
@@ -112,12 +117,26 @@ const placeholder = computed<string>(() => (replyTarget.value ? '回复 @' + rep
 
 function charOf(name: string): string { return (name || 'U').charAt(0) }
 
+/* ===== 举报评论 ===== */
+const reportVisible = ref<boolean>(false)
+const reportCommentId = ref<number>(0)
+function openReportComment(id: number) {
+  reportCommentId.value = id
+  reportVisible.value = true
+}
+
 /** 点赞一级评论：本地乐观更新（后端接口就绪前不落库，重开面板会复位） */
 async function toggleCommentLike(c: CommentDto) {
   const before = !!c.isLiked
+  const beforeCount = c.likeCount || 0
   c.isLiked = !before
-  c.likeCount = Math.max(0, (c.likeCount || 0) + (c.isLiked ? 1 : -1))
-  try { await likeCommentApi(c.commentId, before) } catch (e) {}
+  c.likeCount = Math.max(0, beforeCount + (c.isLiked ? 1 : -1))
+  try { await likeCommentApi(c.commentId, before) }
+  catch (e) {
+    c.isLiked = before
+    c.likeCount = beforeCount
+    logWarn('comment.like', e)
+  }
 }
 
 async function load() {
@@ -152,10 +171,11 @@ async function load() {
     state.value = 'ready'
   }
   if (loc) {
+    const rootId = loc.rootId
     // 二级回复：展开所属一级评论的楼中楼，滚动定位并高亮
-    if (loc.rootId !== loc.commentId) expanded.value = { ...expanded.value, [loc.rootId]: true }
+    if (rootId !== loc.commentId) expanded.value = { ...expanded.value, [rootId]: true }
     highlightId.value = loc.commentId
-    nextTick(() => setTimeout(() => { scrollInto.value = 'c-' + loc.rootId }, 120))
+    nextTick(() => setTimeout(() => { scrollInto.value = 'c-' + rootId }, 120))
   }
 }
 

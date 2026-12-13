@@ -199,14 +199,35 @@ export function getMyCoursesApi(keyword?: string): Promise<MyCourseDto[]> {
         lastStudyTime: r.lastStudyTime || '',
         lastLessonTitle: r.lastLessonTitle || ''
     })
-    // status 后端必填（learning/completed），「我的课程」取在学 + 已完成两份合并
+    // /learn/courses 只返回"看过至少一个视频"的课；刚买/刚加入还没学的不在其中。
+    // /course/my 按选课关系返回全部，用它兜底，缺失进度的课显示为"尚未开始学习"。
     return Promise.all([
         get(v1('/learn/courses'), { status: 'learning', pageNum: 1, pageSize: 50 }),
-        get(v1('/learn/courses'), { status: 'completed', pageNum: 1, pageSize: 50 })
-    ]).then(([learning, completed]: any[]) => {
-        const rows: MyCourseDto[] = []
-        ;(learning?.rows || []).forEach((x: any) => rows.push(mapRow(x)))
-        ;(completed?.rows || []).forEach((x: any) => rows.push(mapRow(x)))
+        get(v1('/learn/courses'), { status: 'completed', pageNum: 1, pageSize: 50 }),
+        get(v1('/course/my'), { pageNum: 1, pageSize: 50 })
+    ]).then(([learning, completed, enrolled]: any[]) => {
+        const byId = new Map<number, MyCourseDto>()
+        const putLearn = (rows: any[]) => (rows || []).forEach((r: any) => { const d = mapRow(r); byId.set(Number(d.courseId), d) })
+        putLearn(learning?.rows)
+        putLearn(completed?.rows)
+        // 已加入但没有任何进度的课程：补进来，进度 0、无"上次学到"
+        const enrollRows: any[] = enrolled?.rows || []
+        enrollRows.forEach((c: any) => {
+            const id = Number(c.courseId)
+            if (!id || byId.has(id)) return
+            byId.set(id, {
+                courseId: id,
+                title: c.courseName || '',
+                coverUrl: c.coverUrl || '',
+                instructorName: '',
+                totalLessons: 0,
+                finishedLessons: 0,
+                studyProgress: 0,
+                lastStudyTime: c.createTime || '',
+                lastLessonTitle: ''
+            })
+        })
+        const rows: MyCourseDto[] = Array.from(byId.values())
         rows.sort((a, b) => String(b.lastStudyTime || '').localeCompare(String(a.lastStudyTime || '')))
         return kw ? rows.filter((c) => c.title.indexOf(kw) >= 0) : rows
     })

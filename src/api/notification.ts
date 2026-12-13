@@ -40,7 +40,8 @@ export const NOTICE_TABS: { label: string; value: number }[] = [
     { label: '点赞', value: 1 },
     { label: '收藏', value: 2 },
     { label: '评论', value: 3 },
-    { label: '关注', value: 4 }
+    { label: '关注', value: 4 },
+    { label: '审核', value: 6 }
 ]
 
 const TYPE_ACTION: Record<number, string> = {
@@ -48,7 +49,8 @@ const TYPE_ACTION: Record<number, string> = {
     2: '收藏了你',
     3: '评论了你',
     4: '关注了你',
-    5: '回复了你的评论'
+    5: '回复了你的评论',
+    6: '给你发来一条审核结果'
 }
 
 function normalizeNotification(n: BackendNotification): NotificationDto {

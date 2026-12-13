@@ -41,3 +41,20 @@ export function registerApi(params: RegisterParams) {
 export function logoutApi() {
     return post(`${AUTH_API}/logout`, undefined, { showError: false })
 }
+
+/** 找回密码-申请验证码：POST /api/v1/password/forgot/code（未登录调用）。
+ *  手机号未注册也返回成功文案防枚举；联调开启 PASSWORD_RESET_DEV_RETURN_CODE 时额外返回 devCode */
+export function sendForgotCodeApi(phone: string): Promise<{ msg: string; expireIn?: number; devCode?: string }> {
+    return post(`${AUTH_API}/password/forgot/code`, { phone }, { auth: false })
+}
+
+/** 找回密码-重置：POST /api/v1/password/forgot/reset。
+ *  成功后服务端吊销该账号全部 Token（reLoginRequired=true），客户端需重新登录 */
+export function resetPasswordApi(params: {
+    phone: string
+    code: string
+    newPassword: string
+    confirmPassword: string
+}): Promise<{ msg: string; reLoginRequired?: boolean }> {
+    return post(`${AUTH_API}/password/forgot/reset`, params, { auth: false })
+}

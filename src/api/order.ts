@@ -1,7 +1,7 @@
 // src/api/order.ts
 // 我的订单-课程订单：对接真实接口 GET /api/v1/mall/course/order/list（后端已就绪）。
 // 积分兑换记录复用 mall.ts 的 getExchangeRecordsApi（GET /api/v1/shop/order/list）。
-import { get, v1 } from '@/utils/request'
+import { get, post, v1 } from '@/utils/request'
 import { API_READY } from '@/config/apiStatus'
 import { toProductUrl } from './mall'
 
@@ -31,13 +31,16 @@ export function orderStatusText(s: string): string {
     }
 }
 
-/** 支付方式 → 中文（mock 环境后端记 MOCK，展示为微信支付） */
+/** 支付方式 → 中文（Mock 环境后端记 MOCK，必须如实展示为"模拟支付"，不能伪装成微信支付） */
 export function payMethodText(m: string): string {
     switch (m) {
-        case 'MOCK': return '微信支付'
+        case 'MOCK': return '模拟支付'
+        case 'WECHAT': return '微信支付'
+        case 'ALIPAY': return '支付宝'
         case 'OFFLINE': return '线下支付'
         case 'POINTS': return '积分兑换'
-        default: return m || '微信支付'
+        case '': return '—'
+        default: return m
     }
 }
 
@@ -59,4 +62,14 @@ export async function getCourseOrdersApi(pageNum = 1, pageSize = 20): Promise<{ 
         createTime: r.createTime || ''
     }))
     return { list, total: Number(body?.total) || list.length }
+}
+
+/** 继续支付：复用单笔订单 Mock 支付（后端幂等，已支付再调用不会重复扣款/选课） */
+export async function payCourseOrderApi(orderId: number): Promise<void> {
+    await post(v1('/mall/course/order/mock-pay'), { orderId })
+}
+
+/** 取消待支付订单（后端只允许 PENDING_PAYMENT 取消） */
+export async function cancelCourseOrderApi(orderId: number): Promise<void> {
+    await post(v1('/mall/course/order/cancel'), { orderId })
 }

@@ -144,6 +144,7 @@
       <view class="action-bar">
         <view class="ab-btn ab-note" @tap="handleNote"><text class="ab-note-text">📝 笔记</text></view>
         <block v-if="isPaid && !course.isJoined">
+          <view class="ab-btn ab-cart" @tap="openCartDialog"><text class="ab-cart-text">🛒 购物车</text></view>
           <view class="ab-btn ab-buy" @tap="handleBuy"><text class="ab-buy-text">¥{{ priceText }} 立即购买</text></view>
         </block>
         <block v-else>
@@ -165,6 +166,22 @@
           <text class="note-btn note-save" @tap="saveNote">{{ noteSaving ? '保存中…' : '保存' }}</text>
         </view>
       </view>
+
+      <!-- 加入购物车弹层 -->
+      <view class="cart-mask" v-if="showCartDialog" @tap="closeCartDialog"></view>
+      <view class="cart-dialog" v-if="showCartDialog">
+        <text class="cart-dialog-title">加入购物车</text>
+        <text class="cart-dialog-name">《{{ course.title }}》</text>
+        <text class="cart-dialog-desc">购买后解锁全部视频，可加入购物车与其他课程一起结算。</text>
+        <view class="cart-dialog-price-row">
+          <text class="cart-dialog-price-label">一口价</text>
+          <text class="cart-dialog-price">¥{{ priceText }}</text>
+        </view>
+        <view class="cart-dialog-actions">
+          <text class="cart-dialog-btn cart-cancel" @tap="closeCartDialog">再看看</text>
+          <text class="cart-dialog-btn cart-confirm" @tap="confirmAddCart">{{ cartAdding ? '加入中…' : '加入购物车' }}</text>
+        </view>
+      </view>
     </block>
   </view>
 </template>
@@ -176,6 +193,7 @@ import LoadingState from '@/components/LoadingState.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { getCourseDetailApi, getCourseRatingsApi, getRatingInfoApi, rateCourseApi, removeCourseRatingApi, joinCourseApi, leaveCourseApi, purchaseCourseApi, formatDuration } from '@/api/course'
+import { addCartApi } from '@/api/cart'
 import { toggleLikeApi, toggleFavoriteApi } from '@/api/interaction'
 import { resolveFileUrl, getUserPublicProfileApi, followUserApi, unfollowUserApi } from '@/api/user'
 import { addNoteApi } from '@/api/notes'
@@ -209,6 +227,8 @@ const activeTab = ref<'catalog' | 'rating'>('catalog')
 const showNote = ref<boolean>(false)
 const noteContent = ref<string>('')
 const noteSaving = ref<boolean>(false)
+const showCartDialog = ref<boolean>(false)
+const cartAdding = ref<boolean>(false)
 const myScore = ref<number>(0)
 const myContent = ref<string>('')
 const ratingSaving = ref<boolean>(false)
@@ -342,12 +362,20 @@ async function handleJoin() {
   if (!course.value) return
   const before = course.value
   const joined = !before.isJoined
+  // 付费课程购买后不支持退出：点“已加入”不触发 quit，直接给准确提示
+  if (!joined && isPaid.value) {
+    uni.showToast({ title: '已购课程不支持退出', icon: 'none' })
+    return
+  }
   course.value = { ...before, isJoined: joined }
   try {
     if (joined) await joinCourseApi(before.courseId)
     else await leaveCourseApi(before.courseId)
     uni.showToast({ title: joined ? '已加入学习' : '已退出', icon: 'none' })
-  } catch (e) { course.value = before; uni.showToast({ title: '操作失败', icon: 'none' }) }
+  } catch (e) {
+    // 失败回滚状态；后端真实报错（如“已购课程不支持退出”）已由 request 统一 toast，这里不再覆盖
+    course.value = before
+  }
 }
 
 function handleBuy() {
@@ -427,6 +455,25 @@ function askAixing() {
   if (!course.value) return
   const t = encodeURIComponent(course.value.title)
   uni.navigateTo({ url: `/pages-sub/agent/assistant?from=course&courseId=${course.value.courseId}&courseTitle=${t}` })
+}
+
+function openCartDialog() {
+  if (!course.value) return
+  showCartDialog.value = true
+}
+function closeCartDialog() { showCartDialog.value = false }
+async function confirmAddCart() {
+  if (!course.value || cartAdding.value) return
+  cartAdding.value = true
+  try {
+    const r = await addCartApi(course.value.courseId)
+    uni.showToast({ title: r && r.alreadyExists ? '已在购物车' : '已加入购物车', icon: 'success' })
+    showCartDialog.value = false
+  } catch (e) {
+    // 免费课/已拥有/未审核等业务错误由 request 统一 toast，此处保持弹层供用户查看
+  } finally {
+    cartAdding.value = false
+  }
 }
 
 onLoad((query) => {
@@ -557,19 +604,24 @@ onLoad((query) => {
 .ab-study-text { font-size: 30rpx; font-weight: 600; color: #FFFFFF; }
 .ab-buy { flex: 1; @include eduBrandGradient; }
 .ab-buy-text { font-size: 30rpx; font-weight: 600; color: #FFFFFF; }
+.ab-cart { width: 150rpx; margin-right: 20rpx; background-color: $edu-surface-variant; }
+.ab-cart-text { font-size: 28rpx; color: $edu-text-secondary; }
 
-/* ===== 记笔记弹层（与 article/detail.vue 同款） ===== */
-.note-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 200; background: rgba(0, 0, 0, 0.4); }
-.note-sheet {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 201;
-  background-color: $edu-surface; border-radius: 32rpx 32rpx 0 0;
-  padding: 40rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
+/* ===== 加入购物车弹层 ===== */
+.cart-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 210; background: rgba(0, 0, 0, 0.45); }
+.cart-dialog {
+  position: fixed; left: 60rpx; right: 60rpx; top: 50%; transform: translateY(-50%);
+  z-index: 211; background-color: $edu-surface; border-radius: 28rpx;
+  padding: 44rpx 40rpx 36rpx; box-shadow: 0 16rpx 48rpx rgba(0, 0, 0, 0.18);
 }
-.note-sheet-title { display: block; font-size: 34rpx; font-weight: 700; color: $edu-text-primary; }
-.note-sheet-sub { display: block; font-size: 24rpx; color: $edu-text-hint; margin-top: 8rpx; }
-.note-textarea { width: 100%; min-height: 220rpx; margin-top: 24rpx; padding: 24rpx; box-sizing: border-box; border-radius: 20rpx; background-color: $edu-surface-variant; font-size: 30rpx; color: $edu-text-primary; line-height: 1.6; }
-.note-actions { display: flex; align-items: center; justify-content: flex-end; margin-top: 24rpx; }
-.note-btn { font-size: 30rpx; padding: 16rpx 48rpx; border-radius: 44rpx; margin-left: 24rpx; }
-.note-cancel { color: $edu-text-secondary; background-color: $edu-surface-variant; }
-.note-save { color: #FFFFFF; font-weight: 600; @include eduBrandGradient; }
+.cart-dialog-title { display: block; font-size: 38rpx; font-weight: 800; color: $edu-text-primary; }
+.cart-dialog-name { display: block; font-size: 30rpx; color: $edu-text-primary; margin-top: 24rpx; }
+.cart-dialog-desc { display: block; font-size: 26rpx; color: $edu-text-secondary; line-height: 1.6; margin-top: 12rpx; }
+.cart-dialog-price-row { display: flex; align-items: baseline; margin-top: 28rpx; }
+.cart-dialog-price-label { font-size: 26rpx; color: $edu-text-secondary; margin-right: 16rpx; }
+.cart-dialog-price { font-size: 44rpx; font-weight: 800; color: $edu-accent-coral; }
+.cart-dialog-actions { display: flex; align-items: center; justify-content: flex-end; margin-top: 40rpx; }
+.cart-dialog-btn { font-size: 30rpx; padding: 16rpx 36rpx; margin-left: 20rpx; }
+.cart-cancel { color: $edu-text-secondary; }
+.cart-confirm { color: $edu-accent-coral; font-weight: 700; }
 </style>

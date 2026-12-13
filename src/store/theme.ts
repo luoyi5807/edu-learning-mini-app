@@ -1,4 +1,5 @@
 import { reactive, computed } from 'vue'
+import { logWarn } from '@/utils/logger'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 const VALID: ThemeMode[] = ['light', 'dark', 'system']
@@ -17,7 +18,7 @@ function detectSystem() {
     try {
         const info: any = uni.getSystemInfoSync()
         state.systemDark = info && info.theme === 'dark'
-    } catch (e) {}
+    } catch (e) { logWarn('theme.detect', e) }
 }
 
 /** App.vue onLaunch 调一次 */
