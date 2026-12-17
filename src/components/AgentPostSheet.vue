@@ -4,7 +4,7 @@
     <view class="ask-sheet">
       <!-- 头部 -->
       <view class="ask-head">
-        <view class="ask-avatar"><text class="ask-avatar-emoji">✦</text></view>
+        <view class="ask-avatar"><image class="ask-avatar-img" src="/static/agent-avatar.png" mode="aspectFill" /></view>
         <view class="ask-head-text">
           <text class="ask-title">问阿星</text>
           <text class="ask-sub">关于《{{ title }}》</text>
@@ -129,8 +129,9 @@ watch(() => props.visible, (v) => { if (v) { messages.value = []; input.value = 
 
 /* 头部 */
 .ask-head { display: flex; align-items: center; padding: 32rpx 32rpx 16rpx; }
-.ask-avatar { width: 76rpx; height: 76rpx; border-radius: 50%; @include eduBrandGradient; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
+.ask-avatar { width: 76rpx; height: 76rpx; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
 .ask-avatar-emoji { font-size: 38rpx; color: #FFFFFF; }
+.ask-avatar-img { width: 100%; height: 100%; display: block; }
 .ask-head-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .ask-title { font-size: 36rpx; font-weight: 700; color: $edu-text-primary; }
 .ask-sub { font-size: 24rpx; color: $edu-text-hint; margin-top: 4rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

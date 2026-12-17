@@ -2,7 +2,7 @@
   <view class="ai-fab" @tap="handleTap">
     <view class="ai-fab-avatar">
       <view class="ai-fab-ring"></view>
-      <text class="ai-fab-emoji">✦</text>
+      <image class="ai-fab-img" src="/static/agent-avatar.png" mode="aspectFill" />
     </view>
     <view class="ai-fab-label"><text class="ai-fab-label-text">AI阿星</text></view>
   </view>
@@ -42,6 +42,7 @@ function handleTap() {
   border: 3rpx solid rgba(91, 155, 255, 0.55);
 }
 .ai-fab-emoji { font-size: 52rpx; color: #FFFFFF; }
+.ai-fab-img { width: 100%; height: 100%; border-radius: 50%; display: block; }
 .ai-fab-label {
   margin-top: 10rpx;
   padding: 4rpx 18rpx;

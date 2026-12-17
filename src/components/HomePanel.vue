@@ -1,9 +1,6 @@
 <template>
   <view class="home-panel">
     <view class="top-bar">
-      <view class="menu-btn" @tap="handleMenu">
-        <text class="menu-icon">☰</text>
-      </view>
       <view class="search-box" @tap="goSearch">
         <text class="search-placeholder-text">您想学习什么？</text>
         <text class="search-icon">🔍</text>
@@ -17,16 +14,49 @@
     <scroll-view class="category-tabs" scroll-x :show-scrollbar="false">
       <view class="tabs-inner">
         <view
-            v-for="item in categories"
+            class="tab-pill"
+            :class="{ 'tab-pill-active': activeCategoryId === 0 && !panelPath.length }"
+            @tap="selectAllCategory"
+        >
+          <text class="tab-pill-text">全部</text>
+        </view>
+        <view
+            v-for="item in categoryTree"
             :key="item.categoryId"
             class="tab-pill"
-            :class="{ 'tab-pill-active': activeCategoryId === item.categoryId }"
-            @tap="selectCategory(item.categoryId)"
+            :class="{ 'tab-pill-active': activeRootId === item.categoryId }"
+            @tap="openRootCategory(item)"
         >
           <text class="tab-pill-text">{{ item.categoryName }}</text>
         </view>
       </view>
     </scroll-view>
+
+    <!-- 一级分类点击后展开：二级 / 三级分类选择框 -->
+    <view class="cat-panel" v-if="panelPath.length">
+      <view class="cat-panel-head">
+        <view class="cat-panel-back" v-if="panelPath.length > 1" @tap="panelBack">
+          <text class="cat-panel-back-icon">←</text>
+        </view>
+        <text class="cat-panel-title">{{ panelCurrent && panelCurrent.categoryName }}</text>
+        <text class="cat-panel-close" @tap="closePanel">收起</text>
+      </view>
+      <view class="cat-panel-chips">
+        <view class="cat-chip cat-chip-all" @tap="selectPanelNode(panelCurrent)">
+          <text class="cat-chip-text">全部{{ panelCurrent && panelCurrent.categoryName }}</text>
+        </view>
+        <view
+            v-for="child in panelChildren"
+            :key="child.categoryId"
+            class="cat-chip"
+            :class="{ 'cat-chip-active': activeCategoryId === child.categoryId }"
+            @tap="selectPanelChild(child)"
+        >
+          <text class="cat-chip-text">{{ child.categoryName }}</text>
+          <text class="cat-chip-arrow" v-if="child.children && child.children.length">›</text>
+        </view>
+      </view>
+    </view>
 
     <!-- 精选轮播：优先 Banner（真实轮播图），无 Banner 回退课程热度前 5 -->
     <view class="carousel-wrap" v-if="carouselItems.length > 0">
@@ -108,10 +138,10 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import type { Course, CourseCategory } from '@/types/course'
+import type { Course } from '@/types/course'
 import { getCourseListApi } from '@/api/course'
 import { getBannerListApi, type Banner } from '@/api/banner'
-import { getCourseCategoryListApi, leafCategories } from '@/api/category'
+import { getCourseCategoryListApi, buildCategoryTree, type CategoryNode } from '@/api/category'
 import { useNotification } from '@/composables/useNotification'
 import AdBanner from '@/components/AdBanner.vue'
 import { AD_BANNER_HOME, AD_PID_BANNER } from '@/config/env'
@@ -122,8 +152,16 @@ const { hasUnread } = useNotification()
 /** 轮播卡视图模型：优先用 Banner（真实轮播图），无 Banner 时回退课程热度榜前 5 */
 interface CarouselItem { key: string; coverUrl: string; fallback: string; title: string; sub: string; courseId: number }
 
-const categories = ref<CourseCategory[]>([{ categoryId: 0, categoryName: '全部' }])
+const categoryTree = ref<CategoryNode[]>([])
 const activeCategoryId = ref<number>(0)
+const activeRootId = ref<number>(0)
+/** 当前展开的分类路径：一级 → 二级 → 三级 */
+const panelPath = ref<CategoryNode[]>([])
+const panelCurrent = computed<CategoryNode | null>(() => panelPath.value[panelPath.value.length - 1] || null)
+const panelChildren = computed<CategoryNode[]>(() => {
+  const cur = panelCurrent.value
+  return cur && cur.children ? cur.children : []
+})
 const banners = ref<Banner[]>([])
 const courses = ref<Course[]>([])
 
@@ -188,8 +226,7 @@ function courseCoverOf(courseId: number): string {
 async function loadCategories() {
   try {
     const list = await getCourseCategoryListApi()
-    const leaves = leafCategories(list)
-    categories.value = [{ categoryId: 0, categoryName: '全部' }, ...leaves.map((c) => ({ categoryId: c.categoryId, categoryName: c.categoryName }))]
+    categoryTree.value = buildCategoryTree(list)
   } catch (e) {
     // 分类失败不阻塞首页，静默保留「全部」
   }
@@ -232,12 +269,51 @@ async function loadCourses(reset: boolean) {
   }
 }
 
-function selectCategory(id: number) {
-  if (activeCategoryId.value === id) return
+function applyCategory(id: number, rootId: number) {
   activeCategoryId.value = id
+  activeRootId.value = rootId
+  panelPath.value = []
   loadBanners()
   loadCourses(true)
 }
+
+function selectAllCategory() {
+  if (activeCategoryId.value === 0 && activeRootId.value === 0 && !panelPath.value.length) return
+  applyCategory(0, 0)
+}
+
+/** 点击一级分类：只显示其下的二级分类选择框；没有子级则直接筛选 */
+function openRootCategory(node: CategoryNode) {
+  activeRootId.value = node.categoryId
+  if (!node.children || node.children.length === 0) {
+    applyCategory(node.categoryId, node.categoryId)
+    return
+  }
+  panelPath.value = [node]
+}
+
+/** 点击二级分类：有三级则继续展开三级；没有三级则直接筛选 */
+function selectPanelChild(node: CategoryNode) {
+  if (node.children && node.children.length) {
+    panelPath.value = [...panelPath.value, node]
+    return
+  }
+  const rootId = panelPath.value[0]?.categoryId || activeRootId.value
+  applyCategory(node.categoryId, rootId)
+}
+
+/** 点击选择框里的“全部XX”：按当前层级的分类筛选 */
+function selectPanelNode(node: CategoryNode | null) {
+  if (!node) return
+  const rootId = panelPath.value[0]?.categoryId || activeRootId.value
+  applyCategory(node.categoryId, rootId)
+}
+
+function panelBack() {
+  if (panelPath.value.length > 1) panelPath.value = panelPath.value.slice(0, -1)
+}
+
+function closePanel() { panelPath.value = [] }
 function selectSort(key: 'avgScore' | 'likeCount' | 'createTime') {
   if (activeSort.value === key) return
   activeSort.value = key
@@ -281,7 +357,6 @@ function onSwiperTouchStart() {
   resumeTimer = setTimeout(() => { swiperAutoplay.value = true }, 8000)
 }
 function goSearch() { uni.navigateTo({ url: '/pages-sub/search/search?type=2' }) }
-function handleMenu() { uni.navigateTo({ url: '/pages-sub/course/category-all' }) }
 function handleNotification() { uni.navigateTo({ url: '/pages-sub/notification/notification' }) }
 function handleCourseTap(courseId: number) { uni.navigateTo({ url: `/pages-sub/course/detail?courseId=${courseId}` }) }
 </script>
@@ -292,9 +367,7 @@ function handleCourseTap(courseId: number) { uni.navigateTo({ url: `/pages-sub/c
   @include eduPageGradientHome;
 }
 .top-bar { display: flex; align-items: center; padding: 16rpx 0; }
-.menu-btn { width: 88rpx; height: 88rpx; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.menu-icon { font-size: 40rpx; color: $edu-text-primary; }
-.search-box { flex: 1; display: flex; align-items: center; height: 80rpx; border-radius: 40rpx; margin: 0 8rpx; padding: 0 24rpx; @include eduSurfaceWash; }
+.search-box { flex: 1; display: flex; align-items: center; height: 80rpx; border-radius: 40rpx; margin: 0 8rpx 0 0; padding: 0 24rpx; @include eduSurfaceWash; }
 .search-placeholder-text { flex: 1; font-size: 28rpx; color: $edu-text-hint; }
 .search-icon { font-size: 40rpx; color: $edu-primary; }
 .bell-btn { position: relative; width: 88rpx; height: 88rpx; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -302,6 +375,20 @@ function handleCourseTap(courseId: number) { uni.navigateTo({ url: `/pages-sub/c
 .bell-dot { position: absolute; top: 20rpx; right: 22rpx; width: 16rpx; height: 16rpx; border-radius: 50%; background-color: $edu-accent-coral; }
 .category-tabs { margin-top: 8rpx; margin-bottom: 8rpx; white-space: nowrap; }
 .tabs-inner { display: inline-flex; align-items: center; }
+.cat-panel { margin: 12rpx 0 18rpx; padding: 22rpx 22rpx 8rpx; border-radius: 24rpx; background-color: $edu-surface; box-shadow: 0 8rpx 24rpx rgba(20, 40, 80, 0.08); }
+.cat-panel-head { display: flex; align-items: center; margin-bottom: 16rpx; }
+.cat-panel-back { width: 52rpx; height: 52rpx; display: flex; align-items: center; justify-content: center; margin-right: 6rpx; }
+.cat-panel-back-icon { font-size: 30rpx; color: $edu-text-secondary; }
+.cat-panel-title { flex: 1; font-size: 30rpx; font-weight: 700; color: $edu-text-primary; }
+.cat-panel-close { font-size: 24rpx; color: $edu-text-hint; padding: 8rpx 4rpx 8rpx 20rpx; }
+.cat-panel-chips { display: flex; flex-wrap: wrap; }
+.cat-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 60rpx; padding: 0 24rpx; border-radius: 30rpx; margin: 0 14rpx 14rpx 0; background-color: $edu-surface-variant; }
+.cat-chip-active { background-color: $edu-primary-container; }
+.cat-chip-active .cat-chip-text { color: $edu-primary; font-weight: 600; }
+.cat-chip-all { background-color: $edu-primary-container; }
+.cat-chip-all .cat-chip-text { color: $edu-primary; font-weight: 600; }
+.cat-chip-text { font-size: 25rpx; color: $edu-text-primary; }
+.cat-chip-arrow { margin-left: 6rpx; font-size: 26rpx; color: $edu-text-hint; }
 .tab-pill { flex-shrink: 0; display: flex; align-items: center; justify-content: center; height: 72rpx; padding: 0 40rpx; border-radius: 36rpx; margin-right: 16rpx; @include eduSurfaceWash; }
 .tab-pill-active { @include eduSurfaceWashSelected; .tab-pill-text { color: $edu-primary; font-weight: 600; } }
 .tab-pill-text { font-size: 28rpx; color: $edu-text-primary; }

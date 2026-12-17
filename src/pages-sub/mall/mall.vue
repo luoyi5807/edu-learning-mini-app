@@ -179,7 +179,7 @@ function goBack() {
   else uni.reLaunch({ url: '/pages/index/index' })
 }
 function goRecords() { uni.navigateTo({ url: '/pages-sub/mall/exchange-records' }) }
-function goDetail() { uni.showToast({ title: '积分明细即将上线', icon: 'none' }) }
+function goDetail() { uni.navigateTo({ url: '/pages-sub/checkin/points-detail' }) }
 function openExchange(p: MallProduct) {
   if ((p.stock ?? 0) <= 0) { uni.showToast({ title: '该商品已兑完', icon: 'none' }); return }
   uni.navigateTo({ url: '/pages-sub/mall/exchange-confirm?productId=' + p.productId })

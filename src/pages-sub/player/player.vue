@@ -9,6 +9,7 @@
         :autoplay="true"
         :show-fullscreen-btn="true"
         :enable-play-gesture="true"
+        object-fit="contain"
         :initial-time="initialTime"
         @timeupdate="onTimeUpdate"
         @ended="onEnded"
@@ -20,11 +21,11 @@
       <view v-else class="player-empty"><text class="player-empty-text">该课程暂无可播放视频</text></view>
     </view>
 
-    <!-- 付费未购买：覆盖播放区，引导购买（首节仍可试看） -->
+    <!-- 付费未购买：覆盖播放区，引导购买 -->
     <view class="lock-wrap" v-if="currentLocked">
       <view class="lock-card">
         <text class="lock-icon">🔒</text>
-        <text class="lock-title">试看结束，购买后可观看完整课程</text>
+        <text class="lock-title">购买后可观看完整课程</text>
         <text class="lock-sub">共 {{ allLessons.length }} 节视频，购买即可全部观看</text>
         <view class="lock-buy" @tap="handleBuy"><text class="lock-buy-text">¥{{ priceText }} 立即购买</text></view>
       </view>
@@ -175,15 +176,10 @@ const allLessons = computed<LessonDto[]>(() => {
 })
 const currentLesson = computed<LessonDto | null>(() => allLessons.value.find((l) => l.lessonId === currentLessonId.value) || null)
 
-/* ===== 付费锁定：仅首节可试看，其余覆盖购买引导 ===== */
+/* ===== 付费锁定：以后端 videoLocked 为准（免费/已购/作者均不锁） ===== */
 const isLocked = computed<boolean>(() => !!course.value?.videoLocked)
-function lessonIndexOf(lessonId: number): number {
-  return allLessons.value.findIndex((l) => l.lessonId === lessonId)
-}
 function isLessonLocked(lessonId: number): boolean {
-  if (!isLocked.value) return false
-  const idx = lessonIndexOf(lessonId)
-  return idx > 0
+  return isLocked.value
 }
 const currentLocked = computed<boolean>(() => isLessonLocked(currentLessonId.value))
 const priceText = computed<string>(() => Number(course.value?.price || 0).toFixed(2))
@@ -404,7 +400,7 @@ onLoad((query) => {
 
 <style lang="scss" scoped>
 .player-page { position: relative; width: 100vw; height: 100vh; background-color: #000000; overflow: hidden; }
-.player-video { width: 100%; height: 100%; }
+.player-video { width: 100%; height: 100%; object-fit: contain; background-color: #000000; }
 .player-video-ph { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, #1c2530 0%, #000000 75%); }
 .player-empty-text { font-size: 30rpx; color: rgba(255, 255, 255, 0.7); }
 

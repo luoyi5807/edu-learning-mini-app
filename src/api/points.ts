@@ -25,6 +25,33 @@ export interface ExchangeResult extends PointsAccount {
     label: string
 }
 
+/** 积分流水（GET /api/v1/points/logs） */
+export interface PointsLogItem {
+    logId: number
+    changeAmount: number
+    balance: number
+    type: string
+    sourceLabel: string
+    remark?: string
+    refId?: number
+    createTime?: string
+}
+
+export interface PointsLogPage {
+    total: number
+    rows: PointsLogItem[]
+}
+
+/** 积分明细：分页查询当前用户流水 */
+export async function getPointsLogsApi(pageNum = 1, pageSize = 20, type = ''): Promise<PointsLogPage> {
+    if (!API_READY.points) return { total: 0, rows: [] }
+    const body: any = await get(v1('/points/logs'), { pageNum, pageSize, type: type || undefined }, { showError: false })
+    return {
+        total: Number(body?.total) || 0,
+        rows: Array.isArray(body?.rows) ? body.rows : []
+    }
+}
+
 /** 我的积分账户：GET /api/v1/points/account（后端已补齐，余额/免广告权益都是响应顶层字段） */
 export async function getPointsAccountApi(): Promise<PointsAccount> {
     if (!API_READY.points) return { balance: 286, adFree: false, adFreeExpireTime: null, adFreeRemainMinutes: 0 }

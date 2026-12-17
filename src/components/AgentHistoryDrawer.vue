@@ -4,7 +4,7 @@
     <view class="drawer-panel">
       <!-- 头部：阿星 + 关闭 -->
       <view class="drawer-header" :style="{ paddingTop: (statusBarHeight + 12) + 'px' }">
-        <view class="drawer-avatar"><text class="drawer-avatar-emoji">✦</text></view>
+        <view class="drawer-avatar"><image class="drawer-avatar-img" src="/static/agent-avatar.png" mode="aspectFill" /></view>
         <text class="drawer-name">阿星</text>
         <view class="drawer-close" @tap="emit('close')"><text class="drawer-close-icon">✕</text></view>
       </view>
@@ -86,6 +86,7 @@ function sceneIcon(scene?: string): string {
   display: flex; align-items: center; justify-content: center; margin-right: 16rpx;
 }
 .drawer-avatar-emoji { font-size: 36rpx; color: #FFFFFF; }
+.drawer-avatar-img { width: 100%; height: 100%; border-radius: 50%; display: block; }
 .drawer-name { font-size: 40rpx; font-weight: 700; color: $edu-text-primary; }
 .drawer-close {
   margin-left: auto; width: 64rpx; height: 64rpx; border-radius: 50%;

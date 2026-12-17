@@ -141,6 +141,13 @@
 					}
 				},
 				{
+					"path": "checkin/points-detail",
+					"style": {
+						"navigationBarTitleText": "积分明细",
+						"navigationStyle": "custom"
+					}
+				},
+				{
 					"path": "checkin/points-rules",
 					"style": {
 						"navigationBarTitleText": "积分获取规则",

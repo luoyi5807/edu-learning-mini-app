@@ -91,7 +91,6 @@
             <view class="lesson" v-for="(ls, li) in ch.lessons" :key="ls.lessonId" @tap="playLesson(ci, li, ls)">
               <text class="lesson-play-glyph" :class="{ 'lesson-play-locked': isLessonLocked(ci, li) }">{{ isLessonLocked(ci, li) ? '🔒' : '▶' }}</text>
               <text class="lesson-title">{{ ls.title }}</text>
-              <text class="lesson-trial" v-if="isTrialLesson(ci, li)">试看</text>
               <text class="lesson-done" v-if="ls.isFinished">✓</text>
               <text class="lesson-duration" v-if="ls.duration">{{ formatDuration(ls.duration) }}</text>
             </view>
@@ -143,12 +142,12 @@
 
       <view class="action-bar">
         <view class="ab-btn ab-note" @tap="handleNote"><text class="ab-note-text">📝 笔记</text></view>
-        <block v-if="isPaid && !course.isJoined">
+        <block v-if="isLockedForViewer">
           <view class="ab-btn ab-cart" @tap="openCartDialog"><text class="ab-cart-text">🛒 购物车</text></view>
           <view class="ab-btn ab-buy" @tap="handleBuy"><text class="ab-buy-text">¥{{ priceText }} 立即购买</text></view>
         </block>
         <block v-else>
-          <view class="ab-btn ab-join" :class="{ 'ab-joined': course.isJoined }" @tap="handleJoin">
+          <view class="ab-btn ab-join" v-if="!isPaid || course.isJoined" :class="{ 'ab-joined': course.isJoined }" @tap="handleJoin">
             <text class="ab-join-text">{{ course.isJoined ? '已加入' : '加入学习' }}</text>
           </view>
           <view class="ab-btn ab-study" @tap="handleStudy"><text class="ab-study-text">开始学习</text></view>
@@ -239,12 +238,10 @@ const priceText = computed<string>(() => Number(course.value?.price || 0).toFixe
 function charOf(name: string): string { return (name || 'U').charAt(0) }
 function formatCount(n: number): string { return n >= 10000 ? (n / 10000).toFixed(1) + '万' : String(n) }
 
-/** 付费未购买时：首节（第一章第一节）可试看，其余锁定 */
-function isTrialLesson(ci: number, li: number): boolean {
-  return isPaid.value && !!course.value && !course.value.isJoined && ci === 0 && li === 0
-}
+/** 是否锁定：以后端 videoLocked 为准（免费课、已购课、作者/管理员均为 false） */
+const isLockedForViewer = computed<boolean>(() => !!course.value?.videoLocked)
 function isLessonLocked(ci: number, li: number): boolean {
-  return isPaid.value && !!course.value && !course.value.isJoined && !(ci === 0 && li === 0)
+  return isLockedForViewer.value
 }
 
 async function loadDetail() {
@@ -552,7 +549,6 @@ onLoad((query) => {
 .lesson-play-glyph { font-size: 24rpx; color: $edu-primary; margin-right: 20rpx; }
 .lesson-play-locked { font-size: 24rpx; color: $edu-text-hint; }
 .lesson-title { flex: 1; font-size: 30rpx; color: $edu-text-primary; }
-.lesson-trial { font-size: 22rpx; color: #FFFFFF; background-color: $edu-accent-coral; padding: 4rpx 16rpx; border-radius: 8rpx; margin-right: 16rpx; }
 .lesson-done { font-size: 28rpx; color: $edu-primary; margin-right: 16rpx; }
 .lesson-duration { font-size: 26rpx; color: $edu-text-hint; }
 

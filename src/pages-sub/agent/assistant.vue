@@ -6,7 +6,7 @@
         <view class="nav-back" @tap="goBack"><text class="back-icon">←</text></view>
         <view class="nav-menu" @tap="drawerVisible = true"><text class="menu-icon">☰</text></view>
         <view class="nav-brand">
-          <view class="nav-avatar"><text class="nav-avatar-emoji">✦</text></view>
+          <view class="nav-avatar"><image class="nav-avatar-img" src="/static/agent-avatar.png" mode="aspectFill" /></view>
           <view class="nav-brand-text">
             <text class="nav-name">阿星</text>
             <text class="nav-sub">学习不迷路，阿星来帮助</text>
@@ -810,8 +810,8 @@ async function removeSession(s: AgentSession) {
 .nav-menu { width: 64rpx; height: 64rpx; border-radius: 50%; background-color: $edu-surface; display: flex; align-items: center; justify-content: center; box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05); flex-shrink: 0; }
 .menu-icon { font-size: 32rpx; color: $edu-text-primary; }
 .nav-brand { display: flex; align-items: center; margin-left: 16rpx; flex: 1; min-width: 0; }
-.nav-avatar { width: 64rpx; height: 64rpx; border-radius: 50%; @include eduBrandGradient; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
-.nav-avatar-emoji { font-size: 32rpx; color: #FFFFFF; }
+.nav-avatar { width: 64rpx; height: 64rpx; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
+.nav-avatar-img { width: 100%; height: 100%; display: block; }
 .nav-brand-text { display: flex; flex-direction: column; min-width: 0; }
 .nav-name { font-size: 32rpx; font-weight: 700; color: $edu-text-primary; line-height: 1.2; }
 .nav-sub { font-size: 22rpx; color: $edu-text-hint; margin-top: 2rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
